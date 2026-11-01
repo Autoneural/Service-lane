@@ -1,0 +1,6 @@
+{
+  "name": "ServiceLane",
+  "description": "Your Home. Our Responsibility. Complete home-services marketplace for cleaning, appliance repair, maintenance, custom large-property cleaning, and construction & renovation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
