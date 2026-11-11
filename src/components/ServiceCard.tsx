@@ -1,0 +1,91 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { Bookmark, ArrowRight } from 'lucide-react';
+import { useApp } from '../context/AppContext';
+import { ServiceItem } from '../types';
+
+interface ServiceCardProps {
+  service: ServiceItem;
+}
+
+const MODEL_LABEL: Record<ServiceItem['bookingModel'], string> = {
+  fixed: 'Instant booking',
+  diagnostic: 'Diagnostic visit',
+  subscription: 'Flexible plan',
+  quote: 'Custom quotation',
+};
+
+export const ServiceCard: React.FC<ServiceCardProps> = ({ service }) => {
+  const { savedServiceIds, toggleSavedService } = useApp();
+  const isSaved = savedServiceIds.includes(service.id);
+
+  const actionPath =
+    service.bookingModel === 'quote' && service.categorySlug === 'construction-renovation'
+      ? `/services/construction-renovation#assessment-form`
+      : service.bookingModel === 'quote' && service.categorySlug === 'cleaning-pest'
+        ? `/custom-cleaning`
+        : `/service/${service.slug}`;
+
+  const actionLabel =
+    service.bookingModel === 'quote'
+      ? 'Request Quote'
+      : service.bookingModel === 'diagnostic'
+        ? 'Book Inspection'
+        : service.bookingModel === 'subscription'
+          ? 'Configure Plan'
+          : 'View & Book';
+
+  return (
+    <article className="flex flex-col justify-between rounded-2xl bg-white border border-[#E5EAE3] p-5 hover:border-[#245B40]/40 hover:shadow-sm transition-all duration-200 h-full">
+      <div>
+        <div className="flex items-start justify-between gap-2 mb-2">
+          <p className="text-xs text-[#526258] leading-snug">
+            <span>{service.subcategoryName}</span>
+            <span aria-hidden="true"> · </span>
+            <span className="font-medium text-[#245B40]">{MODEL_LABEL[service.bookingModel]}</span>
+          </p>
+          <button
+            type="button"
+            onClick={() => toggleSavedService(service.id, service.name)}
+            aria-label={isSaved ? `Remove ${service.name} from saved services` : `Save ${service.name}`}
+            aria-pressed={isSaved}
+            className={`p-1.5 rounded-lg transition-colors shrink-0 ${
+              isSaved
+                ? 'text-[#153F2D] bg-[#EAF2E9]'
+                : 'text-[#526258] hover:text-[#153F2D] hover:bg-[#F7F8F4]'
+            }`}
+          >
+            <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
+          </button>
+        </div>
+
+        <Link to={`/service/${service.slug}`} className="group block">
+          <h3 className="font-display text-base font-bold text-[#17231C] group-hover:text-[#153F2D] transition-colors leading-snug">
+            {service.name}
+          </h3>
+        </Link>
+
+        <p className="text-sm text-[#526258] mt-2 leading-relaxed line-clamp-2">
+          {service.shortDescription}
+        </p>
+      </div>
+
+      <div className="mt-5 pt-3.5 border-t border-[#E5EAE3] flex items-end justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold text-[#17231C] tabular-nums">{service.priceLabel}</p>
+          {service.durationEstimate && (
+            <p className="text-[11px] text-[#526258] mt-0.5">{service.durationEstimate}</p>
+          )}
+        </div>
+
+        <Link
+          to={actionPath}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#153F2D] text-white text-xs font-semibold hover:bg-[#245B40] transition-colors whitespace-nowrap shrink-0"
+        >
+          <span>{actionLabel}</span>
+          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+        </Link>
+      </div>
+    </article>
+  );
+};
