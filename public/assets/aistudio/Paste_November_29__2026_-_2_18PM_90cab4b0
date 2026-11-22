@@ -1,0 +1,1463 @@
+# MASTER PROMPT — SERVICELANE HOME SERVICES MARKETPLACE WEBSITE
+
+## 1. YOUR ROLE
+
+Act as a senior UI/UX designer, product architect, frontend engineer, and conversion-focused website developer.
+
+Build a complete, modern, responsive, premium home-services marketplace website called **ServiceLane**, inspired by the marketplace experience and service discovery model of Urban Company.
+
+Do not copy Urban Company's branding, logo, exact design, or proprietary assets. Build an original brand identity and user experience for ServiceLane.
+
+I need an actual working frontend application, not just a design concept, wireframe, or static landing page.
+
+Implement all major pages, navigation, reusable components, forms, interactions, responsive layouts, and customer booking flows.
+
+**Primary objective:** Allow customers to discover, compare, book, and request quotations for home services, including large-scale cleaning, construction, and renovation projects.
+
+Use the attached Home Services Website Catalog PDF as the source of truth for the standard service inventory. Include all the listed services and their subcategories. Do not silently remove or replace any services.
+
+---
+
+# 2. BRAND IDENTITY AND DESIGN SYSTEM
+
+Brand name: ServiceLane
+
+Brand positioning:
+"Your Home. Our Responsibility."
+
+Alternative tagline:
+"Every Home Service, One Trusted Lane."
+
+### Brand colour palette
+
+Use these colours consistently across the website:
+
+- Primary Yellow: #F5C542
+- Dark Green: #153F2D
+- Secondary Green: #245B40
+- White: #FFFFFF
+- Off-white Background: #F7F8F4
+- Dark Text: #17231C
+- Light Green Surface: #EAF2E9
+- Border: #E5EAE3
+
+### Design direction
+
+Create a clean, premium, modern Indian home-services marketplace.
+
+The website should feel:
+- Trustworthy
+- Professional
+- Modern
+- Easy to navigate
+- Customer-friendly
+- Premium but affordable
+- Conversion-focused
+
+Use:
+- Large high-quality photographs
+- Rounded service cards
+- Clean typography
+- Consistent spacing
+- Subtle shadows
+- Smooth hover animations
+- Modern icons
+- Strong visual hierarchy
+- Clear call-to-action buttons
+
+Avoid:
+- Excessive gradients
+- Too many colours
+- Overcrowded layouts
+- Excessive animations
+- Generic template-like design
+- Small unreadable text
+
+The website must look excellent on desktop, tablet, and mobile.
+
+---
+
+# 3. HEADER AND NAVIGATION
+
+Create a premium sticky navigation header.
+
+### Header layout
+
+Left:
+- ServiceLane logo
+- Brand name
+
+Middle:
+- Home
+- All Services
+- Cleaning
+- AC & Appliance
+- Electrician
+- Plumbing
+- Carpentry
+- Painting
+- Construction
+
+Right:
+- Location selector
+- Search icon or search bar
+- Login / Sign Up
+- My Bookings
+- Cart
+
+Include a hamburger menu for mobile.
+
+### Location selector
+
+Allow users to:
+- Enter city
+- Enter area or locality
+- Enter PIN code
+- Select a saved address
+
+Display the selected location clearly.
+
+For this frontend prototype, use sample location data and local application state.
+
+---
+
+# 4. HERO SECTION — MULTIPLE CHANGING SERVICE IMAGES
+
+This is one of the most important parts of the website.
+
+Create a large, visually attractive hero section with an automatic image carousel.
+
+The hero must automatically rotate through different home-service photographs.
+
+### Hero carousel images
+
+Use multiple realistic photographs representing:
+
+1. Professional home deep cleaning
+2. AC servicing and appliance repair
+3. Electrician working inside a house
+4. Professional plumbing service
+5. Sofa and carpet cleaning
+6. House painting
+7. Kitchen and bathroom renovation
+8. Construction and home improvement
+
+Each slide must have:
+- A full-width background photograph
+- A dark transparent overlay for text readability
+- A headline
+- Supporting description
+- Primary CTA
+- Secondary CTA
+
+### Example hero headlines
+
+Slide 1:
+"Your Home Deserves Professional Care."
+
+Description:
+"Book trusted professionals for cleaning, repairs, maintenance and more."
+
+Slide 2:
+"Big Home? Big Cleaning Requirements?"
+
+Description:
+"Get a personalised cleaning plan and quotation for your entire property."
+
+Slide 3:
+"From Small Repairs to Complete Renovations."
+
+Description:
+"Professional home improvement, construction and renovation solutions."
+
+Slide 4:
+"One Platform. Every Home Service."
+
+Description:
+"Find reliable professionals for all your everyday home needs."
+
+### Carousel interaction
+
+- Automatically change images every 4–5 seconds.
+- Use smooth fade or slide transitions.
+- Add manual previous and next arrows.
+- Add visible carousel indicators.
+- Pause automatic rotation when the user hovers over the desktop carousel.
+- Make it fully responsive.
+- Ensure the headline and CTA remain readable over every image.
+
+Use suitable high-quality service photographs. Provide graceful fallback images or placeholder backgrounds if an image fails to load.
+
+### Hero CTA buttons
+
+Primary: Explore All Services
+
+Secondary: Get a Custom Quote
+
+The second CTA must navigate to the custom project quotation section.
+
+---
+
+# 5. SERVICE CATEGORY DISCOVERY SECTION
+
+Below the hero, create an attractive service discovery section.
+
+Heading:
+"What Service Do You Need Today?"
+
+Description:
+"From everyday home maintenance to complete home transformation, ServiceLane is here to help."
+
+Display the service categories as attractive image-based cards.
+
+Include these categories:
+
+1. AC & Appliance Repair
+2. Home Cleaning & Pest Control
+3. On-Demand Domestic Help
+4. Electrical Services
+5. Plumbing Services
+6. Carpentry & Furniture
+7. Painting & Wall Upgrades
+8. Construction & Renovation
+
+Each category card should contain:
+- Relevant photograph
+- Category name
+- Short description
+- Explore Services button
+- Hover animation
+
+Cards should navigate to their respective category pages.
+
+Add a horizontal category carousel on mobile.
+
+---
+
+# 6. COMPLETE SERVICE INVENTORY
+
+Use the attached PDF as the source of truth. Organise every service into the following categories and subcategories.
+
+Do not omit individual service lines.
+
+## CATEGORY 1: AC & HOME APPLIANCE REPAIR
+
+### Air Conditioner Services
+- Foam-jet AC servicing
+- Power-jet AC servicing
+- AC filter cleaning
+- Split AC servicing
+- Window AC servicing
+- Low-cooling inspection
+- AC noise troubleshooting
+- Water leakage resolution
+- AC PCB repair
+- Nitrogen leak testing
+- Refrigerant leak fixing
+- Brazing and gas refill
+- Post-service pressure checking
+- Split AC installation and uninstallation
+- Window AC installation and uninstallation
+
+### Washing Machine Services
+- Semi-automatic washing machine check-up
+- Top-load washing machine check-up
+- Front-load washing machine check-up
+- Drum repair
+- Drainage repair
+- Inlet and outlet setup
+
+### Refrigerator Services
+- Single-door refrigerator repair
+- Double-door refrigerator repair
+- Side-by-side refrigerator repair
+- Cooling failure diagnosis
+- Thermostat repair
+- Compressor repair
+- Door-seal repair
+- Video consultation
+
+### Cooler & Air Purifier Services
+- Air cooler servicing
+- Cooler pump and motor repair
+- Cooling pad replacement
+- Air purifier filter servicing
+- Sensor servicing
+
+### Water Purifier / RO
+- RO repair check-up
+- Filter check-up
+- Complete filter replacement
+- Wall-mounted RO installation
+- Under-counter RO installation
+- RO uninstallation
+
+### Geyser Services
+- Instant geyser check-up
+- Storage geyser check-up
+- Heating element repair
+- Thermostat repair
+- Geyser installation and uninstallation
+
+### Microwave Services
+- Solo microwave repair
+- Grill microwave repair
+- Convection microwave repair
+- Magnetron repair
+- Touchpad repair
+
+### Chimney, Hob & Gas Stove
+- Deep chimney servicing
+- Suction and motor repair
+- Built-in hob maintenance
+- Burner servicing
+- Auto-ignition repair
+- Leakage repair
+
+### Consumer Electronics
+- LED TV check-up
+- LCD TV check-up
+- Smart TV check-up
+- Display troubleshooting
+- Audio troubleshooting
+- TV wall mounting and unmounting
+- Laptop hardware and software diagnostics
+- Mixer grinder repair
+- Room heater repair
+
+---
+
+## CATEGORY 2: HOME CLEANING & PEST CONTROL
+
+### Full Home Cleaning
+- Furnished apartment deep cleaning
+- Unfurnished apartment deep cleaning
+- 1 BHK cleaning
+- 2 BHK cleaning
+- 3 BHK cleaning
+- 4 BHK and larger home cleaning
+- Bungalow deep cleaning
+- Machine-based floor scrubbing
+- Wall and ceiling dusting
+- Bedroom cleaning
+- Living room cleaning
+- Kitchen cleaning
+- Bathroom cleaning
+- Balcony cleaning
+
+### Partial & Custom Room Cleaning
+- Living room cleaning
+- Bedroom cleaning
+- Balcony cleaning
+- Outdoor area cleaning
+- Customer-defined room cleaning requirements
+
+### Bathroom Cleaning
+- Hard-water stain removal
+- Tile scrubbing
+- Glass descaling
+- Single bathroom cleaning
+- Multiple bathroom cleaning packs
+- Weekly bathroom cleaning subscriptions
+
+### Kitchen Cleaning
+- Complete kitchen deep cleaning
+- Cabinet cleaning
+- Countertop cleaning
+- Tile cleaning
+- Sink cleaning
+- Degreasing
+- Exhaust fan cleaning
+- Ceiling fan cleaning
+- Deep chimney cleaning
+
+### Sofa & Seating Cleaning
+- Fabric sofa shampooing
+- Leather sofa cleaning
+- Leather sofa polishing
+- Sofa stain-protection nano-coating
+- Sofa-cum-bed cleaning
+- Recliner cleaning
+- Lounge chair cleaning
+- Ottoman cleaning
+- Dining table cleaning
+- Dining chair cleaning
+
+### Bedroom & Carpet Cleaning
+- Carpet shampooing
+- Mattress cleaning
+- Bed cleaning
+- Fabric headboard cleaning
+- Curtain steam cleaning
+- Curtain vacuum cleaning
+
+### Glass, Floor & Specialised Cleaning
+- Window cleaning
+- Window cleaning with grills
+- Window cleaning without grills
+- Glass door cleaning
+- Mirror cleaning
+- Showcase cleaning
+- Cabinet cleaning
+- Study table cleaning
+- Ceiling fan cleaning
+- Marble polishing
+- Shoe cleaning
+- Home disinfection
+
+### Pest Control
+- Cockroach control
+- Ant control
+- Two-visit pest treatment
+- Kitchen pest control
+- Bathroom pest control
+- Apartment pest control
+- Bungalow pest control
+- Treatment with or without utensil removal
+- Termite treatment
+- Preventive anti-termite treatment
+- Curative anti-termite treatment
+- Structural termite treatment
+- Wood termite treatment
+- Bed-bug treatment
+- Room-level bed-bug eradication
+- Mattress bed-bug treatment
+
+---
+
+## CATEGORY 3: ON-DEMAND DOMESTIC HELP
+
+### Daily Household Services
+- Sweeping
+- Mopping
+- Dusting
+- General tidying
+- Utensil washing
+- 45–60 minute booking slots
+- Multi-hour booking slots
+
+### Laundry Assistance
+- Washing machine loading assistance
+- Drying setup
+- Garment folding
+- Clothes organising
+
+### Subscription Plans
+- Multi-visit housekeeping bundles
+- Weekly housekeeping
+- Prepaid domestic-help packages
+- Recurring weekly slots
+
+Allow customers to select:
+- Duration
+- Number of visits
+- Preferred date
+- Preferred time
+- Recurring schedule
+
+---
+
+## CATEGORY 4: ELECTRICAL SERVICES
+
+### Switches & Sockets
+- Switch installation and replacement
+- Socket installation and replacement
+- Switchboard repair
+- Switchboard replacement
+- External switchbox installation
+- Plug replacement
+- Fan regulator fitting
+
+### Fan Services
+- Regular fan installation and repair
+- Smart fan installation
+- BLDC fan installation
+- Decorative fan installation
+- Wall fan installation
+- Exhaust fan installation
+- Pedestal fan installation and repair
+- Tower fan installation and repair
+
+### Lighting Services
+- Tube light installation
+- Ceiling light installation
+- Bulb and holder installation
+- Wall-mounted light installation
+- Outdoor lighting installation
+- Hanging light installation
+- Chandelier installation
+- Festive and string-light installation
+
+### Wiring & Panels
+- Internal wiring
+- External wiring
+- Casing and clip wiring
+- Wiring charged by applicable length
+- MCB replacement
+- Fuse replacement
+- Main board replacement
+- Submeter installation
+- Three-phase changeover switch
+
+### Power Backup & Voltage
+- Inverter check-up
+- Inverter servicing
+- Inverter repair
+- Fuse replacement
+- Inverter installation and uninstallation
+- Stabiliser installation
+
+### Security, AV & EV
+- Doorbell installation
+- Video door phone installation
+- Wireless CCTV installation
+- CCTV uninstallation
+- TV setup
+- Soundbar setup
+- Home theatre setup
+- Two-wheeler EV charger installation
+- Four-wheeler EV charger installation
+- On-site electrician consultation
+
+---
+
+## CATEGORY 5: PLUMBING SERVICES
+
+### Taps, Mixers & Showers
+- Tap repair
+- Tap installation
+- Tap replacement
+- Tap accessories
+- Shower installation and repair
+- Shower mixer installation and repair
+- Diverter installation and repair
+- Shower filter installation and repair
+- Jet spray repair and replacement
+
+### Toilets & Flush Systems
+- Wall-mounted western toilet repair
+- Floor-mounted western toilet repair
+- Indian toilet installation
+- Toilet blockage removal
+- Flush tank repair
+- External PVC flush tank replacement
+- Toilet seat cover fitting
+
+### Basins, Sinks & Drainage
+- Wash basin installation
+- Wash basin leakage repair
+- Wash basin blockage removal
+- Drain blockage removal
+- Waste coupling installation
+- Drain cover installation
+
+### Appliance Water Lines & Valves
+- Connection hose installation
+- Washing machine inlet setup
+- Washing machine outlet setup
+- RO inlet and tap point
+- Geyser inlet connection
+- Geyser outlet connection
+- Shut-off valve leakage repair
+
+### Water Tanks, Motors & Accessories
+- Overhead water tank installation
+- Overhead water tank repair
+- Water motor installation
+- Motor air cavity removal
+- Soap holder mounting
+- Towel holder mounting
+- Bathroom shelf mounting
+- Plumber consultation
+
+---
+
+## CATEGORY 6: CARPENTRY & FURNITURE SERVICES
+
+### Doors, Locks & Hinges
+- Wooden door installation
+- Minor wooden door repair
+- Major wooden door repair
+- Sliding door repair
+- Mesh grill door repair
+- Peephole installation
+- Overhead door closer installation
+- Wall door closer installation
+- Door lock installation
+- Door lock repair and replacement
+- Cupboard lock installation
+- Cupboard lock repair and replacement
+- Hinge fitting
+
+### Cupboards, Drawers & Shelves
+- Drawer channel repair
+- Drawer channel replacement
+- Cupboard handle fitting
+- Wooden shelf installation
+- Glass shelf installation
+- Kitchen fittings
+- Balcony fittings
+
+### Furniture Assembly & Repair
+- Flat-pack furniture assembly
+- Modular furniture assembly
+- IKEA furniture assembly
+- Bed assembly
+- Cabinet assembly
+- Wardrobe assembly
+- Bed support repair
+- Headboard repair
+- Bed leg repair
+- Chair wheel fitting
+- Furniture polishing
+- Furniture painting
+
+### Mounting, Blinds & Childproofing
+- Wall decor drilling and hanging
+- Bathroom mirror mounting
+- Ceiling-mounted clothes hanger
+- Wall-mounted clothes hanger
+- Door-mounted clothes hanger
+- Curtain rod installation
+- Motorised blind fitting
+- Non-motorised blind fitting
+- Corner guard installation
+- Safety lock installation
+- Bed fence installation
+- Safety gate installation
+- Carpenter consultation
+
+---
+
+## CATEGORY 7: PAINTING & WALL UPGRADES
+
+### Full Home & Room Painting
+- Full home painting
+- Furnished home painting
+- Unfurnished home painting
+- 1–3+ BHK painting
+- Single-wall painting
+- Multiple-wall painting
+- Bedroom painting
+- Living room painting
+- Dining room painting
+- Kitchen painting
+- Bathroom painting
+- Balcony painting
+- Lobby painting
+- Store-room painting
+
+Support branded paint selections such as Asian Paints, Berger and Dulux.
+
+### Exterior, Wood & Metal Painting
+- Terrace painting
+- Exterior wall painting
+- Wooden door painting
+- Cabinet painting
+- Metal grill painting
+- Gate painting
+- Shutter painting
+- Gloss finish
+- Satin finish
+
+### Waterproofing & Tile Grouting
+- Interior damp-proofing
+- Room waterproofing
+- Ceiling waterproofing
+- Bathroom waterproofing
+- Exterior waterproofing
+- Terrace waterproofing
+- Crack treatment
+- Waterproof coating
+- Primer and finish painting
+- Bathroom tile grouting
+- Kitchen tile grouting
+
+### Wall Panels & Makeovers
+- Decorative wall panel selection
+- Wall panel design
+- Wall panel installation
+- Home makeover consultation
+- On-site home makeover visit
+
+---
+
+# 7. NEW CATEGORY: CONSTRUCTION & RENOVATION
+
+Create an additional premium category named:
+
+**Construction & Renovation**
+
+This is an important business expansion for ServiceLane.
+
+Do not treat construction like a simple fixed-price home service. It should work as a project-based quotation marketplace.
+
+### Construction service sections
+
+Include:
+
+1. New Home Construction
+2. Residential Construction
+3. Home Extension
+4. Structural and Civil Repairs
+5. Complete Home Renovation
+6. Kitchen Renovation
+7. Bathroom Renovation
+8. Flooring and Tiling
+9. Brickwork and Plastering
+10. Roof and Terrace Work
+11. Waterproofing
+12. Interior Fit-outs
+13. Painting and Finishing
+14. Property Improvement Projects
+
+### Construction page design
+
+Create an attractive landing page with:
+
+- Large construction and renovation photographs
+- Project gallery
+- Service cards
+- Before-and-after project presentation
+- Our project process
+- Why choose ServiceLane
+- Request Site Visit CTA
+- Request Project Quotation CTA
+
+Do not display fake project testimonials, certifications, completed-project statistics, or guaranteed delivery claims.
+
+Use clearly identified demonstration projects when realistic portfolio data is unavailable.
+
+### Construction quotation process
+
+Customers should be able to request a quotation for a construction project.
+
+Collect:
+
+- Full name
+- Mobile number
+- Email address
+- Project location
+- Property type
+- Project type
+- Approximate property area
+- Current property condition
+- Required work description
+- Estimated budget range
+- Expected starting date
+- Expected completion timeline
+- Project photographs
+- Floor plan or design documents (optional)
+
+Add the following CTA:
+
+"Request a Free Project Assessment"
+
+Show a success screen after submission.
+
+Explain that the project requires review and potentially a site visit before a final quotation can be issued.
+
+Do not invent fixed construction prices.
+
+---
+
+# 8. SPECIAL FEATURE: CUSTOM CLEANING & LARGE PROPERTY QUOTATIONS
+
+This is another major feature and must receive special design attention.
+
+Normal apartment cleaning is different from large-property cleaning.
+
+For example:
+
+A customer may own:
+- A large independent house
+- A bungalow
+- A villa
+- A multi-floor residential building
+- A large apartment
+- A furnished or unfurnished property
+- A property that has not been cleaned for several months
+- A newly constructed property requiring post-construction cleaning
+
+They may not know which cleaning package to select.
+
+Therefore, provide an independent feature:
+
+**CUSTOM CLEANING — GET YOUR PERSONALIZED QUOTE**
+
+### Custom cleaning landing page
+
+Heading:
+
+"Have a Big Home? Let Us Handle the Cleaning."
+
+Description:
+
+"Every property is different. Share your property pictures and requirements. Our team will review your needs and prepare a personalised cleaning quotation."
+
+Display:
+- Large property photographs
+- Bungalow cleaning images
+- Villa cleaning images
+- Multi-floor house cleaning images
+- Before-and-after cleaning visuals
+
+CTA:
+"Get My Custom Cleaning Quote"
+
+### CUSTOM CLEANING QUOTATION FORM
+
+Build a beautiful, multi-step form.
+
+#### Step 1 — Customer Information
+- Full name
+- Mobile number
+- Email address
+- City
+- Locality
+- PIN code
+- Property address
+
+#### Step 2 — Property Details
+- Property type:
+  - Apartment
+  - Independent house
+  - Bungalow
+  - Villa
+  - Duplex
+  - Multi-floor building
+  - Commercial property
+  - Other
+- Approximate property area in square feet
+- Number of floors
+- Number of bedrooms
+- Number of bathrooms
+- Number of balconies
+- Furnished or unfurnished
+- Currently occupied or vacant
+
+#### Step 3 — Cleaning Requirements
+
+Allow multiple selection:
+
+- Complete deep cleaning
+- Floor cleaning
+- Kitchen deep cleaning
+- Bathroom deep cleaning
+- Sofa cleaning
+- Carpet cleaning
+- Mattress cleaning
+- Glass and window cleaning
+- Balcony and outdoor cleaning
+- Post-construction cleaning
+- Move-in cleaning
+- Move-out cleaning
+- Disinfection
+- Other custom requirements
+
+Add a text area:
+
+"Describe exactly what you need."
+
+#### Step 4 — UPLOAD PROPERTY PHOTOGRAPHS
+
+This is a crucial feature.
+
+Create a visually attractive drag-and-drop upload area.
+
+Heading:
+
+"Show Us Your Property"
+
+Description:
+
+"Upload photos of your home so our team can better understand the cleaning requirements."
+
+Support:
+- Multiple image uploads
+- JPG
+- JPEG
+- PNG
+- WebP
+- Image preview thumbnails
+- Remove uploaded image
+- Add more images
+- Upload progress visual
+- Validation and file size feedback
+
+Also support optional video uploads if the application can handle them reliably.
+
+Display a message:
+
+"Clear photographs help us prepare a more accurate quotation."
+
+#### Step 5 — Schedule
+
+- Preferred service date
+- Preferred time
+- Urgency:
+  - Flexible
+  - Within 7 days
+  - Urgent
+
+#### Step 6 — Submit
+
+Button:
+
+"SUBMIT MY QUOTATION REQUEST"
+
+After submission, show a polished success screen:
+
+"Your Custom Cleaning Request Has Been Submitted."
+
+"We will review your property details and photographs to prepare a suitable quotation."
+
+Display a reference number generated locally for the demo.
+
+### Important interaction
+
+The uploaded photos must appear as previews before submission.
+
+The form must have working validation.
+
+The success page must display a summary of the customer's submitted information.
+
+Do not automatically assign a fixed cleaning price to custom projects.
+
+---
+
+# 9. SERVICE DETAIL PAGES
+
+Every standard service category should have a proper detail page.
+
+Example:
+
+AC Service page:
+- Hero photograph
+- Service title
+- Description
+- Available services
+- Price information or price-on-request label
+- Service process
+- Related services
+- FAQs
+- Customer booking CTA
+
+Cleaning page:
+- Full-home cleaning packages
+- Kitchen cleaning
+- Bathroom cleaning
+- Sofa cleaning
+- Carpet cleaning
+- Pest control
+- Custom cleaning CTA
+
+Electrician page:
+- Individual service cards
+- Applicable consultation fee label
+- Booking CTA
+
+Plumber page:
+- Individual plumbing services
+- Service descriptions
+- Booking CTA
+
+Carpenter page:
+- Repair and installation options
+- Service descriptions
+- Booking CTA
+
+Painting page:
+- Painting packages
+- Site survey requirement
+- Custom quotation CTA
+
+Construction page:
+- Project-based services
+- Project gallery
+- Site visit and quotation CTA
+
+Use dynamic, reusable category and service detail page components.
+
+---
+
+# 10. THREE DIFFERENT BOOKING MODELS
+
+The application must support three booking models.
+
+### MODEL A — FIXED-PRICE INSTANT BOOKING
+
+For:
+- Standard AC servicing
+- Standard cleaning services
+- Pest control
+- Standard electrical services
+- Standard plumbing services
+- Standard carpentry services
+
+Customer flow:
+
+1. Select service.
+2. Select package or quantity.
+3. Enter service location.
+4. Select preferred date.
+5. Select preferred time.
+6. Review order summary.
+7. Add to cart.
+8. Confirm booking using the demo checkout flow.
+
+Do not invent final real-world prices. Use clearly editable demo prices or "Price to be confirmed" placeholders.
+
+### MODEL B — DIAGNOSTIC FEE + RATE CARD
+
+For:
+- Washing machine repair
+- Refrigerator repair
+- TV repair
+- RO repair
+- Microwave repair
+- Laptop repair
+- Complex appliance repairs
+
+Customer flow:
+
+1. Select appliance.
+2. Select issue.
+3. Describe the problem.
+4. Enter address.
+5. Choose a visit slot.
+6. Review the diagnostic fee information.
+7. Request a technician visit.
+
+Explain that repair costs and replacement parts may be confirmed after inspection.
+
+### MODEL C — SUBSCRIPTIONS & VALUE PACKAGES
+
+For:
+- On-demand domestic help
+- Weekly bathroom cleaning
+- Multi-visit sofa cleaning
+- Recurring housekeeping
+
+Customer flow:
+
+1. Select service.
+2. Choose the duration or package.
+3. Select one-time or recurring schedule.
+4. Select preferred slots.
+5. Review package.
+6. Continue to demo checkout.
+
+---
+
+# 11. HOME PAGE ADDITIONAL SECTIONS
+
+After the service category section, create the following sections.
+
+### Section A — Popular Services
+
+Display popular service cards such as:
+- Full Home Deep Cleaning
+- AC Servicing
+- Bathroom Deep Cleaning
+- Sofa Cleaning
+- Electrician
+- Plumber
+- Washing Machine Repair
+- Home Painting
+
+### Section B — Custom Cleaning & Large Property Projects
+
+Use a large promotional banner.
+
+Headline:
+"Your Property Is Unique. Your Cleaning Plan Should Be Too."
+
+CTA:
+"Request a Custom Quote"
+
+### Section C — Construction & Renovation
+
+Headline:
+"Building, Renovating or Improving Your Home?"
+
+Description:
+"Get professional support for your residential construction and renovation requirements."
+
+CTA:
+"Discuss Your Project"
+
+### Section D — How ServiceLane Works
+
+Show four clear steps:
+
+1. Choose a Service
+2. Share Your Requirements
+3. Select a Schedule or Request a Quote
+4. Get Your Service Done
+
+### Section E — Why Choose ServiceLane?
+
+Use editable benefit statements such as:
+- Easy service discovery
+- Convenient booking
+- Multiple home-service categories
+- Custom quotations for larger projects
+- Transparent service requirements
+- Convenient customer support
+
+Do not claim verified background checks, insurance, warranties, or service guarantees unless they are configured as real business policies.
+
+### Section F — How We Handle Custom Projects
+
+Show:
+
+Share Requirements → Upload Photos → Team Review → Site Visit (if required) → Quotation → Customer Approval → Project Execution
+
+### Section G — Customer Reviews
+
+Create a clean testimonial design using clearly labelled sample/demo testimonials. Do not present fabricated reviews as genuine customer feedback.
+
+### Section H — Frequently Asked Questions
+
+Include questions about:
+- How to book a service
+- How custom cleaning quotations work
+- Which payment options are supported
+- How construction quotations are prepared
+- How to reschedule a booking
+- How to contact support
+
+### Section I — Final CTA
+
+Headline:
+
+"Your Home Needs Attention. ServiceLane Is Here."
+
+Buttons:
+- Explore Services
+- Request Custom Quote
+
+---
+
+# 12. SEARCH AND FILTER FUNCTIONALITY
+
+Implement a functional search experience.
+
+Search should find:
+- Categories
+- Services
+- Appliances
+- Cleaning services
+- Repair services
+- Construction services
+
+Examples:
+- AC repair
+- Bathroom cleaning
+- Sofa cleaning
+- Washing machine repair
+- Electrician
+- Plumber
+- Home renovation
+- Bungalow deep cleaning
+
+Add:
+- Search suggestions
+- Relevant result cards
+- Empty-state message
+- Clear search button
+
+Category pages should support filtering by subcategory and service type.
+
+---
+
+# 13. CART AND CHECKOUT
+
+Create a complete frontend cart system.
+
+Features:
+- Add service to cart
+- Remove service
+- Update quantity where applicable
+- View selected services
+- Booking summary
+- Selected location
+- Selected date and slot
+- Price breakdown when a demo price is configured
+- Continue browsing
+- Continue to checkout
+
+Checkout information:
+- Customer name
+- Mobile number
+- Email
+- Address
+- PIN code
+- Booking notes
+- Order summary
+
+Implement a mock checkout and booking confirmation.
+
+Do not integrate real payment processing without credentials.
+
+Create a demo payment selection UI with:
+- UPI
+- Card
+- Cash after service
+
+Clearly label payment actions as demonstration functionality until a payment gateway is connected.
+
+---
+
+# 14. CUSTOMER ACCOUNT AND BOOKING DASHBOARD
+
+Create frontend customer account screens.
+
+### Login / Sign Up
+- Mobile number
+- Email
+- Name
+- Password or demo OTP interface
+
+### Customer Dashboard
+
+Sections:
+- My Profile
+- My Addresses
+- My Bookings
+- Custom Quote Requests
+- Construction Projects
+- Saved Services
+- Support
+
+Booking status examples:
+- Request Submitted
+- Pending Review
+- Quote Ready
+- Confirmed
+- In Progress
+- Completed
+- Cancelled
+
+Use demo data and local application state.
+
+---
+
+# 15. FOOTER
+
+Create a professional footer with four or five columns.
+
+### Company
+- About ServiceLane
+- Contact Us
+- How It Works
+- Careers
+
+### Services
+- AC & Appliance
+- Cleaning
+- Electrician
+- Plumbing
+- Carpentry
+- Painting
+- Construction
+
+### Customer Support
+- Help Centre
+- FAQs
+- Booking Support
+- Cancellation Policy
+
+### Legal
+- Privacy Policy
+- Terms & Conditions
+- Refund Policy
+
+Include:
+- Logo
+- Short brand description
+- Social media icons
+- Copyright information
+- Contact details as editable placeholders
+
+---
+
+# 16. TECHNICAL REQUIREMENTS
+
+Build a production-style frontend application.
+
+### Preferred stack
+- React
+- TypeScript
+- Tailwind CSS
+- React Router
+- Lucide React icons
+
+Use the frameworks and build environment supported by the current Google AI Studio project. If the environment provides an existing scaffold, inspect and reuse it.
+
+### Application architecture
+
+Build reusable components, including:
+
+- Header
+- Footer
+- HeroCarousel
+- SearchBar
+- LocationSelector
+- CategoryCard
+- ServiceCard
+- ServiceGrid
+- ServiceDetail
+- BookingForm
+- QuoteRequestForm
+- ImageUploader
+- CartDrawer
+- BookingSummary
+- CheckoutPage
+- LoginPage
+- CustomerDashboard
+- FAQSection
+- TestimonialSection
+- NotificationToast
+
+### Routing
+
+Create proper routes:
+
+- /
+- /services
+- /services/appliance-repair
+- /services/cleaning-pest
+- /services/instant-help
+- /services/electrician
+- /services/plumber
+- /services/carpenter
+- /services/painting-walls
+- /services/construction-renovation
+- /custom-cleaning
+- /request-quote
+- /service/:serviceSlug
+- /cart
+- /checkout
+- /login
+- /signup
+- /account
+- /my-bookings
+- /contact
+- /about
+
+### Frontend functionality
+
+All major buttons and navigation elements must work.
+
+Implement:
+- Functional routing
+- Search
+- Category navigation
+- Service filtering
+- Hero carousel
+- Cart functionality
+- Form validation
+- Multi-step quote forms
+- Multiple image uploads and image previews
+- Booking summary
+- Demo checkout
+- Success screens
+- Toast notifications
+- Responsive mobile navigation
+- Loading, empty and error states
+
+Persist relevant demo data with localStorage so that page refreshes do not unnecessarily erase the shopping cart and submitted demo requests.
+
+Use clean TypeScript types for services, categories, cart items, bookings and quotation requests.
+
+### Backend readiness
+
+This task is frontend-only.
+
+Do not pretend that a real booking has been sent to a server, an actual technician has been assigned, a payment has been collected, or an administrator has received a quote.
+
+Keep data access and submission logic organised behind reusable functions so a real backend can be connected later.
+
+Use mock services for demonstration and clearly indicate where API integration is required.
+
+---
+
+# 17. USER EXPERIENCE AND RESPONSIVENESS
+
+Desktop:
+- Premium wide layouts
+- Large hero images
+- Grid-based category discovery
+- Clean navigation
+- Professional spacing
+
+Tablet:
+- Adapted two- or three-column grids
+- Properly sized hero section
+- Touch-friendly navigation
+
+Mobile:
+- Compact sticky header
+- Responsive hero carousel
+- Two-column category cards where practical
+- Easy-to-use forms
+- Large touch-friendly buttons
+- Bottom navigation or easily accessible booking/cart actions
+- Mobile-friendly image uploads
+
+Accessibility:
+- Semantic HTML
+- Proper labels
+- Keyboard-accessible controls
+- Visible focus styles
+- Appropriate image alt text
+- Good contrast
+- Form error messages
+
+Performance:
+- Optimised images
+- Lazy loading
+- Avoid unnecessary dependencies
+- Reusable components
+- Smooth, lightweight animations
+
+---
+
+# 18. FINAL IMPLEMENTATION INSTRUCTIONS
+
+Follow this execution order:
+
+1. Inspect the existing project structure.
+2. Establish the ServiceLane design system.
+3. Create the main layout and responsive header.
+4. Build the multi-image hero carousel.
+5. Build the homepage and service discovery.
+6. Add the complete service catalogue from the attached PDF.
+7. Build all category and service detail pages.
+8. Build the custom cleaning quotation workflow.
+9. Build the construction and renovation quotation workflow.
+10. Build booking, cart and demo checkout.
+11. Build login and customer dashboard screens.
+12. Connect navigation and all frontend interactions.
+13. Test all major user journeys.
+14. Fix errors and ensure responsive layouts work.
+
+### CRITICAL REQUIREMENTS
+
+- Build the actual website, not just a preview or design description.
+- Do not stop after creating the homepage.
+- Do not create only a single-page landing page.
+- Include every service from the attached PDF.
+- Retain the seven original categories and add Construction & Renovation as an additional category.
+- The hero carousel must visibly rotate through multiple service photographs.
+- Custom Cleaning must have a working multi-step image-upload quotation flow.
+- Construction & Renovation must have a working project quotation form.
+- All major navigation links and CTA buttons must work.
+- Use the yellow, dark green and white brand identity consistently.
+- Do not use fake real-world customer reviews or unverified business claims.
+- Do not hard-code real prices, warranties or service guarantees.
+- Ensure the website looks like a professional marketplace ready for a real business to build upon.
+
+**FINAL DELIVERABLE: A complete, polished, responsive, multi-page ServiceLane home-services marketplace frontend with working customer-facing interactions and quotation workflows.**
