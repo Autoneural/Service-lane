@@ -1,0 +1,44 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import dotenv from 'dotenv';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+
+/** Absolute path to the repository root (one level above /server). */
+export const ROOT_DIR = path.resolve(here, '..');
+
+dotenv.config({ path: path.join(ROOT_DIR, '.env') });
+dotenv.config();
+
+function str(name: string, fallback = ''): string {
+  const value = process.env[name];
+  return value === undefined || value === '' ? fallback : value;
+}
+
+export const PORT = Number(str('PORT', '8787'));
+export const JWT_SECRET = str('JWT_SECRET', 'dev-insecure-secret-change-me');
+export const JWT_EXPIRES_IN = str('JWT_EXPIRES_IN', '12h');
+export const DB_PATH = path.resolve(ROOT_DIR, str('DB_PATH', 'data/servicelance.db'));
+export const APP_URL = str('APP_URL', 'http://localhost:3000');
+
+/** Razorpay credentials. Leave blank to run the payment flow in simulation mode. */
+export const RAZORPAY_KEY_ID = str('RAZORPAY_KEY_ID');
+export const RAZORPAY_KEY_SECRET = str('RAZORPAY_KEY_SECRET');
+export const RAZORPAY_WEBHOOK_SECRET = str('RAZORPAY_WEBHOOK_SECRET');
+
+const looksLikePlaceholder = (value: string) => !value || value.startsWith('MY_') || value.includes('your-') || value.includes('YOUR_');
+
+/**
+ * True when no real Razorpay credentials are configured. The API still runs the
+ * full order -> verify -> capture -> refund lifecycle, but against locally
+ * generated ids so the CRM and admin panel can be demoed end to end.
+ */
+export const SIMULATE_PAYMENTS = looksLikePlaceholder(RAZORPAY_KEY_ID) || looksLikePlaceholder(RAZORPAY_KEY_SECRET);
+
+export const CURRENCY = 'INR';
+export const STORE_NAME = str('STORE_NAME', 'ServiceLane');
+export const DEFAULT_TAX_PERCENT = Number(str('DEFAULT_TAX_PERCENT', '18'));
+
+export function isProduction(): boolean {
+  return process.env.NODE_ENV === 'production';
+}

@@ -1,0 +1,100 @@
+import crypto from 'node:crypto';
+import type { Response } from 'express';
+
+export function nowIso(): string {
+  return new Date().toISOString();
+}
+
+export function newId(prefix: string): string {
+  return `${prefix}_${crypto.randomUUID()}`;
+}
+
+/** Human-friendly reference like SL-BK-2612-4821. */
+export function reference(prefix: 'BK' | 'LD' | 'PY' | 'CU', seq?: number): string {
+  const d = new Date();
+  const stamp = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}`;
+  const tail = seq ?? Math.floor(1000 + Math.random() * 9000);
+  return `SL-${prefix}-${stamp}-${tail}`;
+}
+
+export function toPaise(rupees: number): number {
+  return Math.round(rupees * 100);
+}
+
+export function toRupees(paise: number): number {
+  return paise / 100;
+}
+
+export function formatINR(paise: number): string {
+  return `₹${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(toRupees(paise))}`;
+}
+
+export function formatINRWithPaise(paise: number): string {
+  return `₹${new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(toRupees(paise))}`;
+}
+
+export class HttpError extends Error {
+  status: number;
+  details?: unknown;
+  constructor(status: number, message: string, details?: unknown) {
+    super(message);
+    this.status = status;
+    this.details = details;
+  }
+}
+
+export function badRequest(message: string, details?: unknown): HttpError {
+  return new HttpError(400, message, details);
+}
+
+export function notFound(message = 'Resource not found'): HttpError {
+  return new HttpError(404, message);
+}
+
+export function unauthorized(message = 'Unauthorized'): HttpError {
+  return new HttpError(401, message);
+}
+
+export function forbidden(message = 'Forbidden'): HttpError {
+  return new HttpError(403, message);
+}
+
+export function ok<T>(res: Response, body: T): void {
+  res.status(200).json(body);
+}
+
+export function created<T>(res: Response, body: T): void {
+  res.status(201).json(body);
+}
+
+/** Wrap an async route handler so thrown errors reach the Express error handler. */
+export function asyncHandler<T extends (req: never, res: Response) => Promise<unknown>>(fn: T) {
+  return (req: never, res: Response, next: (err?: unknown) => void): void => {
+    void Promise.resolve(fn(req, res)).catch(next);
+  };
+}
+
+/** HMAC SHA256Hex helper. */
+export function hmacSha256Hex(payload: string, secret: string): string {
+  return crypto.createHmac('sha256', secret).update(payload).digest('hex');
+}
+
+/** Constant-time comparison of two hex/base64 strings. */
+export function safeEqual(a: string, b: string): boolean {
+  const bufA = Buffer.from(String(a));
+  const bufB = Buffer.from(String(b));
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+export function startOfDay(date = new Date()): string {
+  const d = new Date(date);
+  d.setHours(0, 0, 0, 0);
+  return d.toISOString();
+}
+
+export function daysAgo(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() - days);
+  return d.toISOString();
+}
