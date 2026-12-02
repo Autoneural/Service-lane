@@ -243,6 +243,35 @@ bookingsRouter.get('/track', (req, res, next) => {
   }
 });
 
+/** Customer cancellation, verified with the booking reference + mobile. */
+bookingsRouter.post('/:reference/cancel', (req, res, next) => {
+  try {
+    const ref = String(req.params.reference).toUpperCase();
+    const mobile = normaliseMobile(String(req.body?.mobile ?? ''));
+    if (mobile.length !== 10) throw badRequest('A 10-digit mobile number is required');
+
+    const booking = getBookingByReference(ref);
+    if (!booking || booking.customer_mobile !== mobile) throw notFound('No booking found for that reference and mobile');
+    if (booking.status === 'cancelled') throw badRequest('This booking is already cancelled');
+    if (booking.status === 'completed') throw badRequest('A completed booking cannot be cancelled');
+    if (booking.payment_status === 'paid') throw badRequest('Paid bookings are cancelled by our team — call support for a refund');
+
+    const now = nowIso();
+    run("UPDATE bookings SET status = 'cancelled', cancelled_at = ?, updated_at = ? WHERE id = ?", [now, now, booking.id]);
+    logActivity({
+      entityType: 'booking',
+      entityId: booking.id,
+      action: 'booking_cancelled',
+      meta: { reference: booking.reference_number, by: 'customer' },
+    });
+
+    const refreshed = getBookingByReference(ref);
+    ok(res, { booking: refreshed ? bookingDTO(refreshed) : null });
+  } catch (error) {
+    next(error);
+  }
+});
+
 /** Payment handoff for an existing booking (used by the "pay now" retry screen). */
 bookingsRouter.get('/:reference/payment', (req, res, next) => {
   try {

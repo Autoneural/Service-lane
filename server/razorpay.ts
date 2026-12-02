@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import Razorpay from 'razorpay';
 import { RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET, SIMULATE_PAYMENTS } from './env';
-import { hmacSha256Hex, newId, safeEqual } from './util';
+import { HttpError, hmacSha256Hex, newId, safeEqual } from './util';
 
 /**
  * Razorpay client wrapper.
@@ -44,6 +44,23 @@ function getClient(): Razorpay | null {
   return client;
 }
 
+interface RazorpayApiError {
+  statusCode?: number;
+  error?: { description?: string; reason?: string; code?: string };
+}
+
+/** Razorpay SDK failures become a readable 4xx/5xx instead of a bare 500. */
+async function callRazorpay<T>(fallback: string, call: () => Promise<T>): Promise<T> {
+  try {
+    return await call();
+  } catch (err) {
+    const api = err as RazorpayApiError;
+    const detail = api?.error?.description ?? api?.error?.reason ?? api?.error?.code;
+    const status = api?.statusCode === 404 ? 404 : api?.statusCode && api.statusCode < 500 ? 400 : 502;
+    throw new HttpError(status, detail ? `Razorpay: ${detail}` : fallback);
+  }
+}
+
 export function paymentMode(): 'live' | 'simulated' {
   return SIMULATE_PAYMENTS ? 'simulated' : 'live';
 }
@@ -70,14 +87,14 @@ export async function createOrder(params: {
     };
   }
 
-  const order = await rzp.orders.create({ amount, currency: 'INR', receipt: params.receipt, notes });
+  const order = await callRazorpay('Razorpay could not create the order', () => rzp.orders.create({ amount, currency: 'INR', receipt: params.receipt, notes }));
   return { ...(order as unknown as RazorpayOrder), simulated: false };
 }
 
 export async function fetchPayment(paymentId: string): Promise<RazorpayPayment | null> {
   const rzp = getClient();
   if (!rzp) return null;
-  const payment = (await rzp.payments.fetch(paymentId)) as unknown as RazorpayPayment;
+  const payment = (await callRazorpay('Razorpay has no record of that payment', () => rzp.payments.fetch(paymentId))) as unknown as RazorpayPayment;
   return { ...payment, simulated: false };
 }
 
@@ -117,7 +134,7 @@ export async function createRefund(params: {
   }
   const payload: Record<string, unknown> = { notes: params.notes ?? {} };
   if (params.amountPaise) payload.amount = Math.round(params.amountPaise);
-  const refund = (await rzp.payments.refund(params.paymentId, payload)) as unknown as RefundResult;
+  const refund = (await callRazorpay('Razorpay has no record of that payment', () => rzp.payments.refund(params.paymentId, payload))) as unknown as RefundResult;
   return { ...refund, simulated: false };
 }
 

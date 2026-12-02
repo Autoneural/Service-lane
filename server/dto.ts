@@ -88,6 +88,12 @@ export interface BookingDTO {
 export function bookingDTO(row: BookingRow): BookingDTO {
   const items = parseJson<CartItem[]>(row.items_json, []);
   const address = parseJson<LocationSelection>(row.address_json, { city: '', locality: '', pinCode: '' });
+  const locality = address.locality ?? '';
+  const line = address.addressLine ?? '';
+  // The address line the customer typed often already contains the locality.
+  const parts = [line, locality && !line.toLowerCase().includes(locality.toLowerCase()) ? locality : '']
+    .filter(Boolean)
+    .join(', ');
   return {
     id: row.id,
     referenceNumber: row.reference_number,
@@ -101,7 +107,7 @@ export function bookingDTO(row: BookingRow): BookingDTO {
     mobile: row.customer_mobile ?? '',
     email: row.customer_email ?? '',
     customerId: row.customer_id,
-    address: [address.addressLine, address.locality, address.city, address.pinCode].filter(Boolean).join(', '),
+    address: [parts, address.city ?? '', address.pinCode ?? ''].filter(Boolean).join(', '),
     pinCode: address.pinCode ?? '',
     city: address.city ?? '',
     bookingNotes: row.notes ?? '',

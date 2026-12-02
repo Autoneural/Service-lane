@@ -1,6 +1,7 @@
 import { all, get, run } from './db';
 import { nowIso } from './util';
-import { DEFAULT_TAX_PERCENT, RAZORPAY_KEY_ID, STORE_NAME, paymentMode } from './env';
+import { DEFAULT_TAX_PERCENT, RAZORPAY_KEY_ID, STORE_NAME } from './env';
+import { paymentMode } from './razorpay';
 import { CURRENCY } from './env';
 
 interface SettingRow {
@@ -10,7 +11,7 @@ interface SettingRow {
 
 const DEFAULTS: Record<string, string> = {
   storeName: STORE_NAME,
-  supportEmail: 'care@servicelane.example',
+  supportEmail: 'care@servicelane.in',
   supportPhone: '+91 80 4000 1000',
   taxPercent: String(DEFAULT_TAX_PERCENT),
   currency: CURRENCY,

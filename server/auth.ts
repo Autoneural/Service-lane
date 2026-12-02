@@ -37,7 +37,7 @@ export async function verifyPassword(plain: string, hash: string): Promise<boole
 
 export function signToken(user: AuthUser): string {
   return jwt.sign({ sub: user.id, email: user.email, role: user.role, name: user.name }, JWT_SECRET, {
-    expiresIn: JWT_EXPIRES_IN,
+    expiresIn: JWT_EXPIRES_IN as jwt.SignOptions['expiresIn'],
   });
 }
 

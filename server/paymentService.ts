@@ -1,4 +1,4 @@
-import { get, parseJson, run } from './db';
+import { all, get, parseJson, run } from './db';
 import { nowIso, newId } from './util';
 import type { PaymentRow } from './dto';
 import { getBooking } from './dto';
@@ -15,7 +15,7 @@ export function findPaymentByPaymentId(paymentId: string): PaymentRow | undefine
 }
 
 export function paymentsForBooking(bookingId: string): PaymentRow[] {
-  return get<PaymentRow>('SELECT * FROM payments WHERE booking_id = ? ORDER BY created_at DESC', [bookingId]) as unknown as PaymentRow[];
+  return all<PaymentRow>('SELECT * FROM payments WHERE booking_id = ? ORDER BY created_at DESC', [bookingId]);
 }
 
 export function createPayment(input: {
@@ -62,7 +62,7 @@ export function markCaptured(input: {
   });
   const booking = getBooking(input.payment.booking_id);
   if (booking && booking.payment_status !== 'paid' && booking.payment_status !== 'partially_refunded' && booking.payment_status !== 'refunded') {
-    run("UPDATE bookings SET payment_status = 'paid', updated_at = ?, confirmed_at = COALESCE(confirmed_at, ?) WHERE id = ?", [
+    run("UPDATE bookings SET payment_status = 'paid', status = CASE WHEN status = 'request_submitted' THEN 'confirmed' ELSE status END, updated_at = ?, confirmed_at = COALESCE(confirmed_at, ?) WHERE id = ?", [
       now,
       now,
       booking.id,
