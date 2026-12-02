@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { mockApi } from '../services/mockApi';
+import { localStore } from '../services/localStore';
+import { storefront } from '../services/api';
 import {
   BookingRecord,
   BookingStatus,
@@ -30,7 +31,7 @@ interface AppContextValue {
 
   bookings: BookingRecord[];
   submitBooking: (booking: BookingRecord) => void;
-  updateBookingStatus: (bookingId: string, status: BookingStatus) => void;
+  updateBookingStatus: (bookingId: string, status: BookingStatus) => Promise<void>;
 
   customCleaningRequests: CustomCleaningRequest[];
   submitCustomCleaningRequest: (req: CustomCleaningRequest) => void;
@@ -54,23 +55,23 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [cart, setCart] = useState<CartItem[]>(() => mockApi.getCart());
+  const [cart, setCart] = useState<CartItem[]>(() => localStore.getCart());
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [location, setLocationState] = useState<LocationSelection>(() => mockApi.getLocation());
-  const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>(() => mockApi.getAddresses());
-  const [bookings, setBookings] = useState<BookingRecord[]>(() => mockApi.getBookings());
+  const [location, setLocationState] = useState<LocationSelection>(() => localStore.getLocation());
+  const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>(() => localStore.getAddresses());
+  const [bookings, setBookings] = useState<BookingRecord[]>(() => localStore.getBookings());
   const [customCleaningRequests, setCustomCleaningRequests] = useState<CustomCleaningRequest[]>(() =>
-    mockApi.getCustomCleaningRequests(),
+    localStore.getCustomCleaningRequests(),
   );
   const [constructionRequests, setConstructionRequests] = useState<ConstructionQuoteRequest[]>(() =>
-    mockApi.getConstructionRequests(),
+    localStore.getConstructionRequests(),
   );
-  const [savedServiceIds, setSavedServiceIds] = useState<string[]>(() => mockApi.getSavedServiceIds());
-  const [user, setUser] = useState<CustomerProfile | null>(() => mockApi.getUserProfile());
+  const [savedServiceIds, setSavedServiceIds] = useState<string[]>(() => localStore.getSavedServiceIds());
+  const [user, setUser] = useState<CustomerProfile | null>(() => localStore.getUserProfile());
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   useEffect(() => {
-    mockApi.saveCart(cart);
+    localStore.saveCart(cart);
   }, [cart]);
 
   const dismissToast = useCallback((id: string) => {
@@ -121,7 +122,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const setLocation = useCallback(
     (loc: LocationSelection) => {
       setLocationState(loc);
-      mockApi.saveLocation(loc);
+      localStore.saveLocation(loc);
       addToast('Service location updated', `${loc.locality}, ${loc.city} (${loc.pinCode})`, 'info');
     },
     [addToast],
@@ -132,7 +133,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const created: SavedAddress = { ...addr, id: `addr-${Date.now()}` };
       setSavedAddresses((prev) => {
         const next = [created, ...prev];
-        mockApi.saveAddresses(next);
+        localStore.saveAddresses(next);
         return next;
       });
       addToast('Address saved', created.label, 'success');
@@ -144,7 +145,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     (id: string) => {
       setSavedAddresses((prev) => {
         const next = prev.filter((a) => a.id !== id);
-        mockApi.saveAddresses(next);
+        localStore.saveAddresses(next);
         return next;
       });
       addToast('Address removed', undefined, 'info');
@@ -154,26 +155,35 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const submitBooking = useCallback(
     (booking: BookingRecord) => {
-      const next = mockApi.createBooking(booking);
+      const next = localStore.createBooking(booking);
       setBookings(next);
       setCart([]);
-      addToast('Demo booking submitted', `Reference: ${booking.referenceNumber}`, 'success');
+      addToast('Booking submitted', `Reference: ${booking.referenceNumber}`, 'success');
     },
     [addToast],
   );
 
   const updateBookingStatus = useCallback(
-    (bookingId: string, status: BookingStatus) => {
-      const next = mockApi.updateBookingStatus(bookingId, status);
+    async (bookingId: string, status: BookingStatus) => {
+      const booking = bookings.find((b) => b.id === bookingId);
+      if (status === 'Cancelled' && booking?.referenceNumber.startsWith('SL-BK')) {
+        try {
+          await storefront.cancelBooking(booking.referenceNumber, booking.mobile);
+        } catch (err) {
+          addToast('Could not cancel booking', err instanceof Error ? err.message : undefined, 'error');
+          return;
+        }
+      }
+      const next = localStore.updateBookingStatus(bookingId, status);
       setBookings(next);
-      addToast('Booking status updated', `Status changed to ${status}`, 'info');
+      addToast('Booking updated', `Status changed to ${status}`, 'info');
     },
-    [addToast],
+    [bookings, addToast],
   );
 
   const submitCustomCleaningRequest = useCallback(
     (req: CustomCleaningRequest) => {
-      const next = mockApi.createCustomCleaningRequest(req);
+      const next = localStore.createCustomCleaningRequest(req);
       setCustomCleaningRequests(next);
       addToast('Custom cleaning request submitted', `Reference: ${req.referenceNumber}`, 'success');
     },
@@ -182,7 +192,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const submitConstructionRequest = useCallback(
     (req: ConstructionQuoteRequest) => {
-      const next = mockApi.createConstructionRequest(req);
+      const next = localStore.createConstructionRequest(req);
       setConstructionRequests(next);
       addToast('Project assessment requested', `Reference: ${req.referenceNumber}`, 'success');
     },
@@ -194,7 +204,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setSavedServiceIds((prev) => {
         const exists = prev.includes(serviceId);
         const next = exists ? prev.filter((id) => id !== serviceId) : [serviceId, ...prev];
-        mockApi.saveSavedServiceIds(next);
+        localStore.saveSavedServiceIds(next);
         addToast(
           exists ? 'Removed from saved services' : 'Saved for later',
           serviceName,
@@ -214,8 +224,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         isDemoAuthenticated: true,
       };
       setUser(nextUser);
-      mockApi.saveUserProfile(nextUser);
-      addToast(`Welcome, ${nextUser.name}`, 'Signed in with demo local session.', 'success');
+      localStore.saveUserProfile(nextUser);
+      addToast(`Welcome, ${nextUser.name}`, 'Signed in to your ServiceLane account.', 'success');
     },
     [addToast],
   );
@@ -225,24 +235,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setUser((prev) => {
         const base: CustomerProfile = prev ?? {
           id: 'demo-user-guest',
-          name: 'Demo Customer',
-          email: 'customer.demo@servicelane.example',
+          name: 'Guest Customer',
+          email: '',
           mobile: '9876543210',
           isDemoAuthenticated: true,
         };
         const updated = { ...base, ...updates };
-        mockApi.saveUserProfile(updated);
+        localStore.saveUserProfile(updated);
         return updated;
       });
-      addToast('Profile updated', 'Changes saved locally for this demo.', 'success');
+      addToast('Profile updated', 'Your details have been saved.', 'success');
     },
     [addToast],
   );
 
   const logoutDemoUser = useCallback(() => {
     setUser(null);
-    mockApi.saveUserProfile(null);
-    addToast('Signed out', 'Your local demo session has ended.', 'info');
+    localStore.saveUserProfile(null);
+    addToast('Signed out', 'You have been signed out.', 'info');
   }, [addToast]);
 
   return (

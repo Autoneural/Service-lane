@@ -113,6 +113,14 @@ export type BookingStatus =
 
 export type PaymentMethod = 'upi' | 'card' | 'cash_after_service';
 
+export type PaymentStatus =
+  | 'unpaid'
+  | 'pending'
+  | 'paid'
+  | 'partially_refunded'
+  | 'refunded'
+  | 'failed';
+
 export interface BookingRecord {
   id: string;
   referenceNumber: string;
@@ -126,6 +134,7 @@ export interface BookingRecord {
   city: string;
   bookingNotes?: string;
   paymentMethod: PaymentMethod;
+  paymentStatus?: PaymentStatus;
   items: CartItem[];
   demoSubtotal: number;
   hasUnpricedItems: boolean;
@@ -219,4 +228,12 @@ export interface ToastMessage {
   title: string;
   description?: string;
   variant: 'success' | 'info' | 'error';
+}
+
+export interface ContactFormPayload {
+  name: string;
+  mobile: string;
+  email?: string;
+  subject: string;
+  message: string;
 }
