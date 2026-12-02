@@ -129,7 +129,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       {
         question: 'Are spare parts included in the demo estimate?',
         answer:
-          'No. Displayed demo prices are placeholder estimates for demonstration purposes. Any replacement components are quoted separately after inspection.',
+          'No. Listed prices are estimates for the standard scope. Any replacement components are quoted separately after inspection.',
       },
     ],
     subcategories: [

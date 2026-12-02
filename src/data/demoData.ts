@@ -162,7 +162,7 @@ export const HOME_FAQS = [
   {
     question: 'How do I contact ServiceLane support?',
     answer:
-      'Use the Contact Us page or the Support tab inside your Customer Account to submit an inquiry. Editable placeholder phone and email details are also listed in the footer.',
+      'Use the Contact Us page or the Support tab inside your Customer Account to submit an inquiry. Our phone number and email are listed in the footer.',
   },
 ];
 
