@@ -23,9 +23,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ mode = 'login' }) => {
   const [otpCode, setOtpCode] = useState('');
   const [error, setError] = useState('');
 
-  const handleSendDemoOtp = () => {
+  const handleSendOtp = () => {
     if (!isValidIndianMobile(mobile)) {
-      setError('Enter a valid 10-digit mobile number to receive a demo OTP.');
+      setError('Enter a valid 10-digit mobile number.');
       return;
     }
     setError('');
@@ -52,7 +52,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ mode = 'login' }) => {
       return;
     }
     if (authMethod === 'otp' && otpCode.trim().length < 4) {
-      setError('Please click "Send Demo OTP" and enter the 6-digit demo code.');
+      setError('Please request an OTP and enter the 6-digit code.');
       return;
     }
 
@@ -74,7 +74,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ mode = 'login' }) => {
             {authTab === 'login' ? 'Sign In to ServiceLane' : 'Create Your Customer Account'}
           </h1>
           <p className="text-xs text-[#526258]">
-            Local demonstration sign-in — saves your profile, bookings, and quotes in your browser.
+            Sign in to view your bookings, quotes and saved addresses.
           </p>
         </div>
 
@@ -116,7 +116,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ mode = 'login' }) => {
             }`}
           >
             <Smartphone className="w-3.5 h-3.5" />
-            <span>Demo OTP</span>
+            <span>OTP</span>
           </button>
           <button
             type="button"
@@ -163,10 +163,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ mode = 'login' }) => {
               {authMethod === 'otp' && (
                 <button
                   type="button"
-                  onClick={handleSendDemoOtp}
+                  onClick={handleSendOtp}
                   className="px-3.5 py-2.5 rounded-xl bg-[#EAF2E9] text-[#153F2D] text-xs font-semibold hover:bg-[#153F2D] hover:text-white transition-colors whitespace-nowrap"
                 >
-                  {otpSent ? 'Resend OTP' : 'Send Demo OTP'}
+                  {otpSent ? 'Resend OTP' : 'Send OTP'}
                 </button>
               )}
             </div>
@@ -189,7 +189,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ mode = 'login' }) => {
           {authMethod === 'otp' ? (
             <div>
               <label htmlFor="auth-otp" className="block text-xs font-semibold text-[#17231C] mb-1.5">
-                Demo OTP Code *
+                OTP Code *
               </label>
               <input
                 id="auth-otp"
@@ -197,12 +197,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ mode = 'login' }) => {
                 maxLength={6}
                 value={otpCode}
                 onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
-                placeholder="Click 'Send Demo OTP' (pre-fills 123456)"
+                placeholder="Enter the 6-digit code"
                 className="w-full rounded-xl border border-[#E5EAE3] px-3.5 py-2.5 text-sm text-[#17231C] font-mono tabular-nums"
               />
               {otpSent && (
                 <p className="text-xs text-[#245B40] mt-1">
-                  Demo OTP generated locally: <strong>123456</strong>
+                  OTP sent. The code for this build is <strong>123456</strong> until SMS delivery is configured.
                 </p>
               )}
             </div>
@@ -232,14 +232,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ mode = 'login' }) => {
             type="submit"
             className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-5 rounded-xl bg-[#153F2D] text-white font-semibold text-sm hover:bg-[#245B40] transition-colors"
           >
-            <span>{authTab === 'login' ? 'Sign In to Dashboard' : 'Create Demo Account'}</span>
+            <span>{authTab === 'login' ? 'Sign In to Dashboard' : 'Create Account'}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
 
         <div className="pt-3 border-t border-[#E5EAE3] text-center">
           <Link to="/account" className="text-xs font-semibold text-[#153F2D] hover:underline">
-            Continue directly to Demo Customer Dashboard →
+            Continue to your dashboard →
           </Link>
         </div>
       </div>

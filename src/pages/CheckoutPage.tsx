@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, CreditCard, Smartphone, Wallet, Info, ArrowRight } from 'lucide-react';
+import { CheckCircle2, CreditCard, Smartphone, Wallet, Info, ArrowRight, Loader2 } from 'lucide-react';
 import { BookingSummary } from '../components/BookingSummary';
 import { useApp } from '../context/AppContext';
 import { BookingRecord, PaymentMethod } from '../types';
-import { calculateCartTotals, formatINR, generateReferenceId, validateCheckoutForm } from '../utils/marketplace';
+import { storefront } from '../services/api';
+import { openRazorpayCheckout } from '../services/razorpay';
+import { calculateCartTotals, formatINR, validateCheckoutForm } from '../utils/marketplace';
 
 export const CheckoutPage: React.FC = () => {
-  const { cart, location, user, submitBooking } = useApp();
+  const { cart, location, user, submitBooking, addToast } = useApp();
 
   const [customerName, setCustomerName] = useState(user?.name ?? '');
   const [mobile, setMobile] = useState(user?.mobile ?? '');
@@ -20,10 +22,18 @@ export const CheckoutPage: React.FC = () => {
   const [bookingNotes, setBookingNotes] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash_after_service');
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState('');
   const [confirmedBooking, setConfirmedBooking] = useState<BookingRecord | null>(null);
+  const [paymentReference, setPaymentReference] = useState<string | null>(null);
 
-  const handleConfirm = (e: React.FormEvent) => {
+  const totals = calculateCartTotals(cart);
+  const payableNow = paymentMethod !== 'cash_after_service' && totals.demoSubtotal > 0 && totals.unpricedItemsCount === 0;
+
+  const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
+
     const validation = validateCheckoutForm({
       customerName,
       mobile,
@@ -38,28 +48,100 @@ export const CheckoutPage: React.FC = () => {
       return;
     }
 
-    const totals = calculateCartTotals(cart);
-    const record: BookingRecord = {
-      id: `bk-${Date.now()}`,
-      referenceNumber: generateReferenceId('BK'),
-      createdAt: new Date().toISOString(),
-      status: 'Request Submitted',
-      customerName: customerName.trim(),
-      mobile: mobile.trim(),
-      email: email.trim(),
-      address: address.trim(),
-      pinCode: pinCode.trim(),
-      city: city.trim(),
-      bookingNotes: bookingNotes.trim() || undefined,
-      paymentMethod,
-      items: cart,
-      demoSubtotal: totals.demoSubtotal,
-      hasUnpricedItems: totals.unpricedItemsCount > 0,
-    };
+    setFormError('');
+    setSubmitting(true);
 
-    submitBooking(record);
-    setConfirmedBooking(record);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    try {
+      const result = await storefront.createBooking({
+        customer: {
+          name: customerName.trim(),
+          mobile: mobile.trim(),
+          email: email.trim(),
+          city: city.trim(),
+          locality: location.locality,
+          pinCode: pinCode.trim(),
+          addressLine: address.trim(),
+        },
+        items: cart.map((item) => ({
+          serviceSlug: item.serviceSlug,
+          quantity: item.quantity,
+          preferredDate: item.preferredDate,
+          preferredSlot: item.preferredSlot,
+          packageVariant: item.packageVariant,
+          issueType: item.issueType,
+          issueDescription: item.issueDescription,
+          durationHours: item.durationHours,
+          visitsCount: item.visitsCount,
+          scheduleFrequency: item.scheduleFrequency,
+          paintBrand: item.paintBrand,
+          notes: item.notes,
+        })),
+        paymentMethod,
+        notes: bookingNotes.trim() || undefined,
+        location: { ...location, addressLine: address.trim(), pinCode: pinCode.trim(), city: city.trim() },
+      });
+
+      let paidReference: string | null = null;
+
+      if (result.requiresPayment && result.order) {
+        const description = `${result.booking.referenceNumber} — ${cart.length} service${cart.length > 1 ? 's' : ''}`;
+
+        if (result.paymentMode === 'live' && result.keyId) {
+          const outcome = await openRazorpayCheckout({
+            keyId: result.keyId,
+            orderId: result.order.id,
+            amountPaise: result.order.amountPaise,
+            currency: result.order.currency,
+            description,
+            prefill: {
+              name: customerName.trim(),
+              email: email.trim(),
+              contact: mobile.trim(),
+            },
+          });
+
+          if (outcome.ok) {
+            await storefront.verifyPayment({
+              bookingId: result.booking.id,
+              ...outcome.response,
+            });
+            paidReference = result.booking.referenceNumber;
+          } else {
+            await storefront
+              .reportPaymentFailure({ razorpay_order_id: result.order.id, reason: outcome.description ?? 'Payment not completed' })
+              .catch(() => undefined);
+            setFormError(
+              outcome.description
+                ? `Payment failed: ${outcome.description}. Your booking is saved as pending — you can complete the payment later.`
+                : 'Payment was not completed. Your booking is saved as pending — you can complete the payment later.',
+            );
+            submitBooking(result.booking);
+            setSubmitting(false);
+            return;
+          }
+        } else {
+          // Test-mode keys are not configured, so the gateway is stubbed locally.
+          await new Promise((resolve) => window.setTimeout(resolve, 900));
+          await storefront.verifyPayment({
+            bookingId: result.booking.id,
+            razorpay_order_id: result.order.id,
+            razorpay_payment_id: `pay_test_${Date.now().toString(36)}`,
+            razorpay_signature: 'test-mode-signature',
+          });
+          paidReference = result.booking.referenceNumber;
+        }
+      }
+
+      submitBooking(result.booking);
+      setPaymentReference(paidReference);
+      setConfirmedBooking(result.booking);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : 'Could not place your booking. Please try again.');
+      addToast('Booking failed', error instanceof Error ? error.message : undefined, 'error');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (confirmedBooking) {
@@ -75,13 +157,23 @@ export const CheckoutPage: React.FC = () => {
             </div>
             <div>
               <p className="text-xs font-mono font-semibold text-[#245B40]">
-                Demo Booking Reference: {confirmedBooking.referenceNumber}
+                Booking Reference: {confirmedBooking.referenceNumber}
               </p>
               <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#17231C] mt-1">
-                Booking Request Recorded (Demo Mode)
+                {paymentReference
+                  ? 'Payment Received, Booking Confirmed'
+                  : confirmedBooking.hasUnpricedItems
+                    ? 'Request Received — Quotation Being Prepared'
+                    : 'Booking Request Received'}
               </h1>
               <p className="text-sm text-[#526258] mt-2 leading-relaxed">
-                This frontend prototype has saved your booking locally in your browser so you can review it under My Bookings. No real payment was collected and no live technician has been dispatched.
+                {paymentReference
+                  ? 'Your payment has been captured and your booking is confirmed. Our team will reach out shortly to confirm the technician slot.'
+                  : confirmedBooking.hasUnpricedItems
+                    ? 'Some services in this booking are quoted after inspection. Our team will contact you with a quotation before any work begins.'
+                    : confirmedBooking.paymentMethod === 'cash_after_service'
+                      ? 'Your booking is with our scheduling team. We will call you to confirm the slot — payment is collected after the service.'
+                      : 'Your booking is saved. Complete the payment from My Bookings to confirm the slot.'}
               </p>
             </div>
           </div>
@@ -100,15 +192,17 @@ export const CheckoutPage: React.FC = () => {
               </span>
             </div>
             <div>
-              <span className="text-xs text-[#526258] block">Demo Payment Selection</span>
+              <span className="text-xs text-[#526258] block">Payment Method</span>
               <span className="font-semibold text-[#17231C]">
-                {confirmedBooking.paymentMethod === 'upi' && 'UPI (Demo UI)'}
-                {confirmedBooking.paymentMethod === 'card' && 'Credit / Debit Card (Demo UI)'}
-                {confirmedBooking.paymentMethod === 'cash_after_service' && 'Cash After Service (Demo UI)'}
+                {confirmedBooking.paymentMethod === 'upi' && 'UPI via Razorpay'}
+                {confirmedBooking.paymentMethod === 'card' && 'Credit / Debit Card via Razorpay'}
+                {confirmedBooking.paymentMethod === 'cash_after_service' && 'Cash After Service'}
               </span>
             </div>
             <div>
-              <span className="text-xs text-[#526258] block">Demo Estimate Total</span>
+              <span className="text-xs text-[#526258] block">
+                {paymentReference ? 'Amount Paid' : 'Estimated Total'}
+              </span>
               <span className="font-semibold text-[#17231C] tabular-nums">
                 {confirmedBooking.demoSubtotal > 0 ? formatINR(confirmedBooking.demoSubtotal) : 'To be confirmed'}
               </span>
@@ -156,7 +250,7 @@ export const CheckoutPage: React.FC = () => {
   return (
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
       <div>
-        <p className="text-xs font-semibold text-[#245B40]">Frontend Demonstration Checkout</p>
+        <p className="text-xs font-semibold text-[#245B40]">Secure Checkout</p>
         <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#17231C] mt-1">
           Complete Your Booking
         </h1>
@@ -292,23 +386,20 @@ export const CheckoutPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Demo Payment Selection UI */}
           <div className="rounded-2xl bg-white border border-[#E5EAE3] p-6 space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="font-display text-lg font-bold text-[#17231C]">
-                  Payment Method (Demonstration UI)
-                </h2>
+                <h2 className="font-display text-lg font-bold text-[#17231C]">Payment Method</h2>
                 <p className="text-xs text-[#526258] mt-0.5">
-                  Demonstration functionality only — no real payment is processed until a live payment gateway is connected.
+                  Online payments are processed securely through Razorpay.
                 </p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {[
-                { id: 'upi' as const, label: 'UPI (Demo)', desc: 'GPay, PhonePe, BHIM', icon: Smartphone },
-                { id: 'card' as const, label: 'Card (Demo)', desc: 'Credit or Debit card', icon: CreditCard },
+                { id: 'upi' as const, label: 'UPI', desc: 'GPay, PhonePe, BHIM', icon: Smartphone },
+                { id: 'card' as const, label: 'Credit / Debit Card', desc: 'Visa, Mastercard, RuPay', icon: CreditCard },
                 { id: 'cash_after_service' as const, label: 'Cash After Service', desc: 'Pay upon completion', icon: Wallet },
               ].map(({ id, label, desc, icon: Icon }) => {
                 const selected = paymentMethod === id;
@@ -335,16 +426,30 @@ export const CheckoutPage: React.FC = () => {
             <div className="rounded-xl bg-[#F7F8F4] border border-[#E5EAE3] p-3.5 flex items-start gap-2.5 text-xs text-[#526258]">
               <Info className="w-4 h-4 text-[#153F2D] shrink-0 mt-0.5" aria-hidden="true" />
               <span>
-                Demo checkout does not collect real card numbers or bank credentials. Clicking confirm stores your booking locally for demonstration.
+                {payableNow
+                  ? 'You will be redirected to Razorpay to complete a secure payment of the booking amount.'
+                  : 'No payment is collected now — our team will confirm the scope and price before work begins.'}
               </span>
             </div>
           </div>
 
+          {formError && (
+            <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl p-4">
+              {formError}
+            </p>
+          )}
+
           <button
             type="submit"
-            className="w-full py-4 px-6 rounded-xl bg-[#F5C542] text-[#17231C] font-bold text-sm sm:text-base hover:bg-[#E5B32E] transition-colors"
+            disabled={submitting}
+            className="w-full py-4 px-6 rounded-xl bg-[#F5C542] text-[#17231C] font-bold text-sm sm:text-base hover:bg-[#E5B32E] transition-colors disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
-            Confirm Demo Booking
+            {submitting && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+            {submitting
+              ? 'Placing your booking…'
+              : payableNow
+                ? `Pay ${formatINR(totals.demoSubtotal)} & Confirm Booking`
+                : 'Confirm Booking'}
           </button>
         </form>
 

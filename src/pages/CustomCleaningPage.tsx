@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Check } from 'lucide-react';
 import { ImageUploader } from '../components/ImageUploader';
 import { ServiceVisual } from '../components/SafeImage';
 import { useApp } from '../context/AppContext';
+import { storefront } from '../services/api';
 import {
   CUSTOM_CLEANING_OPTIONS,
   CUSTOM_CLEANING_SHOWCASE,
@@ -28,6 +29,8 @@ export const CustomCleaningPage: React.FC = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submittedRequest, setSubmittedRequest] = useState<CustomCleaningRequest | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [beforeAfter, setBeforeAfter] = useState<Record<string, 'before' | 'after'>>({});
 
   const [formData, setFormData] = useState<CustomCleaningFormData>({
@@ -101,7 +104,7 @@ export const CustomCleaningPage: React.FC = () => {
     setCurrentStep((s) => Math.max(1, s - 1));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (currentStep !== 6) {
       handleNextStep();
@@ -117,44 +120,54 @@ export const CustomCleaningPage: React.FC = () => {
       }
     }
 
-    const req: CustomCleaningRequest = {
-      id: `cc-${Date.now()}`,
-      referenceNumber: generateReferenceId('CC'),
-      createdAt: new Date().toISOString(),
-      status: 'Request Submitted',
-      data: {
-        fullName: formData.fullName.trim(),
-        mobile: formData.mobile.trim(),
-        email: formData.email.trim(),
-        city: formData.city.trim(),
-        locality: formData.locality.trim(),
-        pinCode: formData.pinCode.trim(),
-        propertyAddress: formData.propertyAddress.trim(),
-        propertyType: formData.propertyType,
-        approxAreaSqFt: formData.approxAreaSqFt.trim(),
-        floors: formData.floors,
-        bedrooms: formData.bedrooms,
-        bathrooms: formData.bathrooms,
-        balconies: formData.balconies,
-        furnishingStatus: formData.furnishingStatus,
-        occupancyStatus: formData.occupancyStatus,
-        cleaningRequirements: formData.cleaningRequirements,
-        customDescription: formData.customDescription.trim(),
-        preferredDate: formData.preferredDate,
-        preferredTime: formData.preferredTime,
-        urgency: formData.urgency,
-        photoCount: formData.mediaFiles.length,
-        mediaNames: formData.mediaFiles.map((f) => f.name),
-        previewThumbnails: formData.mediaFiles
-          .filter((f) => !f.isVideo)
-          .slice(0, 6)
-          .map((f) => f.previewUrl),
-      },
+    const data: CustomCleaningRequest['data'] = {
+      fullName: formData.fullName.trim(),
+      mobile: formData.mobile.trim(),
+      email: formData.email.trim(),
+      city: formData.city.trim(),
+      locality: formData.locality.trim(),
+      pinCode: formData.pinCode.trim(),
+      propertyAddress: formData.propertyAddress.trim(),
+      propertyType: formData.propertyType,
+      approxAreaSqFt: formData.approxAreaSqFt.trim(),
+      floors: formData.floors,
+      bedrooms: formData.bedrooms,
+      bathrooms: formData.bathrooms,
+      balconies: formData.balconies,
+      furnishingStatus: formData.furnishingStatus,
+      occupancyStatus: formData.occupancyStatus,
+      cleaningRequirements: formData.cleaningRequirements,
+      customDescription: formData.customDescription.trim(),
+      preferredDate: formData.preferredDate,
+      preferredTime: formData.preferredTime,
+      urgency: formData.urgency,
+      photoCount: formData.mediaFiles.length,
+      mediaNames: formData.mediaFiles.map((f) => f.name),
+      previewThumbnails: formData.mediaFiles
+        .filter((f) => !f.isVideo)
+        .slice(0, 6)
+        .map((f) => f.previewUrl),
     };
 
-    submitCustomCleaningRequest(req);
-    setSubmittedRequest(req);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setSubmitting(true);
+    setSubmitError('');
+    try {
+      const result = await storefront.submitCustomCleaning(data);
+      const req: CustomCleaningRequest = {
+        id: `cc-${Date.now()}`,
+        referenceNumber: result.lead.referenceNumber,
+        createdAt: new Date().toISOString(),
+        status: 'Request Submitted',
+        data,
+      };
+      submitCustomCleaningRequest(req);
+      setSubmittedRequest(req);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : 'Could not submit your request. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -219,7 +232,7 @@ export const CustomCleaningPage: React.FC = () => {
                 </div>
                 <div className="space-y-2">
                   <p className="text-xs font-mono font-semibold text-[#245B40]">
-                    Demo Reference Number: {submittedRequest.referenceNumber}
+                    Reference Number: {submittedRequest.referenceNumber}
                   </p>
                   <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#17231C]">
                     Your Custom Cleaning Request Has Been Submitted.
@@ -851,9 +864,15 @@ export const CustomCleaningPage: React.FC = () => {
                     </div>
 
                     <p className="text-xs text-[#526258]">
-                      This is a frontend demonstration workflow. Your quotation request is saved locally in your browser so you can review it inside your Customer Dashboard.
+                      Your request goes straight to our sales team with the photos attached. Expect a call on {formData.mobile} within one working day.
                     </p>
                   </div>
+                )}
+
+                {submitError && (
+                  <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl p-4">
+                    {submitError}
+                  </p>
                 )}
 
                 {/* Wizard Navigation Controls */}
@@ -885,9 +904,10 @@ export const CustomCleaningPage: React.FC = () => {
                     <button
                       key="wizard-submit-btn"
                       type="submit"
-                      className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#F5C542] text-[#17231C] text-sm font-bold hover:bg-[#E5B32E] transition-colors"
+                      disabled={submitting}
+                      className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#F5C542] text-[#17231C] text-sm font-bold hover:bg-[#E5B32E] transition-colors disabled:opacity-60"
                     >
-                      <span>SUBMIT MY QUOTATION REQUEST</span>
+                      <span>{submitting ? 'SUBMITTING…' : 'SUBMIT MY QUOTATION REQUEST'}</span>
                       <ArrowRight className="w-4 h-4" />
                     </button>
                   )}
@@ -905,7 +925,7 @@ export const CustomCleaningPage: React.FC = () => {
               Large Property Cleaning Scenarios
             </h2>
             <p className="text-sm sm:text-base text-[#526258] mt-2">
-              Toggle between typical pre-cleaning site conditions and target finished outcomes (demonstration visuals).
+              Toggle between typical pre-cleaning site conditions and the finished outcome.
             </p>
           </div>
 

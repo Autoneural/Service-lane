@@ -166,7 +166,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({ service }) => {
     >
       <div className="pb-4 border-b border-[#E5EAE3]">
         <p className="text-xs font-semibold text-[#245B40]">
-          {service.bookingModel === 'fixed' && 'Model A · Fixed-Price Instant Booking (Demo Estimate)'}
+          {service.bookingModel === 'fixed' && 'Fixed-price instant booking'}
           {service.bookingModel === 'diagnostic' && 'Model B · Diagnostic Fee + Rate Card Inspection'}
           {service.bookingModel === 'subscription' && 'Model C · Subscription & Value Package'}
         </p>
@@ -454,7 +454,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({ service }) => {
           onClick={(e) => handleSubmit(e, true)}
           className="w-full py-3 px-5 rounded-xl bg-[#F5C542] text-[#17231C] font-semibold text-sm hover:bg-[#E5B32E] transition-colors"
         >
-          Continue Directly to Demo Checkout
+          Continue to Checkout
         </button>
       </div>
     </form>

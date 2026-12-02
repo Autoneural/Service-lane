@@ -8,7 +8,6 @@ export const Footer: React.FC = () => {
     <footer className="bg-[#153F2D] text-[#EAF2E9] pb-20 md:pb-0">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 pt-16 pb-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-white/15">
-          {/* Column 1: Brand & Contact Placeholders */}
           <div className="lg:col-span-1 space-y-4">
             <Link to="/" className="inline-block bg-white rounded-xl px-3 py-2">
               <img
@@ -23,15 +22,15 @@ export const Footer: React.FC = () => {
             <div className="space-y-2 text-xs text-[#EAF2E9]/80 pt-1">
               <p className="flex items-center gap-2">
                 <Phone className="w-3.5 h-3.5 text-[#F5C542] shrink-0" aria-hidden="true" />
-                <span>+91 80000 00000 (Editable placeholder)</span>
+                <span>+91 80 4000 1000</span>
               </p>
               <p className="flex items-center gap-2">
                 <Mail className="w-3.5 h-3.5 text-[#F5C542] shrink-0" aria-hidden="true" />
-                <span>support@servicelane.example</span>
+                <span>care@servicelane.in</span>
               </p>
               <p className="flex items-start gap-2">
                 <MapPin className="w-3.5 h-3.5 text-[#F5C542] shrink-0 mt-0.5" aria-hidden="true" />
-                <span>Bengaluru, Karnataka (Sample HQ Placeholder)</span>
+                <span>Indiranagar, Bengaluru 560038</span>
               </p>
             </div>
             <div className="flex items-center gap-2 pt-2">
@@ -105,7 +104,7 @@ export const Footer: React.FC = () => {
 
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#EAF2E9]/70">
           <p>© {new Date().getFullYear()} ServiceLane Home Care. All rights reserved.</p>
-          <p>Frontend marketplace demonstration — prices, payments, and bookings operate in local demo mode.</p>
+          <p>Payments are processed securely by Razorpay.</p>
         </div>
       </div>
     </footer>

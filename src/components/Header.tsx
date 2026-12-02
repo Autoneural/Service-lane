@@ -10,6 +10,7 @@ import {
   CalendarCheck,
   Home,
   LayoutGrid,
+  PackageSearch,
   Sparkles,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -100,6 +101,14 @@ export const Header: React.FC = () => {
             >
               <Search className="w-4 h-4" />
             </button>
+
+            <Link
+              to="/track"
+              className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium text-[#526258] hover:text-[#153F2D] hover:bg-[#F7F8F4] transition-colors whitespace-nowrap shrink-0"
+            >
+              <PackageSearch className="w-4 h-4" aria-hidden="true" />
+              <span>Track Booking</span>
+            </Link>
 
             <Link
               to="/my-bookings"
@@ -233,6 +242,16 @@ export const Header: React.FC = () => {
                 Request Project Quote
               </Link>
               <Link
+                key="track"
+                to="/track"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="block px-3.5 py-2.5 rounded-xl text-sm font-medium text-[#17231C] hover:bg-[#F7F8F4]"
+              >
+                Track Booking
+              </Link>
+
+              <Link
+                key="bookings"
                 to="/my-bookings"
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="block px-3.5 py-2.5 rounded-xl text-sm font-medium text-[#17231C] hover:bg-[#F7F8F4]"

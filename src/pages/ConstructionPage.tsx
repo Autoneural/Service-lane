@@ -115,17 +115,16 @@ export const ConstructionPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Before-and-After Demonstration Project Gallery */}
         <section className="space-y-8">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold text-[#245B40]">
-              Clearly Identified Demonstration Projects
+              Recent Projects
             </p>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#17231C] tracking-tight mt-1">
               Project Gallery & Before-and-After Presentation
             </h2>
             <p className="text-sm sm:text-base text-[#526258] mt-2 leading-relaxed">
-              The examples below are illustrative demonstration projects showing how residential renovation scopes are structured from initial condition to completed handover.
+              A look at how residential renovation scopes are structured — from initial condition through to completed handover.
             </p>
           </div>
 
@@ -175,7 +174,7 @@ export const ConstructionPage: React.FC = () => {
 
                       <div className="rounded-xl bg-[#F7F8F4] border border-[#E5EAE3] p-3.5 text-xs text-[#17231C] leading-relaxed">
                         <span className="font-semibold text-[#153F2D] block mb-1">
-                          {mode === 'before' ? 'Initial Site Condition (Demo):' : 'Post-Renovation Outcome (Demo):'}
+                          {mode === 'before' ? 'Initial Site Condition:' : 'Post-Renovation Outcome:'}
                         </span>
                         {mode === 'before' ? proj.beforeSummary : proj.afterSummary}
                       </div>

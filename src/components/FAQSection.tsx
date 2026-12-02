@@ -15,7 +15,7 @@ interface FAQSectionProps {
 
 export const FAQSection: React.FC<FAQSectionProps> = ({
   title = 'Frequently Asked Questions',
-  subtitle = 'Clear answers about bookings, custom cleaning quotes, construction assessments, and payment demonstrations.',
+  subtitle = 'Clear answers about bookings, custom cleaning quotes, construction assessments and payments.',
   faqs,
   id,
 }) => {

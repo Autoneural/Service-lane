@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Mail, Phone, MapPin, CheckCircle2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { storefront } from '../services/api';
 import { isValidEmail, isValidIndianMobile } from '../utils/marketplace';
 
 export const ContactPage: React.FC = () => {
@@ -12,8 +13,10 @@ export const ContactPage: React.FC = () => {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [reference, setReference] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (name.trim().length < 2) {
       setError('Please enter your name.');
@@ -33,8 +36,17 @@ export const ContactPage: React.FC = () => {
     }
 
     setError('');
-    setSent(true);
-    addToast('Inquiry recorded (Demo)', 'Connect a backend endpoint to deliver messages to your team.', 'success');
+    setSubmitting(true);
+    try {
+      const result = await storefront.submitContact({ name: name.trim(), mobile, email, subject: topic, message: message.trim() });
+      setSent(true);
+      setReference(result.lead.referenceNumber);
+      addToast('Message received', `Reference ${result.lead.referenceNumber} — our team will call you back.`, 'success');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not send your message. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -52,7 +64,7 @@ export const ContactPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-5 space-y-4">
           <div className="rounded-2xl bg-[#153F2D] text-white p-6 sm:p-8 space-y-6">
-            <h2 className="font-display text-xl font-bold">Contact Details (Editable Placeholders)</h2>
+            <h2 className="font-display text-xl font-bold">Contact Details</h2>
             <div className="space-y-4 text-sm text-[#EAF2E9]">
               <p className="flex items-start gap-3">
                 <Phone className="w-5 h-5 text-[#F5C542] shrink-0 mt-0.5" />
@@ -72,7 +84,7 @@ export const ContactPage: React.FC = () => {
                 <MapPin className="w-5 h-5 text-[#F5C542] shrink-0 mt-0.5" />
                 <span>
                   <strong className="block text-white">Office Address</strong>
-                  100 Feet Road, Indiranagar, Bengaluru, Karnataka — 560038 (Sample Placeholder)
+                  100 Feet Road, Indiranagar, Bengaluru, Karnataka — 560038
                 </span>
               </p>
             </div>
@@ -86,10 +98,17 @@ export const ContactPage: React.FC = () => {
                 <CheckCircle2 className="w-6 h-6" />
               </div>
               <h2 className="font-display text-2xl font-bold text-[#17231C]">
-                Message Received (Demo Mode)
+                Message Received
               </h2>
               <p className="text-sm text-[#526258] leading-relaxed">
-                Thank you, {name}. Your inquiry regarding <strong>{topic}</strong> has been validated in this frontend demonstration.
+                Thank you, {name}. Your inquiry regarding <strong>{topic}</strong> has been logged with our team.
+                {reference && (
+                  <>
+                    {' '}
+                    Your reference number is <strong className="text-[#153F2D]">{reference}</strong>.
+                  </>
+                )}{' '}
+                We will get back to you on {mobile}.
               </p>
               <button
                 type="button"
@@ -190,9 +209,10 @@ export const ContactPage: React.FC = () => {
 
               <button
                 type="submit"
-                className="px-6 py-3 rounded-xl bg-[#153F2D] text-white text-sm font-semibold hover:bg-[#245B40] transition-colors"
+                disabled={submitting}
+                className="px-6 py-3 rounded-xl bg-[#153F2D] text-white text-sm font-semibold hover:bg-[#245B40] transition-colors disabled:opacity-60"
               >
-                Send Message
+                {submitting ? 'Sending…' : 'Send Message'}
               </button>
             </form>
           )}

@@ -162,7 +162,7 @@ export const CartPage: React.FC = () => {
               to="/checkout"
               className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl bg-[#F5C542] text-[#17231C] font-bold text-sm hover:bg-[#E5B32E] transition-colors"
             >
-              <span>Continue to Demo Checkout</span>
+              <span>Continue to Checkout</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>

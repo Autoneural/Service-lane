@@ -133,7 +133,7 @@ export const CartDrawer: React.FC = () => {
         {cart.length > 0 && (
           <div className="p-6 border-t border-[#E5EAE3] bg-white space-y-4">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-[#526258]">Demo Estimate Subtotal</span>
+              <span className="text-[#526258]">Estimated Subtotal</span>
               <span className="text-lg font-bold text-[#17231C] tabular-nums">
                 {totals.demoSubtotal > 0 ? formatINR(totals.demoSubtotal) : 'To be confirmed'}
               </span>

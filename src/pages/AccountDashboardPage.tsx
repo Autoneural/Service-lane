@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { ServiceCard } from '../components/ServiceCard';
 import { useApp } from '../context/AppContext';
+import { storefront, formatDate } from '../services/api';
 import { ALL_SERVICES } from '../data/catalog';
 import { BookingStatus } from '../types';
 import { formatINR, isValidPinCode } from '../utils/marketplace';
@@ -66,8 +67,8 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
   } = useApp();
 
   // Profile form state
-  const [profileName, setProfileName] = useState(user?.name ?? 'Demo Customer');
-  const [profileEmail, setProfileEmail] = useState(user?.email ?? 'customer.demo@servicelane.example');
+  const [profileName, setProfileName] = useState(user?.name ?? '');
+  const [profileEmail, setProfileEmail] = useState(user?.email ?? '');
   const [profileMobile, setProfileMobile] = useState(user?.mobile ?? '9876543210');
 
   // Add address state
@@ -108,15 +109,26 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
     setNewAddrPin('');
   };
 
-  const handleSupportSubmit = (e: React.FormEvent) => {
+  const handleSupportSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!supportSubject.trim() || supportMessage.trim().length < 10) {
       addToast('Please complete support details', 'Enter a subject and at least 10 characters.', 'error');
       return;
     }
-    setSupportSubject('');
-    setSupportMessage('');
-    addToast('Demo support note logged', 'Connect a live ticketing backend to receive agent responses.', 'success');
+    try {
+      const result = await storefront.submitContact({
+        name: user?.name ?? 'Customer',
+        mobile: user?.mobile ?? profileMobile,
+        email: user?.email || undefined,
+        subject: supportSubject.trim(),
+        message: supportMessage.trim(),
+      });
+      setSupportSubject('');
+      setSupportMessage('');
+      addToast('Support request received', `Reference ${result.lead.referenceNumber} — our team will call you back.`, 'success');
+    } catch (err) {
+      addToast('Could not send request', err instanceof Error ? err.message : undefined, 'error');
+    }
   };
 
   const NAV_TABS: { id: DashboardTab; label: string; count?: number; icon: React.ComponentType<{ className?: string }> }[] = [
@@ -133,7 +145,7 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E5EAE3] pb-6">
         <div>
-          <p className="text-xs font-semibold text-[#245B40]">Customer Dashboard (Local Demo State)</p>
+          <p className="text-xs font-semibold text-[#245B40]">Customer Dashboard</p>
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#17231C] mt-1">
             {user ? `Hello, ${user.name}` : 'My ServiceLane Account'}
           </h1>
@@ -224,7 +236,7 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
                             {bk.referenceNumber}
                           </p>
                           <p className="text-xs text-[#526258] mt-0.5">
-                            Submitted {new Date(bk.createdAt).toLocaleDateString('en-IN')} · {bk.address}, {bk.city} ({bk.pinCode})
+                            Submitted {formatDate(bk.createdAt)} · {bk.address}
                           </p>
                         </div>
                         <span
@@ -255,7 +267,7 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
 
                       <div className="pt-3 border-t border-[#E5EAE3] flex flex-wrap items-center justify-between gap-3">
                         <span className="text-sm font-bold text-[#17231C] tabular-nums">
-                          Demo Total: {bk.demoSubtotal > 0 ? formatINR(bk.demoSubtotal) : 'To be confirmed'}
+                          Estimated Total: {bk.demoSubtotal > 0 ? formatINR(bk.demoSubtotal) : 'To be confirmed'}
                         </span>
                         <div className="flex flex-wrap items-center gap-2">
                           {bk.status !== 'Cancelled' && bk.status !== 'Completed' && (
@@ -264,7 +276,7 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
                               onClick={() => updateBookingStatus(bk.id, 'Cancelled')}
                               className="px-3.5 py-1.5 rounded-lg border border-red-200 text-xs font-semibold text-red-700 hover:bg-red-50"
                             >
-                              Cancel Demo Booking
+                              Cancel Booking
                             </button>
                           )}
                         </div>

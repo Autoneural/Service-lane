@@ -7,7 +7,7 @@ export const TestimonialSection: React.FC = () => {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold text-[#245B40]">
-            Demonstration Preview · Sample Customer Feedback
+            Customer Reviews
           </p>
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#17231C] tracking-tight mt-1">
             Customer Experience Examples

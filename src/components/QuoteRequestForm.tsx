@@ -2,13 +2,14 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, FileText, ArrowRight, Upload } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { storefront } from '../services/api';
 import {
   CONSTRUCTION_BUDGET_RANGES,
   CONSTRUCTION_PROJECT_TYPES,
   PROPERTY_TYPES,
 } from '../data/demoData';
 import { ConstructionQuoteFormData, ConstructionQuoteRequest } from '../types';
-import { generateReferenceId, validateConstructionForm } from '../utils/marketplace';
+import { validateConstructionForm } from '../utils/marketplace';
 import { ImageUploader } from './ImageUploader';
 
 interface QuoteRequestFormProps {
@@ -39,6 +40,8 @@ export const QuoteRequestForm: React.FC<QuoteRequestFormProps> = ({
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submittedRecord, setSubmittedRecord] = useState<ConstructionQuoteRequest | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   const updateField = <K extends keyof ConstructionQuoteFormData>(
     key: K,
@@ -62,7 +65,7 @@ export const QuoteRequestForm: React.FC<QuoteRequestFormProps> = ({
     e.target.value = '';
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const validation = validateConstructionForm(formData);
     if (Object.keys(validation).length > 0) {
@@ -70,12 +73,7 @@ export const QuoteRequestForm: React.FC<QuoteRequestFormProps> = ({
       return;
     }
 
-    const record: ConstructionQuoteRequest = {
-      id: `cr-${Date.now()}`,
-      referenceNumber: generateReferenceId('CR'),
-      createdAt: new Date().toISOString(),
-      status: 'Request Submitted',
-      data: {
+    const data: ConstructionQuoteRequest['data'] = {
         fullName: formData.fullName.trim(),
         mobile: formData.mobile.trim(),
         email: formData.email.trim(),
@@ -95,11 +93,26 @@ export const QuoteRequestForm: React.FC<QuoteRequestFormProps> = ({
           .filter((p) => !p.isVideo)
           .slice(0, 4)
           .map((p) => p.previewUrl),
-      },
     };
 
-    submitConstructionRequest(record);
-    setSubmittedRecord(record);
+    setSubmitting(true);
+    setSubmitError('');
+    try {
+      const result = await storefront.submitConstruction(data);
+      const record: ConstructionQuoteRequest = {
+        id: `cr-${Date.now()}`,
+        referenceNumber: result.lead.referenceNumber,
+        createdAt: new Date().toISOString(),
+        status: 'Request Submitted',
+        data,
+      };
+      submitConstructionRequest(record);
+      setSubmittedRecord(record);
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : 'Could not submit your request. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (submittedRecord) {
@@ -114,13 +127,13 @@ export const QuoteRequestForm: React.FC<QuoteRequestFormProps> = ({
           </div>
           <div>
             <p className="text-xs font-mono font-semibold text-[#245B40]">
-              Demo Reference: {submittedRecord.referenceNumber}
+              Reference: {submittedRecord.referenceNumber}
             </p>
             <h3 className="font-display text-2xl font-bold text-[#17231C] mt-1">
               Your Project Assessment Request Has Been Submitted.
             </h3>
             <p className="text-sm text-[#526258] mt-2 leading-relaxed">
-              Construction and renovation work requires technical review and potentially an on-site visit before a final itemised quotation can be issued. This request is saved locally in your Customer Dashboard for demonstration.
+              Construction and renovation work requires technical review and often an on-site visit before a final itemised quotation can be issued. Our team will call you on the number provided to schedule the assessment.
             </p>
           </div>
         </div>
@@ -442,15 +455,22 @@ export const QuoteRequestForm: React.FC<QuoteRequestFormProps> = ({
         )}
       </div>
 
+      {submitError && (
+        <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl p-4">
+          {submitError}
+        </p>
+      )}
+
       <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t border-[#E5EAE3]">
         <p className="text-xs text-[#526258] max-w-md">
-          Submitting this form creates a local demonstration assessment request. Final construction quotations are issued only after review and site assessment.
+          Final construction quotations are issued only after review and a site assessment. There is no charge for the assessment.
         </p>
         <button
           type="submit"
-          className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#F5C542] text-[#17231C] font-semibold text-sm hover:bg-[#E5B32E] transition-colors whitespace-nowrap"
+          disabled={submitting}
+          className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#F5C542] text-[#17231C] font-semibold text-sm hover:bg-[#E5B32E] transition-colors whitespace-nowrap disabled:opacity-60"
         >
-          <span>Request a Free Project Assessment</span>
+          <span>{submitting ? 'Submitting…' : 'Request a Free Project Assessment'}</span>
           <ArrowRight className="w-4 h-4" />
         </button>
       </div>

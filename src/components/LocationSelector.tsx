@@ -77,7 +77,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({ isOpen, onCl
         <div className="p-6 space-y-6 max-h-[80vh] overflow-y-auto">
           {/* Saved Addresses */}
           <div>
-            <h3 className="text-sm font-semibold text-[#17231C] mb-3">Saved Addresses (Demo)</h3>
+            <h3 className="text-sm font-semibold text-[#17231C] mb-3">Saved Addresses</h3>
             <div className="space-y-2">
               {savedAddresses.map((addr) => {
                 const isSelected =

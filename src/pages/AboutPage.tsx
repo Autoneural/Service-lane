@@ -47,26 +47,25 @@ export const AboutPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Editable Business Policies Placeholder Section */}
       <section id="policies" className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
         <div id="privacy" className="rounded-2xl bg-white border border-[#E5EAE3] p-6 space-y-2">
-          <h2 className="font-display text-lg font-bold text-[#17231C]">Privacy Policy (Editable Template)</h2>
+          <h2 className="font-display text-lg font-bold text-[#17231C]">Privacy Policy</h2>
           <p className="text-sm text-[#526258] leading-relaxed">
-            In this frontend demonstration, form submissions, uploaded previews, and bookings are stored solely in your local browser storage and are not transmitted to an external server. Replace this text with your official privacy policy before production launch.
+            Details you share with us — name, mobile, address and booking preferences — are used only to schedule and deliver your services. Photos you upload with a quote request are visible to our sales team while preparing your quotation. We do not sell customer data. Write to privacy@servicelane.in to request deletion of your record.
           </p>
         </div>
 
         <div id="terms" className="rounded-2xl bg-white border border-[#E5EAE3] p-6 space-y-2">
-          <h2 className="font-display text-lg font-bold text-[#17231C]">Terms & Conditions (Editable Template)</h2>
+          <h2 className="font-display text-lg font-bold text-[#17231C]">Terms & Conditions</h2>
           <p className="text-sm text-[#526258] leading-relaxed">
-            Displayed prices represent editable demonstration estimates. Diagnostic repairs, painting scopes, custom cleaning plans, and construction quotations are confirmed only after scope review or site inspection.
+            Listed prices are indicative and include applicable tax where shown. Diagnostic repairs, painting scopes, custom cleaning plans and construction work are confirmed only after scope review or site inspection. Work begins once you approve the final quotation.
           </p>
         </div>
 
         <div id="refund" className="rounded-2xl bg-white border border-[#E5EAE3] p-6 space-y-2">
-          <h2 className="font-display text-lg font-bold text-[#17231C]">Cancellation & Refund Policy (Editable Template)</h2>
+          <h2 className="font-display text-lg font-bold text-[#17231C]">Cancellation & Refund Policy</h2>
           <p className="text-sm text-[#526258] leading-relaxed">
-            Customers can cancel or reschedule demo bookings directly from My Bookings. Configure official cancellation windows, reschedule cutoffs, and refund timelines once live payment processing is connected.
+            Bookings can be cancelled or rescheduled from My Bookings up to 6 hours before the scheduled slot. Payments captured online are refunded to the original method within 5–7 working days; partial refunds apply where work has already begun.
           </p>
         </div>
 

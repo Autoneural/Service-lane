@@ -68,7 +68,7 @@ export const BookingSummary: React.FC<BookingSummaryProps> = ({ items, compact =
 
       <div className="pt-4 border-t border-[#E5EAE3] space-y-2 text-sm">
         <div className="flex items-center justify-between text-[#526258]">
-          <span>Configured Demo Estimate Subtotal</span>
+          <span>Estimated Subtotal</span>
           <span className="font-semibold text-[#17231C] tabular-nums">
             {totals.demoSubtotal > 0 ? formatINR(totals.demoSubtotal) : 'To be confirmed'}
           </span>
@@ -84,7 +84,7 @@ export const BookingSummary: React.FC<BookingSummaryProps> = ({ items, compact =
           </p>
         )}
         <p className="text-[11px] text-[#526258] pt-1">
-          Note: Displayed figures are editable frontend demonstration estimates. Final billing occurs once live pricing & payment gateways are configured.
+          Final amount is confirmed before work begins. Services quoted after inspection are billed only once you approve the quotation.
         </p>
       </div>
     </div>
