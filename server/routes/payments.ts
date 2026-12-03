@@ -36,10 +36,10 @@ paymentsRouter.post('/verify', async (req, res, next) => {
 
     if (!orderId || !paymentId || !signature) throw badRequest('Razorpay payment details are incomplete');
 
-    const booking = getBookingByRazorpayOrder(orderId);
+    const booking = await getBookingByRazorpayOrder(orderId);
     if (!booking) throw badRequest('No booking matches that Razorpay order');
 
-    const existing = findPaymentByOrder(orderId);
+    const existing = await findPaymentByOrder(orderId);
     if (!existing) throw badRequest('Payment session not found for this order');
 
     if (existing.status === 'captured') {
@@ -54,14 +54,14 @@ paymentsRouter.post('/verify', async (req, res, next) => {
     if (live) {
       verified = verifyCheckoutSignature({ orderId, paymentId, signature });
       if (!verified) {
-        markFailed(existing, 'Signature verification failed', 'checkout');
+        await markFailed(existing, 'Signature verification failed', 'checkout');
         throw unauthorized('Payment signature could not be verified');
       }
       try {
         const payment = await fetchPayment(paymentId);
         if (payment) method = payment.method ?? 'razorpay';
       } catch {
-        markFailed(existing, 'Razorpay has no record of that payment', 'checkout');
+        await markFailed(existing, 'Razorpay has no record of that payment', 'checkout');
         throw unauthorized('Payment could not be confirmed with Razorpay');
       }
     } else {
@@ -69,8 +69,8 @@ paymentsRouter.post('/verify', async (req, res, next) => {
       method = 'upi';
     }
 
-    const captured = markCaptured({ payment: existing, paymentId, method, signatureVerified: live, source: 'checkout' });
-    const refreshed = getBookingByRazorpayOrder(orderId);
+    const captured = await markCaptured({ payment: existing, paymentId, method, signatureVerified: live, source: 'checkout' });
+    const refreshed = await getBookingByRazorpayOrder(orderId);
     ok(res, {
       verified,
       alreadyCaptured: false,
@@ -83,13 +83,13 @@ paymentsRouter.post('/verify', async (req, res, next) => {
 });
 
 /** Checkout dismissed / failed by the customer. */
-paymentsRouter.post('/failed', (req, res, next) => {
+paymentsRouter.post('/failed', async (req, res, next) => {
   try {
     const orderId = String(req.body?.razorpay_order_id ?? '');
     const reason = String(req.body?.reason ?? 'Payment cancelled by customer');
-    const payment = findPaymentByOrder(orderId);
+    const payment = await findPaymentByOrder(orderId);
     if (!payment) throw badRequest('Payment session not found');
-    markFailed(payment, reason, 'checkout');
+    await markFailed(payment, reason, 'checkout');
     ok(res, { status: 'failed' });
   } catch (error) {
     next(error);
@@ -108,7 +108,7 @@ interface RazorpayWebhookEvent {
  * Razorpay webhook. Registered at /api/payments/webhook.
  * Signature is HMAC(rawBody, webhookSecret); rejected when the secret is unset.
  */
-paymentsRouter.post('/webhook', (req, res, next) => {
+paymentsRouter.post('/webhook', async (req, res, next) => {
   try {
     const raw = req.rawBody ?? JSON.stringify(req.body ?? {});
     const signature = req.headers['x-razorpay-signature'] as string | undefined;
@@ -130,13 +130,13 @@ paymentsRouter.post('/webhook', (req, res, next) => {
     if (eventName === 'payment.captured' || eventName === 'order.paid') {
       const orderId = String(paymentEntity?.order_id ?? '');
       const paymentId = String(paymentEntity?.id ?? '');
-      const booking = getBookingByRazorpayOrder(orderId);
+      const booking = await getBookingByRazorpayOrder(orderId);
       if (booking && paymentId) {
-        let payment = findPaymentByPaymentId(paymentId) ?? findPaymentByOrder(orderId);
+        let payment = await findPaymentByPaymentId(paymentId) ?? await findPaymentByOrder(orderId);
         if (!payment) {
-          payment = createPayment({ bookingId: booking.id, orderId, amountPaise: paymentEntity?.amount ?? booking.total, simulated: false });
+          payment = await createPayment({ bookingId: booking.id, orderId, amountPaise: paymentEntity?.amount ?? booking.total, simulated: false });
         }
-        markCaptured({
+        await markCaptured({
           payment,
           paymentId,
           method: paymentEntity?.method ?? 'razorpay',
@@ -146,13 +146,13 @@ paymentsRouter.post('/webhook', (req, res, next) => {
       }
     } else if (eventName === 'payment.failed') {
       const orderId = String(paymentEntity?.order_id ?? '');
-      const payment = findPaymentByOrder(orderId);
-      if (payment) markFailed(payment, paymentEntity?.error_description ?? 'Payment failed', 'webhook');
+      const payment = await findPaymentByOrder(orderId);
+      if (payment) await markFailed(payment, paymentEntity?.error_description ?? 'Payment failed', 'webhook');
     } else if (eventName === 'refund.processed' || eventName === 'refund.created') {
-      const payment = findPaymentByPaymentId(String(refundEntity?.payment_id ?? ''));
+      const payment = await findPaymentByPaymentId(String(refundEntity?.payment_id ?? ''));
       if (payment) {
         const amount = Number(refundEntity?.amount ?? 0);
-        applyRefund(payment, amount, String(refundEntity?.id ?? newId('rfnd')), false);
+        await applyRefund(payment, amount, String(refundEntity?.id ?? newId('rfnd')), false);
       }
     }
 
@@ -163,9 +163,9 @@ paymentsRouter.post('/webhook', (req, res, next) => {
 });
 
 /** Inspect the payment trail for a booking (public tracking + admin detail). */
-paymentsRouter.get('/booking/:bookingId', (req, res, next) => {
+paymentsRouter.get('/booking/:bookingId', async (req, res, next) => {
   try {
-    const payments = paymentsForBooking(req.params.bookingId);
+    const payments = await paymentsForBooking(req.params.bookingId);
     ok(res, { payments: payments.map(paymentDTO), mode: paymentMode() });
   } catch (error) {
     next(error);

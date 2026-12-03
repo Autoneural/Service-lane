@@ -25,7 +25,7 @@ adminServicesRouter.get('/', requireAuth, (_req, res) => {
 });
 
 /** Upsert a price/label override for a catalogue service. */
-adminServicesRouter.patch('/:slug', requireAuth, requireRole('manager'), (req, res, next) => {
+adminServicesRouter.patch('/:slug', requireAuth, requireRole('manager'), async (req, res, next) => {
   try {
     const { slug } = req.params;
     const known = adminServices().find((service) => service.slug === slug);
@@ -62,7 +62,7 @@ adminServicesRouter.patch('/:slug', requireAuth, requireRole('manager'), (req, r
 
     if (!updates.length) throw badRequest('Nothing to update');
 
-    run(
+    await run(
       `INSERT INTO service_overrides (slug, demo_price, price_label, is_active, updated_at, updated_by)
        VALUES (?, ?, ?, 1, ?, ?)
        ON CONFLICT(slug) DO UPDATE SET ${updates.join(', ')}, updated_at = excluded.updated_at, updated_by = excluded.updated_by`,
@@ -75,8 +75,8 @@ adminServicesRouter.patch('/:slug', requireAuth, requireRole('manager'), (req, r
       ],
     );
 
-    invalidateServiceOverrides();
-    logActivity({ actor: req.user, entityType: 'service', entityId: slug, action: 'service_override_updated' });
+    await invalidateServiceOverrides();
+    await logActivity({ actor: req.user, entityType: 'service', entityId: slug, action: 'service_override_updated' });
     const service = adminServices().find((s) => s.slug === slug);
     ok(res, { service });
   } catch (error) {
@@ -85,22 +85,26 @@ adminServicesRouter.patch('/:slug', requireAuth, requireRole('manager'), (req, r
 });
 
 /** Remove the override so the service falls back to catalogue pricing. */
-adminServicesRouter.delete('/:slug/override', requireAuth, requireRole('manager'), (req, res, next) => {
+adminServicesRouter.delete('/:slug/override', requireAuth, requireRole('manager'), async (req, res, next) => {
   try {
-    run('DELETE FROM service_overrides WHERE slug = ?', [req.params.slug]);
-    invalidateServiceOverrides();
-    logActivity({ actor: req.user, entityType: 'service', entityId: req.params.slug, action: 'service_override_removed' });
+    await run('DELETE FROM service_overrides WHERE slug = ?', [req.params.slug]);
+    await invalidateServiceOverrides();
+    await logActivity({ actor: req.user, entityType: 'service', entityId: req.params.slug, action: 'service_override_removed' });
     ok(res, { reset: true });
   } catch (error) {
     next(error);
   }
 });
 
-adminSettingsRouter.get('/', requireAuth, (_req, res) => {
-  ok(res, { settings: allSettings(), editableKeys: EDITABLE_KEYS });
+adminSettingsRouter.get('/', requireAuth, async (_req, res, next) => {
+  try {
+    ok(res, { settings: await allSettings(), editableKeys: EDITABLE_KEYS });
+  } catch (error) {
+    next(error);
+  }
 });
 
-adminSettingsRouter.patch('/', requireAuth, requireRole('admin'), (req, res, next) => {
+adminSettingsRouter.patch('/', requireAuth, requireRole('admin'), async (req, res, next) => {
   try {
     const body = req.body as Record<string, unknown>;
     const applied: string[] = [];
@@ -112,21 +116,21 @@ adminSettingsRouter.patch('/', requireAuth, requireRole('admin'), (req, res, nex
       if (key === 'taxPercent') {
         const percent = Number(value);
         if (!Number.isFinite(percent) || percent < 0 || percent > 50) throw badRequest('Tax percent must be between 0 and 50');
-        setSetting(key, String(percent));
+        await setSetting(key, String(percent));
       } else if (key === 'serviceableCities') {
         if (!Array.isArray(value)) throw badRequest('serviceableCities must be an array');
-        setSetting(key, JSON.stringify(value.map((v) => String(v))));
+        await setSetting(key, JSON.stringify(value.map((v) => String(v))));
       } else if (key === 'onlinePaymentsEnabled' || key === 'codEnabled') {
-        setSetting(key, value ? '1' : '0');
+        await setSetting(key, value ? '1' : '0');
       } else {
-        setSetting(key, String(value ?? ''));
+        await setSetting(key, String(value ?? ''));
       }
       applied.push(key);
     }
 
     if (!applied.length) throw badRequest('No recognised settings to update');
-    logActivity({ actor: req.user, action: 'settings_updated', meta: { keys: applied } });
-    ok(res, { settings: allSettings() });
+    await logActivity({ actor: req.user, action: 'settings_updated', meta: { keys: applied } });
+    ok(res, { settings: await allSettings() });
   } catch (error) {
     next(error);
   }

@@ -14,79 +14,88 @@ function noteId(): string {
   return `note_${Date.now()}${Math.random().toString(36).slice(2, 8)}`;
 }
 
-adminCrmRouter.get('/leads', requireAuth, (req, res) => {
-  const { stage, type, q, assignedTo, page: rawPage, limit: rawLimit } = req.query as Record<string, string>;
-  const page = Math.max(1, Number(rawPage ?? 1) || 1);
-  const limit = Math.min(100, Math.max(1, Number(rawLimit ?? 50) || 50));
+adminCrmRouter.get('/leads', requireAuth, async (req, res, next) => {
+  try {
+    const { stage, type, q, assignedTo, page: rawPage, limit: rawLimit } = req.query as Record<string, string>;
+    const page = Math.max(1, Number(rawPage ?? 1) || 1);
+    const limit = Math.min(100, Math.max(1, Number(rawLimit ?? 50) || 50));
 
-  const where: string[] = [];
-  const params: (string | number)[] = [];
+    const where: string[] = [];
+    const params: (string | number)[] = [];
 
-  if (stage && stage !== 'all') {
-    where.push('l.stage = ?');
-    params.push(stage);
-  }
-  if (type && type !== 'all') {
-    where.push('l.type = ?');
-    params.push(type);
-  }
-  if (assignedTo && assignedTo !== 'all') {
-    where.push('l.assigned_to = ?');
-    params.push(assignedTo);
-  }
-  if (q) {
-    where.push('(l.reference_number LIKE ? OR l.name LIKE ? OR l.mobile LIKE ? OR l.email LIKE ?)');
-    const like = `%${q}%`;
-    params.push(like, like, like, like);
-  }
+    if (stage && stage !== 'all') {
+      where.push('l.stage = ?');
+      params.push(stage);
+    }
+    if (type && type !== 'all') {
+      where.push('l.type = ?');
+      params.push(type);
+    }
+    if (assignedTo && assignedTo !== 'all') {
+      where.push('l.assigned_to = ?');
+      params.push(assignedTo);
+    }
+    if (q) {
+      where.push('(l.reference_number LIKE ? OR l.name LIKE ? OR l.mobile LIKE ? OR l.email LIKE ?)');
+      const like = `%${q}%`;
+      params.push(like, like, like, like);
+    }
 
-  const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
-  const total = Number(get<{ n: number }>(`SELECT COUNT(*) AS n FROM leads l ${whereSql}`, params)?.n ?? 0);
+    const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+    const totalRow = await get<{ n: number }>(`SELECT COUNT(*) AS n FROM leads l ${whereSql}`, params);
+    const total = Number(totalRow?.n ?? 0);
 
-  const rows = all<LeadRow & { note_count: number }>(
-    `SELECT l.*, u.name AS assignee_name,
+    const rows = await all<LeadRow & { note_count: number }>(
+      `SELECT l.*, u.name AS assignee_name,
             (SELECT COUNT(*) FROM notes n WHERE n.entity_type = 'lead' AND n.entity_id = l.id) AS note_count
      FROM leads l LEFT JOIN users u ON u.id = l.assigned_to
      ${whereSql}
      ORDER BY l.updated_at DESC LIMIT ? OFFSET ?`,
-    [...params, limit, (page - 1) * limit],
-  );
+      [...params, limit, (page - 1) * limit],
+    );
 
-  const pipeline = all<{ stage: string; n: number; value: number | null }>(
-    'SELECT stage, COUNT(*) AS n, SUM(value_estimate) AS value FROM leads GROUP BY stage',
-  );
+    const pipeline = await all<{ stage: string; n: number; value: number | null }>(
+      'SELECT stage, COUNT(*) AS n, SUM(value_estimate) AS value FROM leads GROUP BY stage',
+    );
 
-  ok(res, {
-    leads: rows.map(leadDTO),
-    pagination: { page, limit, total, pages: Math.max(1, Math.ceil(total / limit)) },
-    stages: LEAD_STAGES,
-    pipeline: pipeline.map((row) => ({ stage: row.stage, count: Number(row.n), valuePaise: Number(row.value ?? 0) })),
-  });
+    ok(res, {
+      leads: rows.map(leadDTO),
+      pagination: { page, limit, total, pages: Math.max(1, Math.ceil(total / limit)) },
+      stages: LEAD_STAGES,
+      pipeline: pipeline.map((row) => ({ stage: row.stage, count: Number(row.n), valuePaise: Number(row.value ?? 0) })),
+    });
+  } catch (error) {
+    next(error);
+  }
 });
 
-adminCrmRouter.get('/leads/:id', requireAuth, (req, res) => {
-  const lead = get<LeadRow>('SELECT l.*, u.name AS assignee_name FROM leads l LEFT JOIN users u ON u.id = l.assigned_to WHERE l.id = ?', [req.params.id]);
-  if (!lead) throw notFound('Lead not found');
-
-  const notes = all<NoteRow>("SELECT * FROM notes WHERE entity_type = 'lead' AND entity_id = ? ORDER BY created_at DESC", [lead.id]);
-  const tasks = all<TaskRow>("SELECT * FROM tasks WHERE entity_type = 'lead' AND entity_id = ? ORDER BY status ASC, created_at DESC", [lead.id]);
-  const customer = lead.customer_id ? get<CustomerRow>('SELECT * FROM customers WHERE id = ?', [lead.customer_id]) : undefined;
-  const bookings = lead.customer_id
-    ? all<BookingRow>(`SELECT b.* FROM bookings b WHERE b.customer_id = ? ORDER BY b.created_at DESC LIMIT 10`, [lead.customer_id])
-    : [];
-
-  ok(res, {
-    lead: leadDTO(lead),
-    notes: notes.map(noteDTO),
-    tasks: tasks.map(taskDTO),
-    customer: customer ? customerDTO(customer) : null,
-    relatedBookings: bookings.map(bookingDTO),
-  });
-});
-
-adminCrmRouter.patch('/leads/:id', requireAuth, (req, res, next) => {
+adminCrmRouter.get('/leads/:id', requireAuth, async (req, res, next) => {
   try {
-    const lead = get<LeadRow>('SELECT * FROM leads WHERE id = ?', [req.params.id]);
+    const lead = await get<LeadRow>('SELECT l.*, u.name AS assignee_name FROM leads l LEFT JOIN users u ON u.id = l.assigned_to WHERE l.id = ?', [req.params.id]);
+    if (!lead) throw notFound('Lead not found');
+
+    const notes = await all<NoteRow>("SELECT * FROM notes WHERE entity_type = 'lead' AND entity_id = ? ORDER BY created_at DESC", [lead.id]);
+    const tasks = await all<TaskRow>("SELECT * FROM tasks WHERE entity_type = 'lead' AND entity_id = ? ORDER BY status ASC, created_at DESC", [lead.id]);
+    const customer = lead.customer_id ? await get<CustomerRow>('SELECT * FROM customers WHERE id = ?', [lead.customer_id]) : undefined;
+    const bookings = lead.customer_id
+      ? await all<BookingRow>(`SELECT b.* FROM bookings b WHERE b.customer_id = ? ORDER BY b.created_at DESC LIMIT 10`, [lead.customer_id])
+      : [];
+
+    ok(res, {
+      lead: leadDTO(lead),
+      notes: notes.map(noteDTO),
+      tasks: tasks.map(taskDTO),
+      customer: customer ? customerDTO(customer) : null,
+      relatedBookings: bookings.map(bookingDTO),
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+adminCrmRouter.patch('/leads/:id', requireAuth, async (req, res, next) => {
+  try {
+    const lead = await get<LeadRow>('SELECT * FROM leads WHERE id = ?', [req.params.id]);
     if (!lead) throw notFound('Lead not found');
 
     const updates: string[] = [];
@@ -106,7 +115,7 @@ adminCrmRouter.patch('/leads/:id', requireAuth, (req, res, next) => {
     if (typeof req.body?.assignedTo === 'string') {
       const assignee = req.body.assignedTo || null;
       if (assignee) {
-        const user = get('SELECT id FROM users WHERE id = ?', [assignee]);
+        const user = await get('SELECT id FROM users WHERE id = ?', [assignee]);
         if (!user) throw badRequest('Assignee not found');
       }
       if (assignee !== lead.assigned_to) {
@@ -132,13 +141,13 @@ adminCrmRouter.patch('/leads/:id', requireAuth, (req, res, next) => {
 
     if (!updates.length) throw badRequest('Nothing to update');
 
-    run(`UPDATE leads SET ${updates.join(', ')}, updated_at = ? WHERE id = ?`, [...values, now, lead.id]);
+    await run(`UPDATE leads SET ${updates.join(', ')}, updated_at = ? WHERE id = ?`, [...values, now, lead.id]);
 
     if (req.body?.stage === 'won') {
-      run('UPDATE leads SET won_booking_id = COALESCE(won_booking_id, ?) WHERE id = ?', [req.body?.bookingId ?? null, lead.id]);
+      await run('UPDATE leads SET won_booking_id = COALESCE(won_booking_id, ?) WHERE id = ?', [req.body?.bookingId ?? null, lead.id]);
     }
 
-    logActivity({
+    await logActivity({
       actor: req.user,
       entityType: 'lead',
       entityId: lead.id,
@@ -146,21 +155,21 @@ adminCrmRouter.patch('/leads/:id', requireAuth, (req, res, next) => {
       meta: { reference: lead.reference_number, ...meta },
     });
 
-    const refreshed = get<LeadRow>('SELECT l.*, u.name AS assignee_name FROM leads l LEFT JOIN users u ON u.id = l.assigned_to WHERE l.id = ?', [lead.id]);
+    const refreshed = await get<LeadRow>('SELECT l.*, u.name AS assignee_name FROM leads l LEFT JOIN users u ON u.id = l.assigned_to WHERE l.id = ?', [lead.id]);
     ok(res, { lead: refreshed ? leadDTO(refreshed) : null });
   } catch (error) {
     next(error);
   }
 });
 
-adminCrmRouter.post('/leads/:id/notes', requireAuth, (req, res, next) => {
+adminCrmRouter.post('/leads/:id/notes', requireAuth, async (req, res, next) => {
   try {
     const body = String(req.body?.body ?? '').trim();
     if (!body) throw badRequest('Note body is required');
-    const lead = get<LeadRow>('SELECT id FROM leads WHERE id = ?', [req.params.id]);
+    const lead = await get<LeadRow>('SELECT id FROM leads WHERE id = ?', [req.params.id]);
     if (!lead) throw notFound('Lead not found');
 
-    run('INSERT INTO notes (id, entity_type, entity_id, author_id, author_name, body, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)', [
+    await run('INSERT INTO notes (id, entity_type, entity_id, author_id, author_name, body, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)', [
       noteId(),
       'lead',
       lead.id,
@@ -170,36 +179,40 @@ adminCrmRouter.post('/leads/:id/notes', requireAuth, (req, res, next) => {
       nowIso(),
     ]);
 
-    logActivity({ actor: req.user, entityType: 'lead', entityId: lead.id, action: 'lead_note_added' });
-    const notes = all<NoteRow>("SELECT * FROM notes WHERE entity_type = 'lead' AND entity_id = ? ORDER BY created_at DESC", [lead.id]);
+    await logActivity({ actor: req.user, entityType: 'lead', entityId: lead.id, action: 'lead_note_added' });
+    const notes = await all<NoteRow>("SELECT * FROM notes WHERE entity_type = 'lead' AND entity_id = ? ORDER BY created_at DESC", [lead.id]);
     ok(res, { notes: notes.map(noteDTO) });
   } catch (error) {
     next(error);
   }
 });
 
-adminCrmRouter.get('/tasks', requireAuth, (req, res) => {
-  const { status, assignedTo } = req.query as Record<string, string>;
-  const where: string[] = [];
-  const params: (string | number)[] = [];
-  if (status && status !== 'all') {
-    where.push('t.status = ?');
-    params.push(status);
-  }
-  if (assignedTo && assignedTo !== 'all') {
-    where.push('t.assigned_to = ?');
-    params.push(assignedTo);
-  }
-  const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
-  const rows = all<TaskRow>(
-    `SELECT t.*, u.name AS assignee_name FROM tasks t LEFT JOIN users u ON u.id = t.assigned_to ${whereSql}
+adminCrmRouter.get('/tasks', requireAuth, async (req, res, next) => {
+  try {
+    const { status, assignedTo } = req.query as Record<string, string>;
+    const where: string[] = [];
+    const params: (string | number)[] = [];
+    if (status && status !== 'all') {
+      where.push('t.status = ?');
+      params.push(status);
+    }
+    if (assignedTo && assignedTo !== 'all') {
+      where.push('t.assigned_to = ?');
+      params.push(assignedTo);
+    }
+    const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+    const rows = await all<TaskRow>(
+      `SELECT t.*, u.name AS assignee_name FROM tasks t LEFT JOIN users u ON u.id = t.assigned_to ${whereSql}
      ORDER BY CASE WHEN t.status = 'open' THEN 0 ELSE 1 END, COALESCE(t.due_date, '9999-12-31') ASC, t.created_at DESC`,
-    params,
-  );
-  ok(res, { tasks: rows.map(taskDTO) });
+      params,
+    );
+    ok(res, { tasks: rows.map(taskDTO) });
+  } catch (error) {
+    next(error);
+  }
 });
 
-adminCrmRouter.post('/tasks', requireAuth, (req, res, next) => {
+adminCrmRouter.post('/tasks', requireAuth, async (req, res, next) => {
   try {
     const title = String(req.body?.title ?? '').trim();
     if (!title) throw badRequest('Task title is required');
@@ -207,7 +220,7 @@ adminCrmRouter.post('/tasks', requireAuth, (req, res, next) => {
     if (entityType && !NOTE_ENTITIES.includes(entityType as (typeof NOTE_ENTITIES)[number])) throw badRequest('Invalid entity type');
 
     const id = newId('tsk');
-    run(
+    await run(
       `INSERT INTO tasks (id, title, description, entity_type, entity_id, assigned_to, due_date, priority, status, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'open', ?)`,
       [
@@ -222,17 +235,17 @@ adminCrmRouter.post('/tasks', requireAuth, (req, res, next) => {
         nowIso(),
       ],
     );
-    logActivity({ actor: req.user, entityType: 'task', entityId: id, action: 'task_created', meta: { title } });
-    const row = get<TaskRow>('SELECT t.*, u.name AS assignee_name FROM tasks t LEFT JOIN users u ON u.id = t.assigned_to WHERE t.id = ?', [id]);
+    await logActivity({ actor: req.user, entityType: 'task', entityId: id, action: 'task_created', meta: { title } });
+    const row = await get<TaskRow>('SELECT t.*, u.name AS assignee_name FROM tasks t LEFT JOIN users u ON u.id = t.assigned_to WHERE t.id = ?', [id]);
     ok(res, { task: row ? taskDTO(row) : null });
   } catch (error) {
     next(error);
   }
 });
 
-adminCrmRouter.patch('/tasks/:id', requireAuth, (req, res, next) => {
+adminCrmRouter.patch('/tasks/:id', requireAuth, async (req, res, next) => {
   try {
-    const task = get<TaskRow>('SELECT * FROM tasks WHERE id = ?', [req.params.id]);
+    const task = await get<TaskRow>('SELECT * FROM tasks WHERE id = ?', [req.params.id]);
     if (!task) throw notFound('Task not found');
 
     const updates: string[] = [];
@@ -265,93 +278,102 @@ adminCrmRouter.patch('/tasks/:id', requireAuth, (req, res, next) => {
     }
 
     if (!updates.length) throw badRequest('Nothing to update');
-    run(`UPDATE tasks SET ${updates.join(', ')} WHERE id = ?`, [...values, task.id]);
-    logActivity({ actor: req.user, entityType: 'task', entityId: task.id, action: 'task_updated' });
-    const row = get<TaskRow>('SELECT t.*, u.name AS assignee_name FROM tasks t LEFT JOIN users u ON u.id = t.assigned_to WHERE t.id = ?', [task.id]);
+    await run(`UPDATE tasks SET ${updates.join(', ')} WHERE id = ?`, [...values, task.id]);
+    await logActivity({ actor: req.user, entityType: 'task', entityId: task.id, action: 'task_updated' });
+    const row = await get<TaskRow>('SELECT t.*, u.name AS assignee_name FROM tasks t LEFT JOIN users u ON u.id = t.assigned_to WHERE t.id = ?', [task.id]);
     ok(res, { task: row ? taskDTO(row) : null });
   } catch (error) {
     next(error);
   }
 });
 
-adminCrmRouter.delete('/tasks/:id', requireAuth, (req, res, next) => {
+adminCrmRouter.delete('/tasks/:id', requireAuth, async (req, res, next) => {
   try {
-    const task = get<TaskRow>('SELECT id FROM tasks WHERE id = ?', [req.params.id]);
+    const task = await get<TaskRow>('SELECT id FROM tasks WHERE id = ?', [req.params.id]);
     if (!task) throw notFound('Task not found');
-    run('DELETE FROM tasks WHERE id = ?', [task.id]);
-    logActivity({ actor: req.user, entityType: 'task', entityId: task.id, action: 'task_deleted' });
+    await run('DELETE FROM tasks WHERE id = ?', [task.id]);
+    await logActivity({ actor: req.user, entityType: 'task', entityId: task.id, action: 'task_deleted' });
     ok(res, { deleted: true });
   } catch (error) {
     next(error);
   }
 });
 
-adminCrmRouter.get('/customers', requireAuth, (req, res) => {
-  const { q, page: rawPage, limit: rawLimit } = req.query as Record<string, string>;
-  const page = Math.max(1, Number(rawPage ?? 1) || 1);
-  const limit = Math.min(100, Math.max(1, Number(rawLimit ?? 25) || 25));
+adminCrmRouter.get('/customers', requireAuth, async (req, res, next) => {
+  try {
+    const { q, page: rawPage, limit: rawLimit } = req.query as Record<string, string>;
+    const page = Math.max(1, Number(rawPage ?? 1) || 1);
+    const limit = Math.min(100, Math.max(1, Number(rawLimit ?? 25) || 25));
 
-  const where: string[] = [];
-  const params: (string | number)[] = [];
-  if (q) {
-    where.push('(c.name LIKE ? OR c.mobile LIKE ? OR c.email LIKE ? OR c.city LIKE ?)');
-    const like = `%${q}%`;
-    params.push(like, like, like, like);
-  }
-  const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
-  const total = Number(get<{ n: number }>(`SELECT COUNT(*) AS n FROM customers c ${whereSql}`, params)?.n ?? 0);
+    const where: string[] = [];
+    const params: (string | number)[] = [];
+    if (q) {
+      where.push('(c.name LIKE ? OR c.mobile LIKE ? OR c.email LIKE ? OR c.city LIKE ?)');
+      const like = `%${q}%`;
+      params.push(like, like, like, like);
+    }
+    const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+    const totalRow = await get<{ n: number }>(`SELECT COUNT(*) AS n FROM customers c ${whereSql}`, params);
+    const total = Number(totalRow?.n ?? 0);
 
-  const rows = all<CustomerRow & { bookings_count: number; lifetime: number | null }>(
-    `SELECT c.*,
+    const rows = await all<CustomerRow & { bookings_count: number; lifetime: number | null }>(
+      `SELECT c.*,
             (SELECT COUNT(*) FROM bookings b WHERE b.customer_id = c.id) AS bookings_count,
             (SELECT SUM(b.total) FROM bookings b WHERE b.customer_id = c.id AND b.payment_status IN ('paid','partially_refunded')) AS lifetime
      FROM customers c ${whereSql}
      ORDER BY c.updated_at DESC LIMIT ? OFFSET ?`,
-    [...params, limit, (page - 1) * limit],
-  );
+      [...params, limit, (page - 1) * limit],
+    );
 
-  ok(res, {
-    customers: rows.map((row) => customerDTO(row, { bookingsCount: Number(row.bookings_count ?? 0), lifetimeValuePaise: Number(row.lifetime ?? 0) })),
-    pagination: { page, limit, total, pages: Math.max(1, Math.ceil(total / limit)) },
-  });
+    ok(res, {
+      customers: rows.map((row) => customerDTO(row, { bookingsCount: Number(row.bookings_count ?? 0), lifetimeValuePaise: Number(row.lifetime ?? 0) })),
+      pagination: { page, limit, total, pages: Math.max(1, Math.ceil(total / limit)) },
+    });
+  } catch (error) {
+    next(error);
+  }
 });
 
-adminCrmRouter.get('/customers/:id', requireAuth, (req, res) => {
-  const customer = get<CustomerRow>('SELECT * FROM customers WHERE id = ?', [req.params.id]);
-  if (!customer) throw notFound('Customer not found');
+adminCrmRouter.get('/customers/:id', requireAuth, async (req, res, next) => {
+  try {
+    const customer = await get<CustomerRow>('SELECT * FROM customers WHERE id = ?', [req.params.id]);
+    if (!customer) throw notFound('Customer not found');
 
-  const bookings = all<BookingRow>('SELECT * FROM bookings WHERE customer_id = ? ORDER BY created_at DESC', [customer.id]);
-  const leads = all<LeadRow>('SELECT * FROM leads WHERE customer_id = ? ORDER BY created_at DESC', [customer.id]);
-  const payments = all<PaymentRow>(
-    `SELECT p.*, b.reference_number, c.name AS customer_name
+    const bookings = await all<BookingRow>('SELECT * FROM bookings WHERE customer_id = ? ORDER BY created_at DESC', [customer.id]);
+    const leads = await all<LeadRow>('SELECT * FROM leads WHERE customer_id = ? ORDER BY created_at DESC', [customer.id]);
+    const payments = await all<PaymentRow>(
+      `SELECT p.*, b.reference_number, c.name AS customer_name
      FROM payments p JOIN bookings b ON b.id = p.booking_id JOIN customers c ON c.id = b.customer_id
      WHERE p.booking_id IN (SELECT id FROM bookings WHERE customer_id = ?) ORDER BY p.created_at DESC`,
-    [customer.id],
-  );
-  const notes = all<NoteRow>("SELECT * FROM notes WHERE entity_type = 'customer' AND entity_id = ? ORDER BY created_at DESC", [customer.id]);
-  const addresses = all('SELECT * FROM addresses WHERE customer_id = ? ORDER BY is_default DESC', [customer.id]);
+      [customer.id],
+    );
+    const notes = await all<NoteRow>("SELECT * FROM notes WHERE entity_type = 'customer' AND entity_id = ? ORDER BY created_at DESC", [customer.id]);
+    const addresses = await all('SELECT * FROM addresses WHERE customer_id = ? ORDER BY is_default DESC', [customer.id]);
 
-  ok(res, {
-    customer: customerDTO(customer, {
-      bookingsCount: bookings.length,
-      lifetimeValuePaise: bookings.filter((b) => ['paid', 'partially_refunded'].includes(b.payment_status)).reduce((sum, b) => sum + b.total, 0),
-    }),
-    bookings: bookings.map(bookingDTO),
-    leads: leads.map(leadDTO),
-    payments: payments.map(paymentDTO),
-    notes: notes.map(noteDTO),
-    addresses,
-  });
+    ok(res, {
+      customer: customerDTO(customer, {
+        bookingsCount: bookings.length,
+        lifetimeValuePaise: bookings.filter((b) => ['paid', 'partially_refunded'].includes(b.payment_status)).reduce((sum, b) => sum + b.total, 0),
+      }),
+      bookings: bookings.map(bookingDTO),
+      leads: leads.map(leadDTO),
+      payments: payments.map(paymentDTO),
+      notes: notes.map(noteDTO),
+      addresses,
+    });
+  } catch (error) {
+    next(error);
+  }
 });
 
-adminCrmRouter.post('/customers/:id/notes', requireAuth, (req, res, next) => {
+adminCrmRouter.post('/customers/:id/notes', requireAuth, async (req, res, next) => {
   try {
     const body = String(req.body?.body ?? '').trim();
     if (!body) throw badRequest('Note body is required');
-    const customer = get<CustomerRow>('SELECT id FROM customers WHERE id = ?', [req.params.id]);
+    const customer = await get<CustomerRow>('SELECT id FROM customers WHERE id = ?', [req.params.id]);
     if (!customer) throw notFound('Customer not found');
 
-    run('INSERT INTO notes (id, entity_type, entity_id, author_id, author_name, body, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)', [
+    await run('INSERT INTO notes (id, entity_type, entity_id, author_id, author_name, body, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)', [
       noteId(),
       'customer',
       customer.id,
@@ -361,17 +383,17 @@ adminCrmRouter.post('/customers/:id/notes', requireAuth, (req, res, next) => {
       nowIso(),
     ]);
 
-    logActivity({ actor: req.user, entityType: 'customer', entityId: customer.id, action: 'customer_note_added' });
-    const notes = all<NoteRow>("SELECT * FROM notes WHERE entity_type = 'customer' AND entity_id = ? ORDER BY created_at DESC", [customer.id]);
+    await logActivity({ actor: req.user, entityType: 'customer', entityId: customer.id, action: 'customer_note_added' });
+    const notes = await all<NoteRow>("SELECT * FROM notes WHERE entity_type = 'customer' AND entity_id = ? ORDER BY created_at DESC", [customer.id]);
     ok(res, { notes: notes.map(noteDTO) });
   } catch (error) {
     next(error);
   }
 });
 
-adminCrmRouter.patch('/customers/:id', requireAuth, (req, res, next) => {
+adminCrmRouter.patch('/customers/:id', requireAuth, async (req, res, next) => {
   try {
-    const customer = get<CustomerRow>('SELECT * FROM customers WHERE id = ?', [req.params.id]);
+    const customer = await get<CustomerRow>('SELECT * FROM customers WHERE id = ?', [req.params.id]);
     if (!customer) throw notFound('Customer not found');
 
     const updates: string[] = [];
@@ -386,9 +408,9 @@ adminCrmRouter.patch('/customers/:id', requireAuth, (req, res, next) => {
     }
     if (!updates.length) throw badRequest('Nothing to update');
 
-    run(`UPDATE customers SET ${updates.join(', ')}, updated_at = ? WHERE id = ?`, [...values, nowIso(), customer.id]);
-    logActivity({ actor: req.user, entityType: 'customer', entityId: customer.id, action: 'customer_updated' });
-    const refreshed = get<CustomerRow>('SELECT * FROM customers WHERE id = ?', [customer.id]);
+    await run(`UPDATE customers SET ${updates.join(', ')}, updated_at = ? WHERE id = ?`, [...values, nowIso(), customer.id]);
+    await logActivity({ actor: req.user, entityType: 'customer', entityId: customer.id, action: 'customer_updated' });
+    const refreshed = await get<CustomerRow>('SELECT * FROM customers WHERE id = ?', [customer.id]);
     ok(res, { customer: refreshed ? customerDTO(refreshed) : null });
   } catch (error) {
     next(error);

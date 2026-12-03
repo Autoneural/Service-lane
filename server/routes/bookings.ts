@@ -7,7 +7,7 @@ import { createPayment, findPaymentByOrder } from '../paymentService';
 import { onlinePaymentsEnabled, taxPercent } from '../settings';
 import { createOrder, paymentMode } from '../razorpay';
 import { RAZORPAY_KEY_ID } from '../env';
-import { badRequest, created, formatINR, newId, notFound, ok, reference, toPaise, toRupees, uniqueReference, nowIso } from '../util';
+import { badRequest, created, formatINR, newId, notFound, ok, reference, toPaise, toRupees, nowIso } from '../util';
 import { logActivity } from '../activity';
 
 export const bookingsRouter = Router();
@@ -54,20 +54,32 @@ function parsePaymentMethod(input: unknown): PaymentMethod {
   return method as PaymentMethod;
 }
 
+/** Retries reference() until isTaken() reports it is free, awaiting the check. */
+async function uniqueReferenceAsync(
+  prefix: Parameters<typeof reference>[0],
+  isTaken: (candidate: string) => Promise<boolean>,
+): Promise<string> {
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    const candidate = reference(prefix, attempt === 0 ? undefined : 100000 + Math.floor(Math.random() * 900000));
+    if (!(await isTaken(candidate))) return candidate;
+  }
+  return reference(prefix, Math.floor(1000000000 + Math.random() * 900000000));
+}
+
 function normaliseMobile(mobile: unknown): string {
   if (mobile === undefined || mobile === null) return '';
   return String(mobile).replace(/\D/g, '').slice(-10);
 }
 
-function upsertCustomer(input: CreateBookingBody['customer']): CustomerRow {
+async function upsertCustomer(input: CreateBookingBody['customer']): Promise<CustomerRow> {
   const mobile = normaliseMobile(input.mobile);
   if (mobile.length !== 10) throw badRequest('A valid 10-digit mobile number is required');
 
-  const existing = get<CustomerRow>('SELECT * FROM customers WHERE mobile = ?', [mobile]);
+  const existing = await get<CustomerRow>('SELECT * FROM customers WHERE mobile = ?', [mobile]);
   const now = nowIso();
 
   if (existing) {
-    run(
+    await run(
       `UPDATE customers SET name = ?, email = COALESCE(?, email), city = COALESCE(?, city), locality = COALESCE(?, locality),
        pin_code = COALESCE(?, pin_code), address_line = COALESCE(?, address_line), updated_at = ? WHERE id = ?`,
       [
@@ -81,16 +93,16 @@ function upsertCustomer(input: CreateBookingBody['customer']): CustomerRow {
         existing.id,
       ],
     );
-    return get<CustomerRow>('SELECT * FROM customers WHERE id = ?', [existing.id]) as CustomerRow;
+    return (await get<CustomerRow>('SELECT * FROM customers WHERE id = ?', [existing.id])) as CustomerRow;
   }
 
   const id = newId('cus');
-  run(
+  await run(
     `INSERT INTO customers (id, name, email, mobile, city, locality, pin_code, address_line, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [id, input.name.trim(), input.email?.trim() ?? null, mobile, input.city ?? null, input.locality ?? null, input.pinCode ?? null, input.addressLine ?? null, now, now],
   );
-  return get<CustomerRow>('SELECT * FROM customers WHERE id = ?', [id]) as CustomerRow;
+  return (await get<CustomerRow>('SELECT * FROM customers WHERE id = ?', [id])) as CustomerRow;
 }
 
 /** Rebuild cart lines from the server-side catalogue so prices cannot be tampered with. */
@@ -171,7 +183,7 @@ bookingsRouter.post('/', async (req, res, next) => {
     if (String(body.customer.name).trim().length > 120) throw badRequest('Customer name is too long');
     if (!body.customer?.city) throw badRequest('City is required');
 
-    const customer = upsertCustomer(body.customer);
+    const customer = await upsertCustomer(body.customer);
     const items = buildItems(body);
     const { subtotal, tax, discount, total, hasUnpriced } = computeTotals(items);
 
@@ -180,10 +192,10 @@ bookingsRouter.post('/', async (req, res, next) => {
     const payable = wantsOnline && total > 0 && !hasUnpriced;
 
     const id = newId('bkg');
-    const ref = uniqueReference('BK', (candidate) => get('SELECT id FROM bookings WHERE reference_number = ?', [candidate]) !== undefined);
+    const ref = await uniqueReferenceAsync('BK', async (candidate) => (await get('SELECT id FROM bookings WHERE reference_number = ?', [candidate])) !== undefined);
     const now = nowIso();
 
-    run(
+    await run(
       `INSERT INTO bookings (id, reference_number, customer_id, status, payment_status, payment_method, items_json,
         subtotal, tax, discount, total, has_unpriced_items, address_json, notes, source, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'web', ?, ?)`,
@@ -216,18 +228,18 @@ bookingsRouter.post('/', async (req, res, next) => {
     let order = null;
     if (payable) {
       order = await createOrder({ amountPaise: total, receipt: ref, notes: { bookingId: id, reference: ref } });
-      createPayment({ bookingId: id, orderId: order.id, amountPaise: total, simulated: order.simulated });
-      run('UPDATE bookings SET razorpay_order_id = ?, updated_at = ? WHERE id = ?', [order.id, now, id]);
+      await createPayment({ bookingId: id, orderId: order.id, amountPaise: total, simulated: order.simulated });
+      await run('UPDATE bookings SET razorpay_order_id = ?, updated_at = ? WHERE id = ?', [order.id, now, id]);
     }
 
-    logActivity({
+    await logActivity({
       entityType: 'booking',
       entityId: id,
       action: 'booking_created',
       meta: { reference: ref, total, hasUnpriced, paymentMethod, mode: order ? paymentMode() : 'none' },
     });
 
-    const booking = bookingDTO(getBookingByReference(ref) as Parameters<typeof bookingDTO>[0]);
+    const booking = bookingDTO(await getBookingByReference(ref) as Parameters<typeof bookingDTO>[0]);
 
     created(res, {
       booking,
@@ -242,16 +254,16 @@ bookingsRouter.post('/', async (req, res, next) => {
 });
 
 /** Public order tracking: reference number + mobile. */
-bookingsRouter.get('/track', (req, res, next) => {
+bookingsRouter.get('/track', async (req, res, next) => {
   try {
     const ref = String(req.query.reference ?? '').trim().toUpperCase();
     const mobile = normaliseMobile(String(req.query.mobile ?? ''));
     if (!ref || mobile.length !== 10) throw badRequest('Reference number and 10-digit mobile are required');
 
-    const booking = getBookingByReference(ref);
+    const booking = await getBookingByReference(ref);
     if (!booking || booking.customer_mobile !== mobile) throw notFound('No booking found for that reference and mobile');
 
-    const payments = all<PaymentRow>('SELECT * FROM payments WHERE booking_id = ? ORDER BY created_at DESC', [booking.id]);
+    const payments = await all<PaymentRow>('SELECT * FROM payments WHERE booking_id = ? ORDER BY created_at DESC', [booking.id]);
     ok(res, { booking: bookingDTO(booking), payments: payments.map(paymentDTO) });
   } catch (error) {
     next(error);
@@ -259,28 +271,28 @@ bookingsRouter.get('/track', (req, res, next) => {
 });
 
 /** Customer cancellation, verified with the booking reference + mobile. */
-bookingsRouter.post('/:reference/cancel', (req, res, next) => {
+bookingsRouter.post('/:reference/cancel', async (req, res, next) => {
   try {
     const ref = String(req.params.reference).toUpperCase();
     const mobile = normaliseMobile(String(req.body?.mobile ?? ''));
     if (mobile.length !== 10) throw badRequest('A 10-digit mobile number is required');
 
-    const booking = getBookingByReference(ref);
+    const booking = await getBookingByReference(ref);
     if (!booking || booking.customer_mobile !== mobile) throw notFound('No booking found for that reference and mobile');
     if (booking.status === 'cancelled') throw badRequest('This booking is already cancelled');
     if (booking.status === 'completed') throw badRequest('A completed booking cannot be cancelled');
     if (booking.payment_status === 'paid') throw badRequest('Paid bookings are cancelled by our team — call support for a refund');
 
     const now = nowIso();
-    run("UPDATE bookings SET status = 'cancelled', cancelled_at = ?, updated_at = ? WHERE id = ?", [now, now, booking.id]);
-    logActivity({
+    await run("UPDATE bookings SET status = 'cancelled', cancelled_at = ?, updated_at = ? WHERE id = ?", [now, now, booking.id]);
+    await logActivity({
       entityType: 'booking',
       entityId: booking.id,
       action: 'booking_cancelled',
       meta: { reference: booking.reference_number, by: 'customer' },
     });
 
-    const refreshed = getBookingByReference(ref);
+    const refreshed = await getBookingByReference(ref);
     ok(res, { booking: refreshed ? bookingDTO(refreshed) : null });
   } catch (error) {
     next(error);
@@ -288,18 +300,18 @@ bookingsRouter.post('/:reference/cancel', (req, res, next) => {
 });
 
 /** Payment handoff for an existing booking (used by the "pay now" retry screen). */
-bookingsRouter.get('/:reference/payment', (req, res, next) => {
+bookingsRouter.get('/:reference/payment', async (req, res, next) => {
   try {
     const ref = String(req.params.reference).toUpperCase();
     const mobile = normaliseMobile(String(req.query.mobile ?? ''));
-    const booking = getBookingByReference(ref);
+    const booking = await getBookingByReference(ref);
     if (!booking || (mobile && booking.customer_mobile !== mobile)) throw notFound('Booking not found');
     if (booking.payment_status === 'paid') {
       ok(res, { alreadyPaid: true, booking: bookingDTO(booking) });
       return;
     }
 
-    const existing = booking.razorpay_order_id ? findPaymentByOrder(booking.razorpay_order_id) : undefined;
+    const existing = booking.razorpay_order_id ? await findPaymentByOrder(booking.razorpay_order_id) : undefined;
     if (existing) {
       ok(res, {
         alreadyPaid: false,

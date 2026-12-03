@@ -42,14 +42,14 @@ adminAuthRouter.post('/login', async (req, res, next) => {
       res.status(400).json({ error: 'Email and password are required' });
       return;
     }
-    const user = get<UserRow>('SELECT * FROM users WHERE email = ?', [email]);
+    const user = await get<UserRow>('SELECT * FROM users WHERE email = ?', [email]);
     if (!user || user.is_active !== 1) throw unauthorized('Invalid credentials');
 
     const valid = await verifyPassword(password, user.password_hash);
     if (!valid) throw unauthorized('Invalid credentials');
 
-    run('UPDATE users SET last_login_at = ? WHERE id = ?', [nowIso(), user.id]);
-    logActivity({ actor: { id: user.id, email: user.email, name: user.name, role: user.role }, action: 'admin_login' });
+    await run('UPDATE users SET last_login_at = ? WHERE id = ?', [nowIso(), user.id]);
+    await logActivity({ actor: { id: user.id, email: user.email, name: user.name, role: user.role }, action: 'admin_login' });
 
     ok(res, { token: signToken({ id: user.id, email: user.email, name: user.name, role: user.role }), user: PUBLIC_USER({ id: user.id, email: user.email, name: user.name, role: user.role }) });
   } catch (error) {
@@ -66,24 +66,32 @@ adminAuthRouter.post('/change-password', requireAuth, async (req, res, next) => 
     const current = String(req.body?.currentPassword ?? '');
     const next = String(req.body?.newPassword ?? '');
     if (next.length < 8) throw unauthorized('New password must be at least 8 characters');
-    const user = get<UserRow>('SELECT * FROM users WHERE id = ?', [req.user!.id]);
+    const user = await get<UserRow>('SELECT * FROM users WHERE id = ?', [req.user!.id]);
     if (!user) throw unauthorized('User not found');
     if (!(await verifyPassword(current, user.password_hash))) throw unauthorized('Current password is incorrect');
-    run('UPDATE users SET password_hash = ? WHERE id = ?', [await hashPassword(next), user.id]);
+    await run('UPDATE users SET password_hash = ? WHERE id = ?', [await hashPassword(next), user.id]);
     ok(res, { updated: true });
   } catch (error) {
     next(error);
   }
 });
 
-adminAuthRouter.get('/team', requireAuth, (_req, res) => {
-  const rows = all<UserRow>("SELECT id, email, name, role, is_active, created_at, last_login_at FROM users WHERE is_active = 1 ORDER BY role DESC, name ASC");
-  ok(res, { team: rows.map((r) => ({ id: r.id, name: r.name, email: r.email, role: r.role })) });
+adminAuthRouter.get('/team', requireAuth, async (_req, res, next) => {
+  try {
+    const rows = await all<UserRow>('SELECT id, email, name, role, is_active, created_at, last_login_at FROM users WHERE is_active = 1 ORDER BY role DESC, name ASC');
+    ok(res, { team: rows.map((r) => ({ id: r.id, name: r.name, email: r.email, role: r.role })) });
+  } catch (error) {
+    next(error);
+  }
 });
 
-adminAuthRouter.get('/users', requireAuth, requireRole('admin'), (_req, res) => {
-  const rows = all<UserRow>('SELECT * FROM users ORDER BY created_at ASC');
-  ok(res, { users: rows.map(toDTO) });
+adminAuthRouter.get('/users', requireAuth, requireRole('admin'), async (_req, res, next) => {
+  try {
+    const rows = await all<UserRow>('SELECT * FROM users ORDER BY created_at ASC');
+    ok(res, { users: rows.map(toDTO) });
+  } catch (error) {
+    next(error);
+  }
 });
 
 adminAuthRouter.post('/users', requireAuth, requireRole('owner'), async (req, res, next) => {
@@ -95,11 +103,11 @@ adminAuthRouter.post('/users', requireAuth, requireRole('owner'), async (req, re
     if (!email || !name || password.length < 8) throw unauthorized('Email, name and an 8+ character password are required');
     if (!['owner', 'admin', 'manager', 'support'].includes(role)) throw unauthorized('Invalid role');
 
-    const existing = get<UserRow>('SELECT id FROM users WHERE email = ?', [email]);
+    const existing = await get<UserRow>('SELECT id FROM users WHERE email = ?', [email]);
     if (existing) throw unauthorized('A user with that email already exists');
 
     const id = newId('usr');
-    run('INSERT INTO users (id, email, name, password_hash, role, is_active, created_at) VALUES (?, ?, ?, ?, ?, 1, ?)', [
+    await run('INSERT INTO users (id, email, name, password_hash, role, is_active, created_at) VALUES (?, ?, ?, ?, ?, 1, ?)', [
       id,
       email,
       name,
@@ -107,8 +115,8 @@ adminAuthRouter.post('/users', requireAuth, requireRole('owner'), async (req, re
       role,
       nowIso(),
     ]);
-    logActivity({ actor: req.user, entityType: 'user', entityId: id, action: 'user_created', meta: { email, role } });
-    ok(res, { user: toDTO(get<UserRow>('SELECT * FROM users WHERE id = ?', [id]) as UserRow) });
+    await logActivity({ actor: req.user, entityType: 'user', entityId: id, action: 'user_created', meta: { email, role } });
+    ok(res, { user: toDTO((await get<UserRow>('SELECT * FROM users WHERE id = ?', [id])) as UserRow) });
   } catch (error) {
     next(error);
   }
@@ -116,7 +124,7 @@ adminAuthRouter.post('/users', requireAuth, requireRole('owner'), async (req, re
 
 adminAuthRouter.patch('/users/:id', requireAuth, requireRole('owner'), async (req, res, next) => {
   try {
-    const target = get<UserRow>('SELECT * FROM users WHERE id = ?', [req.params.id]);
+    const target = await get<UserRow>('SELECT * FROM users WHERE id = ?', [req.params.id]);
     if (!target) throw unauthorized('User not found');
 
     const updates: string[] = [];
@@ -144,9 +152,9 @@ adminAuthRouter.patch('/users/:id', requireAuth, requireRole('owner'), async (re
 
     if (!updates.length) throw unauthorized('Nothing to update');
     params.push(target.id);
-    run(`UPDATE users SET ${updates.join(', ')} WHERE id = ?`, params);
-    logActivity({ actor: req.user, entityType: 'user', entityId: target.id, action: 'user_updated' });
-    ok(res, { user: toDTO(get<UserRow>('SELECT * FROM users WHERE id = ?', [target.id]) as UserRow) });
+    await run(`UPDATE users SET ${updates.join(', ')} WHERE id = ?`, params);
+    await logActivity({ actor: req.user, entityType: 'user', entityId: target.id, action: 'user_updated' });
+    ok(res, { user: toDTO((await get<UserRow>('SELECT * FROM users WHERE id = ?', [target.id])) as UserRow) });
   } catch (error) {
     next(error);
   }
