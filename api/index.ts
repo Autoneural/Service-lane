@@ -53,6 +53,7 @@ app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
  * the in-memory caches are primed once per instance.
  */
 let warm = false;
+
 async function warmup(): Promise<void> {
   if (warm) return;
   if (isRemote()) await ensureSchema();
@@ -62,6 +63,14 @@ async function warmup(): Promise<void> {
 }
 
 export default async function handler(req: Request, res: Response): Promise<void> {
-  await warmup();
+  try {
+    await warmup();
+  } catch (error) {
+    res.status(503).json({
+      error: 'The database is not reachable. Set TURSO_DATABASE_URL and TURSO_AUTH_TOKEN in the project environment.',
+      detail: error instanceof Error ? error.message : String(error),
+    });
+    return;
+  }
   app(req, res);
 }
