@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { get, run } from '../../db';
+import { run } from '../../db';
 import { adminServices } from '../../dto';
 import { invalidateServiceOverrides } from '../../catalog';
 import { allSettings, getSetting, setSetting } from '../../settings';

@@ -24,7 +24,6 @@ export const BOOKING_STATUSES = Object.keys(BOOKING_STATUS_LABELS);
 export const LEAD_STAGES = ['new', 'contacted', 'quoted', 'won', 'lost'] as const;
 export type LeadStage = (typeof LEAD_STAGES)[number];
 
-export const LEAD_TYPES = ['custom_cleaning', 'construction_quote', 'contact', 'callback', 'booking'] as const;
 
 export interface BookingRow {
   id: string;
@@ -474,12 +473,5 @@ export function adminServices() {
   );
 }
 
-export function notesFor(entityType: string, entityId: string): NoteDTO[] {
-  return all<NoteRow>(
-    `SELECT id, entity_type, entity_id, author_id, author_name, body, created_at
-     FROM notes WHERE entity_type = ? AND entity_id = ? ORDER BY created_at DESC`,
-    [entityType, entityId],
-  ).map(noteDTO);
-}
 
 export { all as allRows, get as getRow };

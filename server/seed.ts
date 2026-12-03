@@ -1,5 +1,5 @@
 import { ALL_SERVICES } from '../src/data/catalog';
-import { all, db, get, run } from './db';
+import { get, run } from './db';
 import { hashPassword } from './auth';
 import { newId, nowIso, toPaise } from './util';
 import { logActivity } from './activity';
