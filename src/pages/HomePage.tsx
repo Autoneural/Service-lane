@@ -78,10 +78,8 @@ const CUSTOM_PROJECT_PIPELINE = [
 export const HomePage: React.FC = () => {
   return (
     <div className="space-y-20 pb-20">
-      {/* HERO CAROUSEL */}
       <div>
         <HeroCarousel />
-        {/* Integrated Quick Search Bar Strip Below Hero */}
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 -mt-6 relative z-20">
           <div className="rounded-2xl bg-white border border-[#E5EAE3] shadow-lg p-3 sm:p-4 flex flex-col md:flex-row md:items-center gap-3">
             <div className="flex-1">
@@ -105,7 +103,6 @@ export const HomePage: React.FC = () => {
         </div>
       </div>
 
-      {/* SERVICE CATEGORY DISCOVERY */}
       <section className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="max-w-2xl">
@@ -126,7 +123,6 @@ export const HomePage: React.FC = () => {
           </Link>
         </div>
 
-        {/* Mobile horizontal category carousel */}
         <div className="sm:hidden flex gap-4 overflow-x-auto no-scrollbar pb-2 -mx-4 px-4 snap-x snap-mandatory">
           {SERVICE_CATEGORIES.map((category) => (
             <div key={category.slug} className="w-[78vw] max-w-[300px] shrink-0 snap-start">
@@ -135,7 +131,6 @@ export const HomePage: React.FC = () => {
           ))}
         </div>
 
-        {/* Tablet & Desktop structured grid */}
         <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {SERVICE_CATEGORIES.map((category) => (
             <CategoryCard key={category.slug} category={category} />
@@ -143,7 +138,6 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* SECTION A — POPULAR SERVICES */}
       <section className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="max-w-2xl">
@@ -171,7 +165,6 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* SECTION B — CUSTOM CLEANING & LARGE PROPERTY PROJECTS BANNER */}
       <section className="max-w-[1400px] mx-auto px-4 sm:px-6">
         <div className="rounded-3xl bg-[#153F2D] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
           <div className="lg:col-span-6 p-8 sm:p-12 lg:p-14 flex flex-col justify-center space-y-5">
@@ -218,7 +211,6 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* SECTION C — CONSTRUCTION & RENOVATION */}
       <section className="max-w-[1400px] mx-auto px-4 sm:px-6">
         <div className="rounded-3xl bg-white border border-[#E5EAE3] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
           <div className="lg:col-span-6 min-h-[280px] lg:min-h-full order-2 lg:order-1">
@@ -267,7 +259,6 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* SECTION D — HOW SERVICELANE WORKS */}
       <section id="how-it-works" className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-8">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold text-[#245B40]">Simple Process</p>
@@ -292,7 +283,6 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* SECTION E — WHY CHOOSE SERVICELANE */}
       <section className="bg-[#EAF2E9]/70 border-y border-[#E5EAE3] py-16">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-10">
           <div className="max-w-2xl">
@@ -322,7 +312,6 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* SECTION F — HOW WE HANDLE CUSTOM PROJECTS */}
       <section className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-8">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold text-[#245B40]">Large Cleaning & Renovation Workflow</p>
@@ -349,17 +338,14 @@ export const HomePage: React.FC = () => {
         </ol>
       </section>
 
-      {/* SECTION G — SAMPLE CUSTOMER REVIEWS */}
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
         <TestimonialSection />
       </div>
 
-      {/* SECTION H — FAQS */}
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
         <FAQSection id="faqs" faqs={HOME_FAQS} />
       </div>
 
-      {/* SECTION I — FINAL CTA */}
       <section className="max-w-[1400px] mx-auto px-4 sm:px-6">
         <div className="rounded-3xl bg-[#153F2D] px-8 py-14 sm:px-14 sm:py-16 text-center space-y-6">
           <p className="text-xs font-semibold text-[#F5C542]">

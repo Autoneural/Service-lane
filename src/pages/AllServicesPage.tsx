@@ -43,7 +43,6 @@ export const AllServicesPage: React.FC = () => {
 
   return (
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-10">
-      {/* Header & Search */}
       <div className="rounded-3xl bg-[#153F2D] text-white p-7 sm:p-10 space-y-6">
         <div className="max-w-3xl space-y-2">
           <p className="text-xs font-semibold text-[#F5C542]">Complete ServiceLane Directory</p>
@@ -64,7 +63,6 @@ export const AllServicesPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Category Filter Bar */}
       <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -94,7 +92,6 @@ export const AllServicesPage: React.FC = () => {
           ))}
         </div>
 
-        {/* Booking Model Filter & Result Count */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-[#E5EAE3]">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold text-[#526258] mr-1">Booking Model:</span>
@@ -138,7 +135,6 @@ export const AllServicesPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Category Quick Jump Cards when browsing unfiltered */}
       {!query.trim() && selectedCategory === 'all' && selectedModel === 'all' && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {SERVICE_CATEGORIES.map((cat) => {
@@ -160,7 +156,6 @@ export const AllServicesPage: React.FC = () => {
         </div>
       )}
 
-      {/* Results Grid */}
       <ServiceGrid
         services={results.services}
         emptyTitle={`No services found${query.trim() ? ` for "${query.trim()}"` : ''}`}

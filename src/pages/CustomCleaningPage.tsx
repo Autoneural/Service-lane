@@ -12,7 +12,7 @@ import {
   TIME_SLOTS,
 } from '../data/demoData';
 import { CustomCleaningFormData, CustomCleaningRequest } from '../types';
-import { generateReferenceId, validateCustomCleaningStep } from '../utils/marketplace';
+import { validateCustomCleaningStep } from '../utils/marketplace';
 
 const WIZARD_STEPS = [
   { step: 1, label: 'Customer Info' },
@@ -110,7 +110,6 @@ export const CustomCleaningPage: React.FC = () => {
       handleNextStep();
       return;
     }
-    // Validate all required steps prior to submission
     for (const stepNum of [1, 2, 3, 5]) {
       const stepErrors = validateCustomCleaningStep(stepNum, formData);
       if (Object.keys(stepErrors).length > 0) {
@@ -172,7 +171,6 @@ export const CustomCleaningPage: React.FC = () => {
 
   return (
     <div className="pb-20 space-y-16">
-      {/* Landing Hero */}
       <section className="bg-[#153F2D] text-white">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 space-y-5">
@@ -219,7 +217,6 @@ export const CustomCleaningPage: React.FC = () => {
       </section>
 
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-16">
-        {/* Multi-Step Custom Cleaning Quotation Form OR Success Screen */}
         <section id="custom-cleaning-wizard" className="scroll-mt-24">
           {submittedRequest ? (
             <div
@@ -243,7 +240,6 @@ export const CustomCleaningPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Submitted Summary */}
               <div className="rounded-2xl bg-[#F7F8F4] border border-[#E5EAE3] p-6 space-y-5">
                 <h3 className="font-display text-base font-bold text-[#17231C]">
                   Submitted Request Summary
@@ -345,7 +341,6 @@ export const CustomCleaningPage: React.FC = () => {
             </div>
           ) : (
             <div className="max-w-4xl mx-auto rounded-3xl bg-white border border-[#E5EAE3] overflow-hidden shadow-sm">
-              {/* Step Indicator Bar */}
               <div className="bg-[#F7F8F4] border-b border-[#E5EAE3] px-6 py-5">
                 <div className="flex items-center justify-between mb-4">
                   <div>
@@ -393,7 +388,6 @@ export const CustomCleaningPage: React.FC = () => {
               </div>
 
               <form onSubmit={handleSubmit} noValidate className="p-6 sm:p-8 space-y-6">
-                {/* STEP 1 — Customer Information */}
                 {currentStep === 1 && (
                   <div className="space-y-5">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -508,7 +502,6 @@ export const CustomCleaningPage: React.FC = () => {
                   </div>
                 )}
 
-                {/* STEP 2 — Property Details */}
                 {currentStep === 2 && (
                   <div className="space-y-5">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -657,7 +650,6 @@ export const CustomCleaningPage: React.FC = () => {
                   </div>
                 )}
 
-                {/* STEP 3 — Cleaning Requirements */}
                 {currentStep === 3 && (
                   <div className="space-y-5">
                     <div>
@@ -711,7 +703,6 @@ export const CustomCleaningPage: React.FC = () => {
                   </div>
                 )}
 
-                {/* STEP 4 — UPLOAD PROPERTY PHOTOGRAPHS */}
                 {currentStep === 4 && (
                   <ImageUploader
                     files={formData.mediaFiles}
@@ -723,7 +714,6 @@ export const CustomCleaningPage: React.FC = () => {
                   />
                 )}
 
-                {/* STEP 5 — Schedule */}
                 {currentStep === 5 && (
                   <div className="space-y-5">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -784,7 +774,6 @@ export const CustomCleaningPage: React.FC = () => {
                   </div>
                 )}
 
-                {/* STEP 6 — Review & Submit */}
                 {currentStep === 6 && (
                   <div className="space-y-6">
                     <div className="rounded-2xl bg-[#F7F8F4] border border-[#E5EAE3] p-5 space-y-4 text-sm">
@@ -875,7 +864,6 @@ export const CustomCleaningPage: React.FC = () => {
                   </p>
                 )}
 
-                {/* Wizard Navigation Controls */}
                 <div className="pt-4 border-t border-[#E5EAE3] flex items-center justify-between gap-3">
                   {currentStep > 1 ? (
                     <button
@@ -917,7 +905,6 @@ export const CustomCleaningPage: React.FC = () => {
           )}
         </section>
 
-        {/* Large Property & Before/After Visual Showcase */}
         <section className="space-y-8">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold text-[#245B40]">Designed for Large & Complex Spaces</p>

@@ -58,7 +58,6 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug }) => {
 
   return (
     <div className="pb-20 space-y-14">
-      {/* Category Hero */}
       <section className="relative bg-[#153F2D] text-white overflow-hidden">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-4">
@@ -122,7 +121,6 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug }) => {
       </section>
 
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-12">
-        {/* Category-specific contextual notices */}
         {category.consultationNote && (
           <div className="rounded-2xl bg-[#EAF2E9] border border-[#245B40]/20 p-5 flex items-start gap-3">
             <Info className="w-5 h-5 text-[#153F2D] shrink-0 mt-0.5" aria-hidden="true" />
@@ -130,7 +128,6 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug }) => {
           </div>
         )}
 
-        {/* Cleaning-specific Custom Cleaning Promotional Strip */}
         {category.slug === 'cleaning-pest' && (
           <div className="rounded-2xl bg-white border border-[#E5EAE3] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="space-y-1.5 max-w-2xl">
@@ -152,7 +149,6 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug }) => {
           </div>
         )}
 
-        {/* Painting Brand Selection Showcase */}
         {category.slug === 'painting-walls' && (
           <div className="rounded-2xl bg-white border border-[#E5EAE3] p-6 space-y-4">
             <div className="flex items-center gap-2.5">
@@ -172,7 +168,6 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug }) => {
           </div>
         )}
 
-        {/* Subcategory & Search Filter Controls */}
         <section id="service-inventory" className="space-y-6">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="flex flex-wrap gap-2">
@@ -227,7 +222,6 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug }) => {
             </div>
           </div>
 
-          {/* Subcategory Service Sections */}
           {filteredSubcategories.length === 0 ? (
             <ServiceGrid
               services={[]}
@@ -259,7 +253,6 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug }) => {
           )}
         </section>
 
-        {/* Service Process */}
         <section className="space-y-6 pt-4">
           <h2 className="font-display text-2xl font-bold text-[#17231C]">How {category.shortName} Works</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -275,14 +268,12 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug }) => {
           </div>
         </section>
 
-        {/* Category FAQs */}
         <FAQSection
           title={`${category.shortName} FAQs`}
           subtitle="Common questions regarding scope, estimates, and scheduling."
           faqs={category.faqs}
         />
 
-        {/* Related Categories */}
         <section className="space-y-6">
           <h2 className="font-display text-2xl font-bold text-[#17231C]">Explore Other Categories</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">

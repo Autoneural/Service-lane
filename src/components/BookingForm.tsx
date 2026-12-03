@@ -28,16 +28,13 @@ export const BookingForm: React.FC<BookingFormProps> = ({ service }) => {
   const [city, setCity] = useState(location.city);
   const [pinCode, setPinCode] = useState(location.pinCode);
 
-  // Model B (Diagnostic)
   const [issueType, setIssueType] = useState('Not working / No power');
   const [issueDescription, setIssueDescription] = useState('');
 
-  // Model C (Subscription / Domestic Help)
   const [durationHours, setDurationHours] = useState('1 hour (45–60 mins)');
   const [visitsCount, setVisitsCount] = useState(4);
   const [scheduleFrequency, setScheduleFrequency] = useState('Weekly recurring');
 
-  // Painting brand preference
   const [paintBrand, setPaintBrand] = useState(PAINT_BRANDS[0].name);
 
   const [notes, setNotes] = useState('');
@@ -179,7 +176,6 @@ export const BookingForm: React.FC<BookingFormProps> = ({ service }) => {
         <p className="text-xs text-[#526258] mt-1">{service.priceLabel}</p>
       </div>
 
-      {/* Model B Notice */}
       {service.bookingModel === 'diagnostic' && (
         <div className="rounded-xl bg-[#EAF2E9] p-3.5 text-xs text-[#153F2D] flex items-start gap-2.5 leading-relaxed">
           <Info className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
@@ -189,7 +185,6 @@ export const BookingForm: React.FC<BookingFormProps> = ({ service }) => {
         </div>
       )}
 
-      {/* Model A: Package Variant & Quantity */}
       {service.bookingModel === 'fixed' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -232,7 +227,6 @@ export const BookingForm: React.FC<BookingFormProps> = ({ service }) => {
         </div>
       )}
 
-      {/* Model B: Issue Type & Problem Description */}
       {service.bookingModel === 'diagnostic' && (
         <div className="space-y-4">
           <div>
@@ -269,7 +263,6 @@ export const BookingForm: React.FC<BookingFormProps> = ({ service }) => {
         </div>
       )}
 
-      {/* Model C: Subscription Duration, Visits, Frequency */}
       {service.bookingModel === 'subscription' && (
         <div className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -326,7 +319,6 @@ export const BookingForm: React.FC<BookingFormProps> = ({ service }) => {
         </div>
       )}
 
-      {/* Brand Selection for Painting Services */}
       {service.supportsBrandSelection && (
         <div>
           <label htmlFor="paint-brand-select" className="block text-xs font-semibold text-[#17231C] mb-1.5">
@@ -347,7 +339,6 @@ export const BookingForm: React.FC<BookingFormProps> = ({ service }) => {
         </div>
       )}
 
-      {/* Location Fields */}
       <div className="space-y-3 pt-1">
         <p className="text-xs font-semibold text-[#17231C] flex items-center gap-1.5">
           <MapPin className="w-3.5 h-3.5 text-[#153F2D]" aria-hidden="true" />
@@ -382,7 +373,6 @@ export const BookingForm: React.FC<BookingFormProps> = ({ service }) => {
         </div>
       </div>
 
-      {/* Preferred Date & Slot */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label htmlFor="booking-date" className="block text-xs font-semibold text-[#17231C] mb-1.5">

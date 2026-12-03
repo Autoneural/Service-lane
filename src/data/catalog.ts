@@ -99,9 +99,7 @@ function buildSubcategory(
 }
 
 export const SERVICE_CATEGORIES: ServiceCategory[] = [
-  // =========================================================================
-  // CATEGORY 1: AC & HOME APPLIANCE REPAIR
-  // =========================================================================
+  // --- AC & HOME APPLIANCE REPAIR ---
   {
     slug: 'appliance-repair',
     name: 'AC & Appliance Repair',
@@ -309,9 +307,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     ],
   },
 
-  // =========================================================================
-  // CATEGORY 2: HOME CLEANING & PEST CONTROL
-  // =========================================================================
+  // --- HOME CLEANING & PEST CONTROL ---
   {
     slug: 'cleaning-pest',
     name: 'Home Cleaning & Pest Control',
@@ -518,9 +514,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     ],
   },
 
-  // =========================================================================
-  // CATEGORY 3: ON-DEMAND DOMESTIC HELP
-  // =========================================================================
+  // --- ON-DEMAND DOMESTIC HELP ---
   {
     slug: 'instant-help',
     name: 'On-Demand Domestic Help',
@@ -599,9 +593,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     ],
   },
 
-  // =========================================================================
-  // CATEGORY 4: ELECTRICAL SERVICES
-  // =========================================================================
+  // --- ELECTRICAL SERVICES ---
   {
     slug: 'electrician',
     name: 'Electrical Services',
@@ -756,9 +748,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     ],
   },
 
-  // =========================================================================
-  // CATEGORY 5: PLUMBING SERVICES
-  // =========================================================================
+  // --- PLUMBING SERVICES ---
   {
     slug: 'plumber',
     name: 'Plumbing Services',
@@ -885,9 +875,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     ],
   },
 
-  // =========================================================================
-  // CATEGORY 6: CARPENTRY & FURNITURE SERVICES
-  // =========================================================================
+  // --- CARPENTRY & FURNITURE SERVICES ---
   {
     slug: 'carpenter',
     name: 'Carpentry & Furniture',
@@ -1010,9 +998,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     ],
   },
 
-  // =========================================================================
-  // CATEGORY 7: PAINTING & WALL UPGRADES
-  // =========================================================================
+  // --- PAINTING & WALL UPGRADES ---
   {
     slug: 'painting-walls',
     name: 'Painting & Wall Upgrades',
@@ -1139,9 +1125,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     ],
   },
 
-  // =========================================================================
-  // CATEGORY 8: CONSTRUCTION & RENOVATION (PROJECT-BASED QUOTATION MARKETPLACE)
-  // =========================================================================
+  // --- CONSTRUCTION & RENOVATION (PROJECT-BASED QUOTATION MARKETPLACE) ---
   {
     slug: 'construction-renovation',
     name: 'Construction & Renovation',

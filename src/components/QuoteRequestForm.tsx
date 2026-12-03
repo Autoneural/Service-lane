@@ -203,7 +203,6 @@ export const QuoteRequestForm: React.FC<QuoteRequestFormProps> = ({
         </p>
       </div>
 
-      {/* Contact Info */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
           <label htmlFor="cr-name" className="block text-xs font-semibold text-[#17231C] mb-1.5">
@@ -251,7 +250,6 @@ export const QuoteRequestForm: React.FC<QuoteRequestFormProps> = ({
         </div>
       </div>
 
-      {/* Project Basics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <div>
           <label htmlFor="cr-location" className="block text-xs font-semibold text-[#17231C] mb-1.5">
@@ -395,7 +393,6 @@ export const QuoteRequestForm: React.FC<QuoteRequestFormProps> = ({
         </div>
       </div>
 
-      {/* Required Work Description */}
       <div>
         <label htmlFor="cr-desc" className="block text-xs font-semibold text-[#17231C] mb-1.5">
           Required Work Description *
@@ -411,7 +408,6 @@ export const QuoteRequestForm: React.FC<QuoteRequestFormProps> = ({
         {errors.workDescription && <p className="text-xs text-red-700 mt-1">{errors.workDescription}</p>}
       </div>
 
-      {/* Project Photographs */}
       <ImageUploader
         files={formData.projectPhotos}
         onChange={(files) => updateField('projectPhotos', files)}
@@ -420,7 +416,6 @@ export const QuoteRequestForm: React.FC<QuoteRequestFormProps> = ({
         helperMessage="Clear site photographs help our engineers prepare for your project assessment."
       />
 
-      {/* Optional Floor Plan or Design Documents */}
       <div className="rounded-xl border border-[#E5EAE3] bg-[#F7F8F4] p-4 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>

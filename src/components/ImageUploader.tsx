@@ -63,7 +63,6 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
       const combined = [...files, ...incoming];
       onChange(combined);
 
-      // Smooth simulated local progress to 100% for clear upload feedback
       window.setTimeout(() => {
         onChange(
           combined.map((item) =>
@@ -95,7 +94,6 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
         <p className="text-sm text-[#526258] mt-1">{description}</p>
       </div>
 
-      {/* Drag-and-Drop Zone */}
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -148,7 +146,6 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
         <p className="text-xs text-[#245B40] font-medium mt-4">{helperMessage}</p>
       </div>
 
-      {/* Validation Feedback */}
       {uploadErrors.length > 0 && (
         <div
           role="alert"
@@ -163,7 +160,6 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
         </div>
       )}
 
-      {/* Preview Thumbnails Grid */}
       {files.length > 0 && (
         <div className="space-y-3">
           <div className="flex items-center justify-between text-xs text-[#526258]">

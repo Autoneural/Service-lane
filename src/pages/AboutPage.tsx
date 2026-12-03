@@ -6,7 +6,6 @@ import { ServiceVisual } from '../components/SafeImage';
 export const AboutPage: React.FC = () => {
   return (
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-16">
-      {/* Intro */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         <div className="lg:col-span-6 space-y-5">
           <p className="text-xs font-semibold text-[#245B40]">About ServiceLane</p>

@@ -44,7 +44,6 @@ export const Header: React.FC = () => {
     <>
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E5EAE3]">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 h-16 lg:h-[72px] flex items-center justify-between gap-3">
-          {/* Left: ServiceLane Logo & Brand */}
           <Link
             to="/"
             className="flex items-center shrink-0 focus-visible:outline-2 rounded-lg"
@@ -57,7 +56,6 @@ export const Header: React.FC = () => {
             />
           </Link>
 
-          {/* Middle: Desktop Category Navigation */}
           <nav
             aria-label="Primary navigation"
             className="hidden xl:flex items-center gap-4 text-[13px] font-medium text-[#17231C]"
@@ -80,7 +78,6 @@ export const Header: React.FC = () => {
             ))}
           </nav>
 
-          {/* Right: Location, Search, Bookings, Account, Cart */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
@@ -153,7 +150,6 @@ export const Header: React.FC = () => {
           </div>
         </div>
 
-        {/* Expandable Search Bar */}
         {isSearchOpen && (
           <div className="border-t border-[#E5EAE3] bg-[#F7F8F4] px-4 sm:px-6 py-3">
             <div className="max-w-3xl mx-auto">
@@ -163,7 +159,6 @@ export const Header: React.FC = () => {
         )}
       </header>
 
-      {/* Mobile / Tablet Slide-over Navigation Drawer */}
       {isMobileMenuOpen && (
         <div className="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" aria-label="Mobile menu">
           <div

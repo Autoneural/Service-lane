@@ -26,7 +26,6 @@ export const ServiceDetailPage: React.FC = () => {
 
   return (
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-14">
-      {/* Breadcrumb & Back */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <nav aria-label="Breadcrumb" className="text-xs text-[#526258] flex flex-wrap items-center gap-2">
           <Link to="/" className="hover:text-[#153F2D]">Home</Link>
@@ -55,9 +54,7 @@ export const ServiceDetailPage: React.FC = () => {
         )}
       </div>
 
-      {/* Main Two-Column Contiguous PDP Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-        {/* Left: Visual, Scope, Process */}
         <div className="lg:col-span-7 space-y-8">
           <div className="aspect-[16/10] rounded-2xl overflow-hidden border border-[#E5EAE3] bg-[#EAF2E9]">
             <ServiceVisual
@@ -97,7 +94,6 @@ export const ServiceDetailPage: React.FC = () => {
             <p className="text-base text-[#526258] leading-relaxed">{service.shortDescription}</p>
           </div>
 
-          {/* What's Included */}
           <div className="rounded-2xl bg-white border border-[#E5EAE3] p-6 space-y-4">
             <h2 className="font-display text-lg font-bold text-[#17231C]">What This Service Covers</h2>
             <ul className="space-y-3 text-sm text-[#17231C]">
@@ -110,7 +106,6 @@ export const ServiceDetailPage: React.FC = () => {
             </ul>
           </div>
 
-          {/* Process Steps from Parent Category */}
           {category && (
             <div className="space-y-4">
               <h2 className="font-display text-lg font-bold text-[#17231C]">Service Process</h2>
@@ -127,13 +122,11 @@ export const ServiceDetailPage: React.FC = () => {
           )}
         </div>
 
-        {/* Right: Sticky Contiguous Booking Module */}
         <div className="lg:col-span-5 lg:sticky lg:top-24">
           <BookingForm service={service} />
         </div>
       </div>
 
-      {/* Related Services */}
       {relatedServices.length > 0 && (
         <section className="space-y-5 pt-4 border-t border-[#E5EAE3]">
           <h2 className="font-display text-2xl font-bold text-[#17231C]">
@@ -147,7 +140,6 @@ export const ServiceDetailPage: React.FC = () => {
         </section>
       )}
 
-      {/* FAQs */}
       {category && <FAQSection title="Service Questions & Policies" faqs={category.faqs} />}
     </div>
   );

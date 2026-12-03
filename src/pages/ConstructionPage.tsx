@@ -25,7 +25,6 @@ export const ConstructionPage: React.FC = () => {
 
   return (
     <div className="pb-20 space-y-16">
-      {/* Hero Banner */}
       <section className="relative bg-[#153F2D] text-white overflow-hidden">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 space-y-5">
@@ -69,7 +68,6 @@ export const ConstructionPage: React.FC = () => {
       </section>
 
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-16">
-        {/* All 14 Construction Service Sections */}
         <section className="space-y-8">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold text-[#245B40]">14 Dedicated Project Scopes</p>
@@ -186,7 +184,6 @@ export const ConstructionPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Our Project Process & Why Choose ServiceLane */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-7 rounded-2xl bg-white border border-[#E5EAE3] p-6 sm:p-8 space-y-6">
             <div className="flex items-center gap-2.5">
@@ -226,12 +223,10 @@ export const ConstructionPage: React.FC = () => {
           </div>
         </section>
 
-        {/* Construction Quotation Form */}
         <section id="assessment-form" className="scroll-mt-24">
           <QuoteRequestForm key={selectedProjectType} defaultProjectType={selectedProjectType} />
         </section>
 
-        {/* FAQs */}
         <FAQSection
           title="Construction & Renovation FAQs"
           subtitle="Understand how assessments, site visits, and custom quotations work."

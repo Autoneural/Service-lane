@@ -35,7 +35,6 @@ export const HeroCarousel: React.FC = () => {
       className="relative w-full h-[520px] sm:h-[580px] lg:h-[620px] overflow-hidden bg-[#153F2D]"
       data-testid="hero-carousel"
     >
-      {/* Background Slides with Smooth Opacity Crossfade */}
       {HERO_SLIDES.map((slide, idx) => {
         const isActive = idx === activeIndex;
         return (
@@ -59,7 +58,6 @@ export const HeroCarousel: React.FC = () => {
         );
       })}
 
-      {/* Foreground Content */}
       <div className="relative z-10 max-w-[1400px] mx-auto h-full px-4 sm:px-6 flex flex-col justify-between py-10 sm:py-14">
         <div className="flex-1 flex items-center">
           <div className="max-w-2xl space-y-5">
@@ -94,7 +92,6 @@ export const HeroCarousel: React.FC = () => {
           </div>
         </div>
 
-        {/* Bottom Controls: Slide Indicators + Prev/Next Buttons */}
         <div className="flex items-center justify-between gap-4 pt-6 border-t border-white/15">
           <div className="flex items-center gap-3 sm:gap-5 overflow-x-auto no-scrollbar">
             {HERO_SLIDES.map((slide, idx) => {

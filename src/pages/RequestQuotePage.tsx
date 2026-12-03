@@ -18,7 +18,6 @@ export const RequestQuotePage: React.FC = () => {
         </p>
       </div>
 
-      {/* Three Quotation Paths */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <Link
           to="/custom-cleaning"

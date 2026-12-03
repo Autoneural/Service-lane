@@ -52,7 +52,6 @@ export const Footer: React.FC = () => {
             </div>
           </div>
 
-          {/* Column 2: Company */}
           <div>
             <h3 className="text-sm font-semibold text-white tracking-wide mb-4">Company</h3>
             <ul className="space-y-2.5 text-sm text-[#EAF2E9]/80">
@@ -64,7 +63,6 @@ export const Footer: React.FC = () => {
             </ul>
           </div>
 
-          {/* Column 3: Services */}
           <div>
             <h3 className="text-sm font-semibold text-white tracking-wide mb-4">Services</h3>
             <ul className="space-y-2.5 text-sm text-[#EAF2E9]/80">
@@ -79,7 +77,6 @@ export const Footer: React.FC = () => {
             </ul>
           </div>
 
-          {/* Column 4: Customer Support */}
           <div>
             <h3 className="text-sm font-semibold text-white tracking-wide mb-4">Customer Support</h3>
             <ul className="space-y-2.5 text-sm text-[#EAF2E9]/80">
@@ -91,7 +88,6 @@ export const Footer: React.FC = () => {
             </ul>
           </div>
 
-          {/* Column 5: Legal */}
           <div>
             <h3 className="text-sm font-semibold text-white tracking-wide mb-4">Legal</h3>
             <ul className="space-y-2.5 text-sm text-[#EAF2E9]/80">

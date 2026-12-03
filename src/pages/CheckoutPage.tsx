@@ -120,7 +120,6 @@ export const CheckoutPage: React.FC = () => {
             return;
           }
         } else {
-          // Test-mode keys are not configured, so the gateway is stubbed locally.
           await new Promise((resolve) => window.setTimeout(resolve, 900));
           await storefront.verifyPayment({
             bookingId: result.booking.id,
@@ -258,7 +257,6 @@ export const CheckoutPage: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <form onSubmit={handleConfirm} noValidate className="lg:col-span-7 space-y-6">
-          {/* Customer Details */}
           <div className="rounded-2xl bg-white border border-[#E5EAE3] p-6 space-y-5">
             <h2 className="font-display text-lg font-bold text-[#17231C]">Customer & Address Details</h2>
 
