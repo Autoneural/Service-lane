@@ -88,6 +88,10 @@ RAZORPAY_WEBHOOK_SECRET
 JWT_SECRET
 ```
 
+The API creates the schema and seeds staff accounts, a sample order book and an
+enquiry pipeline on its first boot against an empty database, so a fresh Turso
+instance needs no manual seeding.
+
 After the first deploy, point the Razorpay webhook at
 `https://<your-domain>/api/payments/webhook` and set
 `RAZORPAY_WEBHOOK_SECRET` to the matching secret.
