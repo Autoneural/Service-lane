@@ -62,13 +62,19 @@ async function warmup(): Promise<void> {
   warm = true;
 }
 
+const READ_ONLY_FS = /ENOENT|EACCES|EROFS|read-only/i;
+
 export default async function handler(req: Request, res: Response): Promise<void> {
   try {
     await warmup();
   } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    const onServerless = Boolean(process.env.VERCEL ?? process.env.AWS_LAMBDA_FUNCTION_NAME);
     res.status(503).json({
-      error: 'The database is not reachable. Set TURSO_DATABASE_URL and TURSO_AUTH_TOKEN in the project environment.',
-      detail: error instanceof Error ? error.message : String(error),
+      error: onServerless && READ_ONLY_FS.test(detail)
+        ? 'No database is configured for this deployment. Add TURSO_DATABASE_URL and TURSO_AUTH_TOKEN to the project environment.'
+        : 'The database is not reachable. Check TURSO_DATABASE_URL and TURSO_AUTH_TOKEN in the project environment.',
+      detail: onServerless ? undefined : detail,
     });
     return;
   }
