@@ -24,19 +24,24 @@ interface OverrideRow {
   is_active: number;
 }
 
-let cachedOverrides: Map<string, OverrideRow> | null = null;
+const cachedOverrides = new Map<string, OverrideRow>();
 let cacheStamp = 0;
 
-export function invalidateServiceOverrides(): void {
-  cachedOverrides = null;
+/** Price overrides are read on nearly every catalogue request but written rarely. */
+export async function loadServiceOverrides(): Promise<void> {
+  const rows = await all<OverrideRow>('SELECT slug, demo_price, price_label, is_active FROM service_overrides');
+  cachedOverrides.clear();
+  for (const row of rows) cachedOverrides.set(row.slug, row);
+  cacheStamp = Date.now();
+}
+
+/** Drops the cached overrides. Called after an admin edits a price. */
+export async function invalidateServiceOverrides(): Promise<void> {
+  await loadServiceOverrides();
 }
 
 function overrides(): Map<string, OverrideRow> {
-  if (!cachedOverrides || Date.now() - cacheStamp > 2000) {
-    const rows = all<OverrideRow>('SELECT slug, demo_price, price_label, is_active FROM service_overrides');
-    cachedOverrides = new Map(rows.map((r) => [r.slug, r]));
-    cacheStamp = Date.now();
-  }
+  if (Date.now() - cacheStamp > 30000) void loadServiceOverrides();
   return cachedOverrides;
 }
 

@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import type { NextFunction, Request, Response } from 'express';
 import { get } from './db';
 import { JWT_EXPIRES_IN, JWT_SECRET } from './env';
-import { HttpError, forbidden, unauthorized } from './util';
+import { forbidden, unauthorized } from './util';
 
 export type Role = 'owner' | 'admin' | 'manager' | 'support';
 
@@ -51,14 +51,14 @@ export function verifyToken(token: string): AuthUser {
 }
 
 /** Attaches req.user when a valid Bearer token is present. Never rejects. */
-export function attachUser(req: Request, _res: Response, next: NextFunction): void {
+export async function attachUser(req: Request, _res: Response, next: NextFunction): Promise<void> {
   const header = req.headers.authorization;
   if (header && header.startsWith('Bearer ')) {
     const token = header.slice('Bearer '.length).trim();
     if (token) {
       try {
         req.user = verifyToken(token);
-        const row = get<UserRow>('SELECT id, email, name, role, is_active FROM users WHERE id = ?', [req.user.id]);
+        const row = await get<UserRow>('SELECT id, email, name, role, is_active FROM users WHERE id = ?', [req.user.id]);
         if (!row || row.is_active !== 1) {
           req.user = undefined;
         } else {
@@ -110,5 +110,3 @@ declare global {
     }
   }
 }
-
-export { HttpError };

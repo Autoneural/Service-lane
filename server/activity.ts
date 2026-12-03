@@ -2,14 +2,14 @@ import type { AuthUser } from './auth';
 import { all, get, run } from './db';
 import { newId, nowIso } from './util';
 
-export function logActivity(input: {
+export async function logActivity(input: {
   actor?: AuthUser;
   entityType?: string;
   entityId?: string;
   action: string;
   meta?: Record<string, unknown>;
-}): void {
-  run(
+}): Promise<void> {
+  await run(
     `INSERT INTO activity_log (id, actor_id, actor_name, entity_type, entity_id, action, meta_json, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     [
@@ -47,8 +47,9 @@ export interface ActivityDTO {
   createdAt: string;
 }
 
-export function recentActivity(limit = 20): ActivityDTO[] {
-  return all<ActivityRow>('SELECT * FROM activity_log ORDER BY created_at DESC LIMIT ?', [limit]).map((row) => ({
+export async function recentActivity(limit = 20): Promise<ActivityDTO[]> {
+  const rows = await all<ActivityRow>('SELECT * FROM activity_log ORDER BY created_at DESC LIMIT ?', [limit]);
+  return rows.map((row) => ({
     id: row.id,
     actorId: row.actor_id,
     actorName: row.actor_name ?? 'System',
@@ -60,9 +61,7 @@ export function recentActivity(limit = 20): ActivityDTO[] {
   }));
 }
 
-export function activityCountSince(sinceIso: string): number {
-  const row = get<{ n: number }>('SELECT COUNT(*) AS n FROM activity_log WHERE created_at >= ?', [sinceIso]);
+export async function activityCountSince(sinceIso: string): Promise<number> {
+  const row = await get<{ n: number }>('SELECT COUNT(*) AS n FROM activity_log WHERE created_at >= ?', [sinceIso]);
   return Number(row?.n ?? 0);
 }
-
-export { run as logRun };

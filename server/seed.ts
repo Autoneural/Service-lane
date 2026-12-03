@@ -141,18 +141,18 @@ const NOTES = [
 ];
 
 export async function seedIfEmpty(options: { force?: boolean } = {}): Promise<boolean> {
-  const userCount = Number(get<{ n: number }>('SELECT COUNT(*) AS n FROM users')?.n ?? 0);
+  const userCount = Number((await get<{ n: number }>('SELECT COUNT(*) AS n FROM users'))?.n ?? 0);
   if (userCount > 0 && !options.force) return false;
 
   const createdUserIds: Record<string, string> = {};
   for (const staff of STAFF) {
-    const existing = get<{ id: string }>('SELECT id FROM users WHERE email = ?', [staff.email]);
+    const existing = await get<{ id: string }>('SELECT id FROM users WHERE email = ?', [staff.email]);
     if (existing) {
       createdUserIds[staff.email] = existing.id;
       continue;
     }
     const id = newId('usr');
-    run('INSERT INTO users (id, email, name, password_hash, role, is_active, created_at) VALUES (?, ?, ?, ?, ?, 1, ?)', [
+    await run('INSERT INTO users (id, email, name, password_hash, role, is_active, created_at) VALUES (?, ?, ?, ?, ?, 1, ?)', [
       id,
       staff.email,
       staff.name,
@@ -163,14 +163,14 @@ export async function seedIfEmpty(options: { force?: boolean } = {}): Promise<bo
     createdUserIds[staff.email] = id;
   }
 
-  const existingBookings = Number(get<{ n: number }>('SELECT COUNT(*) AS n FROM bookings')?.n ?? 0);
+  const existingBookings = Number((await get<{ n: number }>('SELECT COUNT(*) AS n FROM bookings'))?.n ?? 0);
   if (existingBookings > 0) return true;
 
   const customerIds: string[] = [];
   for (const customer of CUSTOMERS) {
     const id = newId('cus');
     const created = daysAgoIso(30, 10);
-    run('INSERT INTO customers (id, name, email, mobile, city, locality, pin_code, address_line, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [
+    await run('INSERT INTO customers (id, name, email, mobile, city, locality, pin_code, address_line, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [
       id,
       customer.name,
       customer.email,
@@ -200,7 +200,7 @@ export async function seedIfEmpty(options: { force?: boolean } = {}): Promise<bo
       location: { city: customer.city, locality: customer.locality, pinCode: customer.pin, addressLine: customer.address, label: 'Home' },
     }));
 
-    run(
+    await run(
       `INSERT INTO bookings (id, reference_number, customer_id, status, payment_status, payment_method, items_json,
         subtotal, tax, discount, total, has_unpriced_items, address_json, notes, source, created_at, updated_at, confirmed_at, completed_at, cancelled_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?, 'web', ?, ?, ?, ?, ?)`,
@@ -229,7 +229,7 @@ export async function seedIfEmpty(options: { force?: boolean } = {}): Promise<bo
 
     if (seed.paymentStatus === 'paid' || seed.paymentStatus === 'refunded') {
       const paymentId = `pay_demo_${String(index + 1).padStart(4, '0')}`;
-      run(
+      await run(
         `INSERT INTO payments (id, booking_id, razorpay_order_id, razorpay_payment_id, amount, currency, method, status, simulated, signature_verified, refund_amount, refunded_at, events_json, created_at, captured_at)
          VALUES (?, ?, ?, ?, ?, 'INR', ?, ?, 1, 1, ?, ?, ?, ?, ?)`,
         [
@@ -247,7 +247,7 @@ export async function seedIfEmpty(options: { force?: boolean } = {}): Promise<bo
           createdAt,
         ],
       );
-      run("UPDATE bookings SET razorpay_order_id = ? WHERE id = ?", [`order_demo_${String(index + 1).padStart(4, '0')}`, id]);
+      await run("UPDATE bookings SET razorpay_order_id = ? WHERE id = ?", [`order_demo_${String(index + 1).padStart(4, '0')}`, id]);
     }
   }
 
@@ -258,7 +258,7 @@ export async function seedIfEmpty(options: { force?: boolean } = {}): Promise<bo
     const reference = `SL-LD-${createdAt.slice(2, 4)}${createdAt.slice(5, 7)}-${String(2000 + index * 91).slice(0, 4)}`;
     const assignee = seed.assignee ? [createdUserIds['priya@servicelane.in'], createdUserIds['arjun@servicelane.in'], createdUserIds['priya@servicelane.in'], createdUserIds['arjun@servicelane.in']][seed.assignee - 1] ?? null : null;
 
-    run(
+    await run(
       `INSERT INTO leads (id, reference_number, type, stage, customer_id, name, mobile, email, city, form_data_json, media_names_json, assigned_to, lost_reason, value_estimate, created_at, updated_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '[]', ?, ?, ?, ?, ?)`,
       [
@@ -287,7 +287,7 @@ export async function seedIfEmpty(options: { force?: boolean } = {}): Promise<bo
     const createdAt = daysAgoIso(task.daysAgo, 10);
     const dueDate = daysAgoIso(-task.due, 18).slice(0, 10);
     const assigneeEmail = ['priya@servicelane.in', 'arjun@servicelane.in'][task.assignee % 2];
-    run(
+    await run(
       `INSERT INTO tasks (id, title, description, entity_type, entity_id, assigned_to, due_date, priority, status, created_at)
        VALUES (?, ?, NULL, ?, ?, ?, ?, ?, 'open', ?)`,
       [
@@ -305,7 +305,7 @@ export async function seedIfEmpty(options: { force?: boolean } = {}): Promise<bo
 
   for (const note of NOTES) {
     const entityIds = note.entity === 'lead' ? leadIds : bookingIds;
-    run('INSERT INTO notes (id, entity_type, entity_id, author_id, author_name, body, created_at) VALUES (?, ?, ?, NULL, ?, ?, ?)', [
+    await run('INSERT INTO notes (id, entity_type, entity_id, author_id, author_name, body, created_at) VALUES (?, ?, ?, NULL, ?, ?, ?)', [
       noteId(),
       note.entity,
       entityIds[note.index % entityIds.length],
@@ -315,7 +315,7 @@ export async function seedIfEmpty(options: { force?: boolean } = {}): Promise<bo
     ]);
   }
 
-  logActivity({ actor: { id: 'seed', email: 'system', name: 'System', role: 'admin' }, action: 'seed_completed', meta: { bookings: BOOKINGS.length, leads: LEADS.length } });
+  await logActivity({ actor: { id: 'seed', email: 'system', name: 'System', role: 'admin' }, action: 'seed_completed', meta: { bookings: BOOKINGS.length, leads: LEADS.length } });
   return true;
 }
 

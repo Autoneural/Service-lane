@@ -1,8 +1,7 @@
 import { all, get, run } from './db';
 import { nowIso } from './util';
-import { DEFAULT_TAX_PERCENT, RAZORPAY_KEY_ID, STORE_NAME } from './env';
+import { CURRENCY, DEFAULT_TAX_PERCENT, RAZORPAY_KEY_ID, STORE_NAME } from './env';
 import { paymentMode } from './razorpay';
-import { CURRENCY } from './env';
 
 interface SettingRow {
   key: string;
@@ -23,16 +22,24 @@ const DEFAULTS: Record<string, string> = {
 
 const cache = new Map<string, string>();
 
-export function getSetting(key: string, fallback = ''): string {
-  if (cache.has(key)) return cache.get(key) as string;
-  const row = get<SettingRow>('SELECT value FROM settings WHERE key = ?', [key]);
-  const value = row ? row.value : (DEFAULTS[key] ?? fallback);
-  cache.set(key, value);
-  return value;
+/**
+ * Reads every stored setting into memory. Settings are read on nearly every
+ * request but written rarely, so one warm-up query keeps the read path sync.
+ */
+export async function loadSettings(): Promise<void> {
+  const rows = await all<SettingRow>('SELECT key, value FROM settings');
+  cache.clear();
+  for (const row of rows) cache.set(row.key, row.value);
 }
 
-export function setSetting(key: string, value: string): void {
-  run('INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at', [
+export function getSetting(key: string, fallback = ''): string {
+  const stored = cache.get(key);
+  if (stored !== undefined) return stored;
+  return DEFAULTS[key] ?? fallback;
+}
+
+export async function setSetting(key: string, value: string): Promise<void> {
+  await run('INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at', [
     key,
     value,
     nowIso(),
@@ -40,8 +47,8 @@ export function setSetting(key: string, value: string): void {
   cache.set(key, value);
 }
 
-export function allSettings(): Record<string, string> {
-  const rows = all<SettingRow>('SELECT key, value FROM settings');
+export async function allSettings(): Promise<Record<string, string>> {
+  const rows = await all<SettingRow>('SELECT key, value FROM settings');
   const map: Record<string, string> = { ...DEFAULTS };
   for (const row of rows) map[row.key] = row.value;
   return map;
@@ -62,15 +69,26 @@ export function codEnabled(): boolean {
 
 /** Public configuration payload consumed by the storefront. */
 export function publicConfig() {
+  const mode = paymentMode();
   return {
     storeName: getSetting('storeName', STORE_NAME),
     supportEmail: getSetting('supportEmail'),
     supportPhone: getSetting('supportPhone'),
     currency: getSetting('currency', CURRENCY),
     taxPercent: taxPercent(),
-    paymentMode: paymentMode(),
-    razorpayKeyId: RAZORPAY_KEY_ID && !RAZORPAY_KEY_ID.startsWith('MY_') ? RAZORPAY_KEY_ID : '',
+    paymentMode: mode,
+    razorpayKeyId: mode === 'live' ? RAZORPAY_KEY_ID : '',
     onlinePaymentsEnabled: onlinePaymentsEnabled(),
     codEnabled: codEnabled(),
+    serviceableCities: parseCities(),
   };
+}
+
+function parseCities(): string[] {
+  try {
+    const parsed = JSON.parse(getSetting('serviceableCities', '[]')) as unknown;
+    return Array.isArray(parsed) ? parsed.filter((city): city is string => typeof city === 'string') : [];
+  } catch {
+    return [];
+  }
 }

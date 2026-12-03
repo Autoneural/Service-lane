@@ -19,6 +19,10 @@ export const PORT = Number(str('PORT', '8787'));
 export const JWT_SECRET = str('JWT_SECRET', 'dev-insecure-secret-change-me');
 export const JWT_EXPIRES_IN = str('JWT_EXPIRES_IN', '12h');
 export const DB_PATH = path.resolve(ROOT_DIR, str('DB_PATH', 'data/servicelance.db'));
+
+/** Turso (libSQL). Present in hosted deployments; falls back to a local file. */
+export const TURSO_DATABASE_URL = str('TURSO_DATABASE_URL');
+export const TURSO_AUTH_TOKEN = str('TURSO_AUTH_TOKEN');
 export const APP_URL = str('APP_URL', 'http://localhost:3000');
 
 /** Razorpay credentials. Leave blank to run the payment flow in simulation mode. */

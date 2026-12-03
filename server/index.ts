@@ -4,6 +4,9 @@ import cors from 'cors';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { attachUser } from './auth';
 import { PORT, ROOT_DIR, isProduction } from './env';
+import { ensureSchema } from './db';
+import { loadSettings } from './settings';
+import { loadServiceOverrides } from './catalog';
 import { bookingsRouter } from './routes/bookings';
 import { paymentsRouter } from './routes/payments';
 import { publicRouter } from './routes/public';
@@ -58,6 +61,9 @@ app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
 });
 
 async function start(): Promise<void> {
+  await ensureSchema();
+  await loadSettings();
+  await loadServiceOverrides();
   const seeded = await seedIfEmpty();
   app.listen(PORT, () => {
     console.log(`ServiceLane API listening on http://localhost:${PORT}`);

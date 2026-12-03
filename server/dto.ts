@@ -132,15 +132,15 @@ export const BOOKING_SELECT = `
   c.name AS customer_name, c.mobile AS customer_mobile, c.email AS customer_email
 `;
 
-export function getBooking(id: string): BookingRow | undefined {
+export async function getBooking(id: string): Promise<BookingRow | undefined> {
   return get<BookingRow>(`SELECT ${BOOKING_SELECT} FROM bookings b JOIN customers c ON c.id = b.customer_id WHERE b.id = ?`, [id]);
 }
 
-export function getBookingByReference(reference: string): BookingRow | undefined {
+export async function getBookingByReference(reference: string): Promise<BookingRow | undefined> {
   return get<BookingRow>(`SELECT ${BOOKING_SELECT} FROM bookings b JOIN customers c ON c.id = b.customer_id WHERE b.reference_number = ?`, [reference]);
 }
 
-export function getBookingByRazorpayOrder(orderId: string): BookingRow | undefined {
+export async function getBookingByRazorpayOrder(orderId: string): Promise<BookingRow | undefined> {
   return get<BookingRow>(`SELECT ${BOOKING_SELECT} FROM bookings b JOIN customers c ON c.id = b.customer_id WHERE b.razorpay_order_id = ?`, [orderId]);
 }
 

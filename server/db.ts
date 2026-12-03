@@ -1,50 +1,78 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { DB_PATH } from './env';
+import { createClient, type Client } from '@libsql/client';
+import { TURSO_AUTH_TOKEN, TURSO_DATABASE_URL, DB_PATH } from './env';
 import { SCHEMA_SQL } from './schema';
-
-fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
-
-export const db = new DatabaseSync(DB_PATH);
-
-db.exec('PRAGMA journal_mode = WAL;');
-db.exec('PRAGMA foreign_keys = ON;');
-db.exec('PRAGMA busy_timeout = 5000;');
-db.exec(SCHEMA_SQL);
 
 export type Row = Record<string, unknown>;
 
-/** Run a statement that does not return rows (INSERT/UPDATE/DELETE/DDL). */
-export function run(sql: string, params: (string | number | null)[] = []): { changes: number; lastInsertRowid: number | bigint } {
-  const result = db.prepare(sql).run(...params);
-  return { changes: Number(result.changes), lastInsertRowid: result.lastInsertRowid };
+/** True when the API is pointed at a hosted Turso database instead of a local file. */
+export function isRemote(): boolean {
+  return Boolean(TURSO_DATABASE_URL);
 }
 
-/** Return the first matching row, or undefined. */
-export function get<T = Row>(sql: string, params: (string | number | null)[] = []): T | undefined {
-  return db.prepare(sql).get(...params) as T | undefined;
+let localHandle: DatabaseSync | null = null;
+let remoteHandle: Client | null = null;
+
+function local(): DatabaseSync {
+  if (localHandle) return localHandle;
+  fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+  const handle = new DatabaseSync(DB_PATH);
+  handle.exec('PRAGMA journal_mode = WAL;');
+  handle.exec('PRAGMA foreign_keys = ON;');
+  handle.exec('PRAGMA busy_timeout = 5000;');
+  handle.exec(SCHEMA_SQL);
+  localHandle = handle;
+  return handle;
 }
 
-/** Return every matching row. */
-export function all<T = Row>(sql: string, params: (string | number | null)[] = []): T[] {
-  return db.prepare(sql).all(...params) as T[];
+function remote(): Client {
+  if (remoteHandle) return remoteHandle;
+  if (!TURSO_DATABASE_URL) throw new Error('TURSO_DATABASE_URL is required for a remote database');
+  remoteHandle = createClient({ url: TURSO_DATABASE_URL, authToken: TURSO_AUTH_TOKEN || undefined });
+  return remoteHandle;
 }
 
-/** Wrap a function in an immediate transaction. */
-export function transaction<T>(fn: () => T): T {
-  db.exec('BEGIN');
-  try {
-    const value = fn();
-    db.exec('COMMIT');
-    return value;
-  } catch (error) {
-    db.exec('ROLLBACK');
-    throw error;
+/** libSQL returns 64-bit integers as bigint; SQLite returns them as numbers. */
+function normalise(value: Row): Row {
+  const out: Row = {};
+  for (const [key, raw] of Object.entries(value)) out[key] = typeof raw === 'bigint' ? Number(raw) : raw;
+  return out;
+}
+
+/** Runs a statement that returns no rows. */
+export async function run(sql: string, args: (string | number | null)[] = []): Promise<{ changes: number; lastInsertRowid: number }> {
+  if (!isRemote()) {
+    const result = local().prepare(sql).run(...args);
+    return { changes: Number(result.changes), lastInsertRowid: Number(result.lastInsertRowid) };
   }
+  const result = await remote().execute({ sql, args });
+  return { changes: result.rowsAffected, lastInsertRowid: Number(result.lastInsertRowid ?? 0) };
 }
 
-/** Parse a JSON column defensively. */
+/** Returns the first matching row, or undefined. */
+export async function get<T = Row>(sql: string, args: (string | number | null)[] = []): Promise<T | undefined> {
+  if (!isRemote()) return local().prepare(sql).get(...args) as T | undefined;
+  const result = await remote().execute({ sql, args });
+  const row = result.rows[0];
+  return row === undefined ? undefined : (normalise(row as unknown as Row) as T);
+}
+
+/** Returns every matching row. */
+export async function all<T = Row>(sql: string, args: (string | number | null)[] = []): Promise<T[]> {
+  if (!isRemote()) return local().prepare(sql).all(...args) as T[];
+  const result = await remote().execute({ sql, args });
+  return result.rows.map((row) => normalise(row as unknown as Row)) as T[];
+}
+
+/** Creates the schema in a fresh hosted database. */
+export async function ensureSchema(): Promise<void> {
+  if (!isRemote()) return;
+  await remote().executeMultiple(SCHEMA_SQL);
+}
+
+/** Parses a JSON text column, falling back when it is null or malformed. */
 export function parseJson<T>(value: unknown, fallback: T): T {
   if (typeof value !== 'string' || value === '') return fallback;
   try {
@@ -52,8 +80,4 @@ export function parseJson<T>(value: unknown, fallback: T): T {
   } catch {
     return fallback;
   }
-}
-
-export function bool(value: unknown): boolean {
-  return value === 1 || value === true || value === '1';
 }
