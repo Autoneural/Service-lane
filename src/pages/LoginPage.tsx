@@ -10,7 +10,7 @@ interface LoginPageProps {
 }
 
 export const LoginPage: React.FC<LoginPageProps> = ({ mode = 'login' }) => {
-  const { loginDemoUser } = useApp();
+  const { loginCustomer } = useApp();
   const navigate = useNavigate();
 
   const [authTab, setAuthTab] = useState<'login' | 'signup'>(mode);
@@ -57,7 +57,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ mode = 'login' }) => {
     }
 
     setError('');
-    loginDemoUser({
+    loginCustomer({
       name: name.trim() || email.split('@')[0],
       mobile: mobile.trim(),
       email: email.trim(),
@@ -78,7 +78,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ mode = 'login' }) => {
           </p>
         </div>
 
-        {/* Login / Sign Up Switch */}
         <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#F7F8F4] border border-[#E5EAE3]">
           <button
             type="button"
@@ -106,7 +105,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ mode = 'login' }) => {
           </button>
         </div>
 
-        {/* OTP vs Password Switch */}
         <div className="flex items-center gap-2 text-xs">
           <button
             type="button"

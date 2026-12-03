@@ -43,9 +43,9 @@ interface AppContextValue {
   toggleSavedService: (serviceId: string, serviceName?: string) => void;
 
   user: CustomerProfile | null;
-  loginDemoUser: (profile: Omit<CustomerProfile, 'id' | 'isDemoAuthenticated'>) => void;
+  loginCustomer: (profile: Omit<CustomerProfile, 'id'>) => void;
   updateUserProfile: (updates: Partial<Pick<CustomerProfile, 'name' | 'email' | 'mobile'>>) => void;
-  logoutDemoUser: () => void;
+  logoutCustomer: () => void;
 
   toasts: ToastMessage[];
   addToast: (title: string, description?: string, variant?: ToastMessage['variant']) => void;
@@ -216,12 +216,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [addToast],
   );
 
-  const loginDemoUser = useCallback(
-    (profile: Omit<CustomerProfile, 'id' | 'isDemoAuthenticated'>) => {
+  const loginCustomer = useCallback(
+    (profile: Omit<CustomerProfile, 'id'>) => {
       const nextUser: CustomerProfile = {
         ...profile,
-        id: `demo-user-${Date.now()}`,
-        isDemoAuthenticated: true,
+        id: `usr-${Date.now()}`,
       };
       setUser(nextUser);
       localStore.saveUserProfile(nextUser);
@@ -234,11 +233,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     (updates: Partial<Pick<CustomerProfile, 'name' | 'email' | 'mobile'>>) => {
       setUser((prev) => {
         const base: CustomerProfile = prev ?? {
-          id: 'demo-user-guest',
+          id: 'usr-guest',
           name: 'Guest Customer',
           email: '',
-          mobile: '9876543210',
-          isDemoAuthenticated: true,
+          mobile: '',
         };
         const updated = { ...base, ...updates };
         localStore.saveUserProfile(updated);
@@ -249,7 +247,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [addToast],
   );
 
-  const logoutDemoUser = useCallback(() => {
+  const logoutCustomer = useCallback(() => {
     setUser(null);
     localStore.saveUserProfile(null);
     addToast('Signed out', 'You have been signed out.', 'info');
@@ -281,9 +279,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         savedServiceIds,
         toggleSavedService,
         user,
-        loginDemoUser,
+        loginCustomer,
         updateUserProfile,
-        logoutDemoUser,
+        logoutCustomer,
         toasts,
         addToast,
         dismissToast,

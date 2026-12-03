@@ -53,7 +53,7 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
   const {
     user,
     updateUserProfile,
-    logoutDemoUser,
+    logoutCustomer,
     savedAddresses,
     addSavedAddress,
     removeSavedAddress,
@@ -66,12 +66,10 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
     addToast,
   } = useApp();
 
-  // Profile form state
   const [profileName, setProfileName] = useState(user?.name ?? '');
   const [profileEmail, setProfileEmail] = useState(user?.email ?? '');
-  const [profileMobile, setProfileMobile] = useState(user?.mobile ?? '9876543210');
+  const [profileMobile, setProfileMobile] = useState(user?.mobile ?? '');
 
-  // Add address state
   const [newAddrLabel, setNewAddrLabel] = useState('');
   const [newAddrLine, setNewAddrLine] = useState('');
   const [newAddrLocality, setNewAddrLocality] = useState('');
@@ -79,7 +77,6 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
   const [newAddrPin, setNewAddrPin] = useState('');
   const [addrError, setAddrError] = useState('');
 
-  // Support ticket state
   const [supportSubject, setSupportSubject] = useState('');
   const [supportMessage, setSupportMessage] = useState('');
 
@@ -154,7 +151,7 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
           {user ? (
             <button
               type="button"
-              onClick={logoutDemoUser}
+              onClick={logoutCustomer}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#E5EAE3] bg-white text-xs font-semibold text-[#17231C] hover:bg-[#F7F8F4]"
             >
               <LogOut className="w-4 h-4" />
@@ -172,7 +169,6 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* Sidebar Navigation */}
         <aside className="lg:col-span-3">
           <nav aria-label="Account sections" className="rounded-2xl bg-white border border-[#E5EAE3] p-2 space-y-1">
             {NAV_TABS.map(({ id, label, count, icon: Icon }) => {
@@ -207,9 +203,7 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
           </nav>
         </aside>
 
-        {/* Main Content Area */}
         <div className="lg:col-span-9 space-y-6">
-          {/* MY BOOKINGS */}
           {activeTab === 'bookings' && (
             <section className="space-y-4">
               <div className="flex items-center justify-between">
@@ -288,7 +282,6 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
             </section>
           )}
 
-          {/* CUSTOM CLEANING QUOTE REQUESTS */}
           {activeTab === 'quotes' && (
             <section className="space-y-4">
               <div className="flex items-center justify-between">
@@ -351,7 +344,6 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
             </section>
           )}
 
-          {/* CONSTRUCTION PROJECTS */}
           {activeTab === 'construction' && (
             <section className="space-y-4">
               <div className="flex items-center justify-between">
@@ -401,7 +393,6 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
             </section>
           )}
 
-          {/* SAVED SERVICES */}
           {activeTab === 'saved' && (
             <section className="space-y-4">
               <h2 className="font-display text-2xl font-bold text-[#17231C]">Saved Services</h2>
@@ -425,7 +416,6 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
             </section>
           )}
 
-          {/* MY ADDRESSES */}
           {activeTab === 'addresses' && (
             <section className="space-y-6">
               <h2 className="font-display text-2xl font-bold text-[#17231C]">My Saved Addresses</h2>
@@ -527,7 +517,6 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
             </section>
           )}
 
-          {/* MY PROFILE */}
           {activeTab === 'profile' && (
             <section className="rounded-2xl bg-white border border-[#E5EAE3] p-6 space-y-5">
               <h2 className="font-display text-2xl font-bold text-[#17231C]">My Profile</h2>
@@ -588,7 +577,6 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
             </section>
           )}
 
-          {/* SUPPORT */}
           {activeTab === 'support' && (
             <section className="rounded-2xl bg-white border border-[#E5EAE3] p-6 space-y-5">
               <div>

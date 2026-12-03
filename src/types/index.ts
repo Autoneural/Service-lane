@@ -220,7 +220,6 @@ export interface CustomerProfile {
   name: string;
   email: string;
   mobile: string;
-  isDemoAuthenticated: boolean;
 }
 
 export interface ToastMessage {
