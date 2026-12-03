@@ -2,7 +2,7 @@ import { Router } from 'express';
 import type { ConstructionQuoteFormData, CustomCleaningFormData } from '../../src/types';
 import { all, get, run } from '../db';
 import { leadDTO, type CustomerRow, type LeadRow } from '../dto';
-import { created, newId, nowIso, ok, reference } from '../util';
+import { created, newId, nowIso, ok, uniqueReference } from '../util';
 import { logActivity } from '../activity';
 
 export const quotesRouter = Router();
@@ -45,18 +45,6 @@ async function upsertCustomer(input: { name: string; mobile: string; email?: str
   return (await get<CustomerRow>('SELECT * FROM customers WHERE id = ?', [id])) as CustomerRow;
 }
 
-/** Retries reference() until isTaken() reports it is free, awaiting the check. */
-async function uniqueReferenceAsync(
-  prefix: Parameters<typeof reference>[0],
-  isTaken: (candidate: string) => Promise<boolean>,
-): Promise<string> {
-  for (let attempt = 0; attempt < 20; attempt += 1) {
-    const candidate = reference(prefix, attempt === 0 ? undefined : 100000 + Math.floor(Math.random() * 900000));
-    if (!(await isTaken(candidate))) return candidate;
-  }
-  return reference(prefix, Math.floor(1000000000 + Math.random() * 900000000));
-}
-
 /** Every enquiry becomes a CRM lead in stage "new". */
 async function createLead(input: {
   type: LeadType;
@@ -79,7 +67,7 @@ async function createLead(input: {
     pinCode: input.pinCode,
   });
   const id = newId('lead');
-  const ref = await uniqueReferenceAsync('LD', async (candidate) => (await get('SELECT id FROM leads WHERE reference_number = ?', [candidate])) !== undefined);
+  const ref = await uniqueReference('LD', async (candidate) => (await get('SELECT id FROM leads WHERE reference_number = ?', [candidate])) !== undefined);
   const now = nowIso();
   await run(
     `INSERT INTO leads (id, reference_number, type, stage, customer_id, name, mobile, email, city,

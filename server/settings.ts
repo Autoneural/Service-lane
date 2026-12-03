@@ -1,4 +1,4 @@
-import { all, get, run } from './db';
+import { all, run } from './db';
 import { nowIso } from './util';
 import { CURRENCY, DEFAULT_TAX_PERCENT, RAZORPAY_KEY_ID, STORE_NAME } from './env';
 import { paymentMode } from './razorpay';

@@ -7,7 +7,7 @@ import { createPayment, findPaymentByOrder } from '../paymentService';
 import { onlinePaymentsEnabled, taxPercent } from '../settings';
 import { createOrder, paymentMode } from '../razorpay';
 import { RAZORPAY_KEY_ID } from '../env';
-import { badRequest, created, formatINR, newId, notFound, ok, reference, toPaise, toRupees, nowIso } from '../util';
+import { badRequest, created, formatINR, newId, notFound, ok, toPaise, toRupees, uniqueReference, nowIso } from '../util';
 import { logActivity } from '../activity';
 
 export const bookingsRouter = Router();
@@ -52,18 +52,6 @@ function parsePaymentMethod(input: unknown): PaymentMethod {
     throw badRequest(`Unsupported payment method: ${method}`);
   }
   return method as PaymentMethod;
-}
-
-/** Retries reference() until isTaken() reports it is free, awaiting the check. */
-async function uniqueReferenceAsync(
-  prefix: Parameters<typeof reference>[0],
-  isTaken: (candidate: string) => Promise<boolean>,
-): Promise<string> {
-  for (let attempt = 0; attempt < 20; attempt += 1) {
-    const candidate = reference(prefix, attempt === 0 ? undefined : 100000 + Math.floor(Math.random() * 900000));
-    if (!(await isTaken(candidate))) return candidate;
-  }
-  return reference(prefix, Math.floor(1000000000 + Math.random() * 900000000));
 }
 
 function normaliseMobile(mobile: unknown): string {
@@ -192,7 +180,7 @@ bookingsRouter.post('/', async (req, res, next) => {
     const payable = wantsOnline && total > 0 && !hasUnpriced;
 
     const id = newId('bkg');
-    const ref = await uniqueReferenceAsync('BK', async (candidate) => (await get('SELECT id FROM bookings WHERE reference_number = ?', [candidate])) !== undefined);
+    const ref = await uniqueReference('BK', async (candidate) => (await get('SELECT id FROM bookings WHERE reference_number = ?', [candidate])) !== undefined);
     const now = nowIso();
 
     await run(

@@ -9,11 +9,7 @@ export function newId(prefix: string): string {
   return `${prefix}_${crypto.randomUUID()}`;
 }
 
-/**
- * Human-friendly reference like SL-BK-2612-4821. Callers that write into a
- * UNIQUE column should route through uniqueReference() so a random collision
- * degrades into a retry instead of an insert failure.
- */
+/** Human-friendly reference like SL-BK-2612-4821. */
 export function reference(prefix: 'BK' | 'LD' | 'PY' | 'CU', seq?: number): string {
   const d = new Date();
   const stamp = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}`;
@@ -22,13 +18,13 @@ export function reference(prefix: 'BK' | 'LD' | 'PY' | 'CU', seq?: number): stri
 }
 
 /** Retries reference() until isTaken() reports it is free. */
-export function uniqueReference(
+export async function uniqueReference(
   prefix: 'BK' | 'LD' | 'PY' | 'CU',
-  isTaken: (candidate: string) => boolean,
-): string {
+  isTaken: (candidate: string) => boolean | Promise<boolean>,
+): Promise<string> {
   for (let attempt = 0; attempt < 20; attempt += 1) {
     const candidate = reference(prefix, attempt === 0 ? undefined : 100000 + Math.floor(Math.random() * 900000));
-    if (!isTaken(candidate)) return candidate;
+    if (!(await isTaken(candidate))) return candidate;
   }
   return reference(prefix, Math.floor(1000000000 + Math.random() * 900000000));
 }
