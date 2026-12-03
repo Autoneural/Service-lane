@@ -2,7 +2,7 @@ import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { all, get, run } from '../../db';
 import type { AuthUser, Role } from '../../auth';
-import { hashPassword, requireAuth, requireRole, signToken, verifyPassword } from '../../auth';
+import { hashPassword, optionalAuth, requireAuth, requireRole, signToken, verifyPassword } from '../../auth';
 import { newId, nowIso, ok, unauthorized } from '../../util';
 import type { UserAdminDTO } from '../../dto';
 import { logActivity } from '../../activity';
@@ -57,8 +57,8 @@ adminAuthRouter.post('/login', async (req, res, next) => {
   }
 });
 
-adminAuthRouter.get('/me', requireAuth, (req, res) => {
-  ok(res, { user: PUBLIC_USER(req.user as AuthUser) });
+adminAuthRouter.get('/me', optionalAuth, (req, res) => {
+  ok(res, { user: req.user ? PUBLIC_USER(req.user) : null });
 });
 
 adminAuthRouter.post('/change-password', requireAuth, async (req, res, next) => {

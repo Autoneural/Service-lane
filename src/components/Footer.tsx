@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, Phone, MapPin, Instagram, Facebook, Linkedin, Youtube } from 'lucide-react';
+import { Mail, Phone, MapPin, Instagram, Facebook, Linkedin, Youtube, ShieldCheck } from 'lucide-react';
 import { BRAND_LOGO_URL } from '../data/media';
 
 export const Footer: React.FC = () => {
@@ -104,7 +104,16 @@ export const Footer: React.FC = () => {
 
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#EAF2E9]/70">
           <p>© {new Date().getFullYear()} ServiceLane Home Care. All rights reserved.</p>
-          <p>Payments are processed securely by Razorpay.</p>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <p>Payments are processed securely by Razorpay.</p>
+            <Link
+              to="/admin/login"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-white/25 text-[#EAF2E9] text-xs font-semibold hover:bg-[#F5C542] hover:text-[#17231C] hover:border-[#F5C542] transition-colors"
+            >
+              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+              Admin Console
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

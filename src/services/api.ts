@@ -195,7 +195,7 @@ export const adminApi = {
     return result.user;
   },
   logout: () => setAdminToken(null),
-  me: () => request<{ user: AdminUser }>('/admin/auth/me', { admin: true }),
+  me: () => request<{ user: AdminUser | null }>('/admin/auth/me', { admin: true }),
   get: <T>(path: string) => request<T>(path, { admin: true }),
   post: <T>(path: string, body?: unknown) => request<T>(path, { method: 'POST', body, admin: true }),
   patch: <T>(path: string, body?: unknown) => request<T>(path, { method: 'PATCH', body, admin: true }),
