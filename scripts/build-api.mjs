@@ -3,12 +3,12 @@ import { rmSync } from 'node:fs';
 import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
-const outfile = path.join(root, 'api-build', 'index.mjs');
+const outfile = path.join(root, 'api', 'index.mjs');
 
-rmSync(path.dirname(outfile), { recursive: true, force: true });
+rmSync(outfile, { force: true });
 
 await esbuild.build({
-  entryPoints: [path.join(root, 'api', 'index.ts')],
+  entryPoints: [path.join(root, 'api-entry', 'index.ts')],
   outfile,
   bundle: true,
   platform: 'node',
