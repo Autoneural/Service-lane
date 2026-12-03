@@ -14,7 +14,6 @@ import {
   PageLoader,
   Pagination,
   Panel,
-  PanelHeader,
   inputClass,
 } from '../components/ui';
 

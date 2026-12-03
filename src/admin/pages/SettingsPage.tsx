@@ -19,7 +19,7 @@ export const AdminSettingsPage: React.FC = () => {
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [paymentMode, setPaymentMode] = useState<'live' | 'simulated'>('simulated');
+  const [paymentMode, setPaymentMode] = useState<'live' | 'simulated' | null>(null);
 
   const load = useCallback(() => {
     setError('');
@@ -177,17 +177,19 @@ export const AdminSettingsPage: React.FC = () => {
                   {paymentMode === 'live' ? 'Live' : 'Test mode'}
                 </Badge>
               </div>
-              <div className="rounded-xl bg-[#F7F8F4] border border-[#E5EAE3] p-3.5 text-xs text-[#526258] space-y-1.5">
-                <p className="flex items-center gap-1.5 font-semibold text-[#17231C]">
-                  <CreditCard className="w-3.5 h-3.5" />
-                  {paymentMode === 'live' ? 'Live keys configured' : 'No live keys yet'}
-                </p>
-                <p>
-                  {paymentMode === 'live'
-                    ? 'Customers are charged through Razorpay and payments verify against real signatures.'
-                    : 'Payments run in simulation: orders are created locally, checkout is stubbed, and the whole flow is demoable end to end.'}
-                </p>
-              </div>
+              {paymentMode && (
+                <div className="rounded-xl bg-[#F7F8F4] border border-[#E5EAE3] p-3.5 text-xs text-[#526258] space-y-1.5">
+                  <p className="flex items-center gap-1.5 font-semibold text-[#17231C]">
+                    <CreditCard className="w-3.5 h-3.5" />
+                    {paymentMode === 'live' ? 'Live keys configured' : 'No live keys yet'}
+                  </p>
+                  <p>
+                    {paymentMode === 'live'
+                      ? 'Customers are charged through Razorpay and payments verify against real signatures.'
+                      : 'Payments run in simulation: orders are created locally, checkout is stubbed, and the whole flow is demoable end to end.'}
+                  </p>
+                </div>
+              )}
               <p className="flex items-start gap-1.5 text-[11px] text-[#9AA79F]">
                 <KeyRound className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                 Keys live in the server <code className="font-mono">.env</code> as RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET
