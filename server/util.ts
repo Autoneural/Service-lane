@@ -9,12 +9,28 @@ export function newId(prefix: string): string {
   return `${prefix}_${crypto.randomUUID()}`;
 }
 
-/** Human-friendly reference like SL-BK-2612-4821. */
+/**
+ * Human-friendly reference like SL-BK-2612-4821. Callers that write into a
+ * UNIQUE column should route through uniqueReference() so a random collision
+ * degrades into a retry instead of an insert failure.
+ */
 export function reference(prefix: 'BK' | 'LD' | 'PY' | 'CU', seq?: number): string {
   const d = new Date();
   const stamp = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}`;
-  const tail = seq ?? Math.floor(1000 + Math.random() * 9000);
+  const tail = seq ?? Math.floor(100000 + Math.random() * 900000);
   return `SL-${prefix}-${stamp}-${tail}`;
+}
+
+/** Retries reference() until isTaken() reports it is free. */
+export function uniqueReference(
+  prefix: 'BK' | 'LD' | 'PY' | 'CU',
+  isTaken: (candidate: string) => boolean,
+): string {
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    const candidate = reference(prefix, attempt === 0 ? undefined : 100000 + Math.floor(Math.random() * 900000));
+    if (!isTaken(candidate)) return candidate;
+  }
+  return reference(prefix, Math.floor(1000000000 + Math.random() * 900000000));
 }
 
 export function toPaise(rupees: number): number {
@@ -27,10 +43,6 @@ export function toRupees(paise: number): number {
 
 export function formatINR(paise: number): string {
   return `₹${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(toRupees(paise))}`;
-}
-
-export function formatINRWithPaise(paise: number): string {
-  return `₹${new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(toRupees(paise))}`;
 }
 
 export class HttpError extends Error {
@@ -68,11 +80,6 @@ export function created<T>(res: Response, body: T): void {
 }
 
 /** Wrap an async route handler so thrown errors reach the Express error handler. */
-export function asyncHandler<T extends (req: never, res: Response) => Promise<unknown>>(fn: T) {
-  return (req: never, res: Response, next: (err?: unknown) => void): void => {
-    void Promise.resolve(fn(req, res)).catch(next);
-  };
-}
 
 /** HMAC SHA256Hex helper. */
 export function hmacSha256Hex(payload: string, secret: string): string {

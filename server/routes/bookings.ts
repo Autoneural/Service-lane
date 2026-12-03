@@ -7,7 +7,7 @@ import { createPayment, findPaymentByOrder } from '../paymentService';
 import { onlinePaymentsEnabled, taxPercent } from '../settings';
 import { createOrder, paymentMode } from '../razorpay';
 import { RAZORPAY_KEY_ID } from '../env';
-import { badRequest, created, formatINR, newId, notFound, ok, reference, toPaise, toRupees, nowIso } from '../util';
+import { badRequest, created, formatINR, newId, notFound, ok, reference, toPaise, toRupees, uniqueReference, nowIso } from '../util';
 import { logActivity } from '../activity';
 
 export const bookingsRouter = Router();
@@ -43,8 +43,20 @@ interface CreateBookingBody {
   location?: LocationSelection;
 }
 
-function normaliseMobile(mobile: string): string {
-  return mobile.replace(/\D/g, '').slice(-10);
+const PAYMENT_METHODS = ['upi', 'card', 'netbanking', 'wallet', 'emi', 'cash_after_service'] as const;
+
+function parsePaymentMethod(input: unknown): PaymentMethod {
+  if (input === undefined || input === null) return 'upi';
+  const method = String(input);
+  if (!PAYMENT_METHODS.includes(method as PaymentMethod)) {
+    throw badRequest(`Unsupported payment method: ${method}`);
+  }
+  return method as PaymentMethod;
+}
+
+function normaliseMobile(mobile: unknown): string {
+  if (mobile === undefined || mobile === null) return '';
+  return String(mobile).replace(/\D/g, '').slice(-10);
 }
 
 function upsertCustomer(input: CreateBookingBody['customer']): CustomerRow {
@@ -153,19 +165,22 @@ function computeTotals(items: CartItem[]) {
 bookingsRouter.post('/', async (req, res, next) => {
   try {
     const body = req.body as CreateBookingBody;
-    if (!body.customer?.name || body.customer.name.trim().length < 2) throw badRequest('Customer name is required');
+    if (!body.customer?.name || String(body.customer.name).trim().length < 2) {
+      throw badRequest('Customer name is required');
+    }
+    if (String(body.customer.name).trim().length > 120) throw badRequest('Customer name is too long');
     if (!body.customer?.city) throw badRequest('City is required');
 
     const customer = upsertCustomer(body.customer);
     const items = buildItems(body);
     const { subtotal, tax, discount, total, hasUnpriced } = computeTotals(items);
 
-    const paymentMethod: PaymentMethod = body.paymentMethod ?? 'upi';
+    const paymentMethod = parsePaymentMethod(body.paymentMethod);
     const wantsOnline = paymentMethod !== 'cash_after_service' && onlinePaymentsEnabled();
     const payable = wantsOnline && total > 0 && !hasUnpriced;
 
     const id = newId('bkg');
-    const ref = reference('BK');
+    const ref = uniqueReference('BK', (candidate) => get('SELECT id FROM bookings WHERE reference_number = ?', [candidate]) !== undefined);
     const now = nowIso();
 
     run(

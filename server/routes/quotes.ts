@@ -2,7 +2,7 @@ import { Router } from 'express';
 import type { ConstructionQuoteFormData, CustomCleaningFormData } from '../../src/types';
 import { all, get, run } from '../db';
 import { leadDTO, type CustomerRow, type LeadRow } from '../dto';
-import { newId, nowIso, ok, reference, created } from '../util';
+import { created, newId, nowIso, ok, uniqueReference } from '../util';
 import { logActivity } from '../activity';
 
 export const quotesRouter = Router();
@@ -67,7 +67,7 @@ function createLead(input: {
     pinCode: input.pinCode,
   });
   const id = newId('lead');
-  const ref = reference('LD');
+  const ref = uniqueReference('LD', (candidate) => get('SELECT id FROM leads WHERE reference_number = ?', [candidate]) !== undefined);
   const now = nowIso();
   run(
     `INSERT INTO leads (id, reference_number, type, stage, customer_id, name, mobile, email, city,
