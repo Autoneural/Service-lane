@@ -31,48 +31,43 @@ adminServicesRouter.patch('/:slug', requireAuth, requireRole('manager'), async (
     const known = adminServices().find((service) => service.slug === slug);
     if (!known) throw notFound('Service not found in catalogue');
 
+    const body = req.body ?? {};
     const updates: string[] = [];
-    const values: (string | number | null)[] = [];
+    let price: number | null = null;
+    let label: string | null = null;
+    let active = true;
 
-    if (req.body?.demoPricePaise === null) {
-      updates.push('demo_price = ?');
-      values.push(null);
-    } else if (req.body?.demoPricePaise !== undefined) {
-      const price = Math.round(Number(req.body.demoPricePaise));
-      if (!Number.isFinite(price) || price < 0) throw badRequest('Invalid price');
-      updates.push('demo_price = ?');
-      values.push(price);
+    if (body.demoPricePaise === null || body.demoPriceRupees === null) {
+      updates.push('demo_price = excluded.demo_price');
+      price = null;
+    } else if (body.demoPricePaise !== undefined) {
+      const next = Math.round(Number(body.demoPricePaise));
+      if (!Number.isFinite(next) || next < 0) throw badRequest('Invalid price');
+      updates.push('demo_price = excluded.demo_price');
+      price = next;
+    } else if (body.demoPriceRupees !== undefined) {
+      const next = Math.round(Number(body.demoPriceRupees) * 100);
+      if (!Number.isFinite(next) || next < 0) throw badRequest('Invalid price');
+      updates.push('demo_price = excluded.demo_price');
+      price = next;
     }
 
-    if (req.body?.demoPriceRupees !== undefined) {
-      const rupees = Number(req.body.demoPriceRupees);
-      if (!Number.isFinite(rupees) || rupees < 0) throw badRequest('Invalid price');
-      updates.push('demo_price = ?');
-      values.push(Math.round(rupees * 100));
+    if (typeof body.priceLabel === 'string') {
+      updates.push('price_label = excluded.price_label');
+      label = body.priceLabel || null;
+    }
+    if (typeof body.isActive === 'boolean') {
+      updates.push('is_active = excluded.is_active');
+      active = body.isActive;
     }
 
-    if (typeof req.body?.priceLabel === 'string') {
-      updates.push('price_label = ?');
-      values.push(req.body.priceLabel || null);
-    }
-    if (typeof req.body?.isActive === 'boolean') {
-      updates.push('is_active = ?');
-      values.push(req.body.isActive ? 1 : 0);
-    }
-
-    if (!updates.length) throw badRequest('Nothing to update');
+    if (updates.length === 0) throw badRequest('Nothing to update');
 
     await run(
       `INSERT INTO service_overrides (slug, demo_price, price_label, is_active, updated_at, updated_by)
-       VALUES (?, ?, ?, 1, ?, ?)
+       VALUES (?, ?, ?, ?, ?, ?)
        ON CONFLICT(slug) DO UPDATE SET ${updates.join(', ')}, updated_at = excluded.updated_at, updated_by = excluded.updated_by`,
-      [
-        slug,
-        req.body?.demoPricePaise === null ? null : (req.body?.demoPricePaise !== undefined ? Math.round(Number(req.body.demoPricePaise)) : req.body?.demoPriceRupees !== undefined ? Math.round(Number(req.body.demoPriceRupees) * 100) : null),
-        typeof req.body?.priceLabel === 'string' ? req.body.priceLabel || null : null,
-        nowIso(),
-        req.user?.id ?? null,
-      ],
+      [slug, price, label, active ? 1 : 0, nowIso(), req.user?.id ?? null],
     );
 
     await invalidateServiceOverrides();
