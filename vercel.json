@@ -7,17 +7,15 @@
       "maxDuration": 30
     }
   },
-  "routes": [
+  "regions": ["bom1"],
+  "rewrites": [
     {
-      "src": "/api/(.*)",
-      "dest": "/api/index.mjs"
+      "source": "/api/:path*",
+      "destination": "/api/index.mjs"
     },
     {
-      "handle": "filesystem"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "/index.html"
+      "source": "/:path*",
+      "destination": "/index.html"
     }
   ],
   "headers": [
