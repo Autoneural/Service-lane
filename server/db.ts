@@ -1,75 +1,106 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { createClient, type Client } from '@libsql/client';
-import { TURSO_AUTH_TOKEN, TURSO_DATABASE_URL, DB_PATH } from './env';
+import pg from 'pg';
+import { DATABASE_URL, TURSO_AUTH_TOKEN, TURSO_DATABASE_URL, DB_PATH } from './env';
 import { SCHEMA_SQL } from './schema';
 
 export type Row = Record<string, unknown>;
 
-/** True when the API is pointed at a hosted Turso database instead of a local file. */
-export function isRemote(): boolean {
-  return Boolean(TURSO_DATABASE_URL);
+export type Driver = 'sqlite' | 'libsql' | 'postgres';
+
+export function driver(): Driver {
+  if (DATABASE_URL) return 'postgres';
+  if (TURSO_DATABASE_URL) return 'libsql';
+  return 'sqlite';
 }
 
-let localHandle: DatabaseSync | null = null;
-let remoteHandle: Client | null = null;
+export function isRemote(): boolean {
+  return driver() !== 'sqlite';
+}
 
-function local(): DatabaseSync {
-  if (localHandle) return localHandle;
+let sqliteHandle: DatabaseSync | null = null;
+let pool: pg.Pool | null = null;
+
+function sqlite(): DatabaseSync {
+  if (sqliteHandle) return sqliteHandle;
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
   const handle = new DatabaseSync(DB_PATH);
   handle.exec('PRAGMA journal_mode = WAL;');
   handle.exec('PRAGMA foreign_keys = ON;');
   handle.exec('PRAGMA busy_timeout = 5000;');
   handle.exec(SCHEMA_SQL);
-  localHandle = handle;
-  return handle;
+  sqliteHandle = handle;
+  return sqliteHandle;
 }
 
-function remote(): Client {
-  if (remoteHandle) return remoteHandle;
-  if (!TURSO_DATABASE_URL) throw new Error('TURSO_DATABASE_URL is required for a remote database');
-  remoteHandle = createClient({ url: TURSO_DATABASE_URL, authToken: TURSO_AUTH_TOKEN || undefined });
-  return remoteHandle;
+function postgres(): pg.Pool {
+  if (pool) return pool;
+  if (!DATABASE_URL) throw new Error('DATABASE_URL is required for the Postgres driver');
+  pool = new pg.Pool({
+    connectionString: DATABASE_URL,
+    max: 4,
+    // Managed Postgres instances suspend when idle; waking one can take
+    // several seconds, so tolerate a slow first connection.
+    idleTimeoutMillis: 30_000,
+    connectionTimeoutMillis: 30_000,
+    ssl: DATABASE_URL.includes('localhost') ? false : { rejectUnauthorized: false },
+  });
+  return pool;
 }
 
-/** libSQL returns 64-bit integers as bigint; SQLite returns them as numbers. */
+/** SQLite and libSQL use positional `?`; Postgres numbers them $1..$n. */
+function placeholders(sql: string): string {
+  let index = 0;
+  return sql.replace(/\?/g, () => {
+    index += 1;
+    return `$${index}`;
+  });
+}
+
+/** Postgres reports aggregates and bigints as strings; keep numeric columns numeric. */
 function normalise(value: Row): Row {
   const out: Row = {};
-  for (const [key, raw] of Object.entries(value)) out[key] = typeof raw === 'bigint' ? Number(raw) : raw;
+  for (const [key, raw] of Object.entries(value)) {
+    out[key] = typeof raw === 'bigint' ? Number(raw) : raw;
+  }
   return out;
 }
 
 /** Runs a statement that returns no rows. */
 export async function run(sql: string, args: (string | number | null)[] = []): Promise<{ changes: number; lastInsertRowid: number }> {
-  if (!isRemote()) {
-    const result = local().prepare(sql).run(...args);
+  if (driver() === 'sqlite') {
+    const result = sqlite().prepare(sql).run(...args);
     return { changes: Number(result.changes), lastInsertRowid: Number(result.lastInsertRowid) };
   }
-  const result = await remote().execute({ sql, args });
-  return { changes: result.rowsAffected, lastInsertRowid: Number(result.lastInsertRowid ?? 0) };
+  const result = await postgres().query(placeholders(sql), args);
+  return { changes: Number(result.rowCount ?? 0), lastInsertRowid: 0 };
 }
 
 /** Returns the first matching row, or undefined. */
 export async function get<T = Row>(sql: string, args: (string | number | null)[] = []): Promise<T | undefined> {
-  if (!isRemote()) return local().prepare(sql).get(...args) as T | undefined;
-  const result = await remote().execute({ sql, args });
-  const row = result.rows[0];
-  return row === undefined ? undefined : (normalise(row as unknown as Row) as T);
+  if (driver() === 'sqlite') return sqlite().prepare(sql).get(...args) as T | undefined;
+  const result = await postgres().query(placeholders(sql), args);
+  return result.rows[0] === undefined ? undefined : (normalise(result.rows[0]) as T);
 }
 
 /** Returns every matching row. */
 export async function all<T = Row>(sql: string, args: (string | number | null)[] = []): Promise<T[]> {
-  if (!isRemote()) return local().prepare(sql).all(...args) as T[];
-  const result = await remote().execute({ sql, args });
-  return result.rows.map((row) => normalise(row as unknown as Row)) as T[];
+  if (driver() === 'sqlite') return sqlite().prepare(sql).all(...args) as T[];
+  const result = await postgres().query(placeholders(sql), args);
+  return result.rows.map((row) => normalise(row)) as T[];
 }
 
-/** Creates the schema in a fresh hosted database. */
+/** Creates the schema on a managed instance. Local SQLite creates it inline. */
 export async function ensureSchema(): Promise<void> {
-  if (!isRemote()) return;
-  await remote().executeMultiple(SCHEMA_SQL);
+  if (driver() !== 'postgres') return;
+  await postgres().query(SCHEMA_SQL);
+}
+
+/** Closes pooled connections so a serverless instance can exit cleanly. */
+export async function closeDb(): Promise<void> {
+  if (pool) await pool.end();
+  pool = null;
 }
 
 /** Parses a JSON text column, falling back when it is null or malformed. */

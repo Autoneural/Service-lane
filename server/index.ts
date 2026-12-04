@@ -61,9 +61,15 @@ app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
 });
 
 async function start(): Promise<void> {
-  await ensureSchema();
-  await loadSettings();
-  await loadServiceOverrides();
+  // Warm-up failures must not take the process down: a suspended managed
+  // database recovers on the next request.
+  try {
+    await ensureSchema();
+    await loadSettings();
+    await loadServiceOverrides();
+  } catch (error) {
+    console.error('[boot] warm-up failed, will retry on the next request:', error instanceof Error ? error.message : error);
+  }
   const seeded = await seedIfEmpty();
   app.listen(PORT, () => {
     console.log(`ServiceLane API listening on http://localhost:${PORT}`);
