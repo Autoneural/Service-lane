@@ -126,7 +126,7 @@ export const Header: React.FC = () => {
             <button
               type="button"
               onClick={openCart}
-              aria-label={`Open booking cart with ${totals.totalQuantity} items`}
+              aria-label={`Cart ${totals.totalQuantity} — open booking cart`}
               className="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#153F2D] text-white text-xs font-semibold hover:bg-[#245B40] transition-colors whitespace-nowrap shrink-0"
             >
               <ShoppingCart className="w-4 h-4" aria-hidden="true" />
