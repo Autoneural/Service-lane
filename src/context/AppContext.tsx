@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { localStore } from '../services/localStore';
-import { storefront } from '../services/api';
+import { storefront, type StorefrontConfig } from '../services/api';
 import {
   BookingRecord,
   BookingStatus,
@@ -30,7 +30,7 @@ interface AppContextValue {
   removeSavedAddress: (id: string) => void;
 
   bookings: BookingRecord[];
-  submitBooking: (booking: BookingRecord) => void;
+  submitBooking: (booking: BookingRecord, notice?: { title: string; description?: string; variant?: ToastMessage['variant'] }) => void;
   updateBookingStatus: (bookingId: string, status: BookingStatus) => Promise<void>;
 
   customCleaningRequests: CustomCleaningRequest[];
@@ -50,6 +50,7 @@ interface AppContextValue {
   toasts: ToastMessage[];
   addToast: (title: string, description?: string, variant?: ToastMessage['variant']) => void;
   dismissToast: (id: string) => void;
+  config: StorefrontConfig | null;
 }
 
 const AppContext = createContext<AppContextValue | undefined>(undefined);
@@ -69,10 +70,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [savedServiceIds, setSavedServiceIds] = useState<string[]>(() => localStore.getSavedServiceIds());
   const [user, setUser] = useState<CustomerProfile | null>(() => localStore.getUserProfile());
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const [config, setConfig] = useState<StorefrontConfig | null>(null);
 
   useEffect(() => {
     localStore.saveCart(cart);
   }, [cart]);
+
+  useEffect(() => {
+    let active = true;
+    storefront
+      .config()
+      .then((next) => {
+        if (active) setConfig(next);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -154,11 +169,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const submitBooking = useCallback(
-    (booking: BookingRecord) => {
+    (booking: BookingRecord, notice?: { title: string; description?: string; variant?: ToastMessage['variant'] }) => {
       const next = localStore.createBooking(booking);
       setBookings(next);
       setCart([]);
-      addToast('Booking submitted', `Reference: ${booking.referenceNumber}`, 'success');
+      addToast(
+        notice?.title ?? 'Booking submitted',
+        notice?.description ?? `Reference: ${booking.referenceNumber}`,
+        notice?.variant ?? 'success',
+      );
     },
     [addToast],
   );
@@ -285,6 +304,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         toasts,
         addToast,
         dismissToast,
+        config,
       }}
     >
       {children}

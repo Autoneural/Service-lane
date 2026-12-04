@@ -3,12 +3,13 @@ import type { CartItem, LocationSelection, PaymentMethod } from '../../src/types
 import { findService } from '../catalog';
 import { all, get, run } from '../db';
 import { bookingDTO, getBookingByReference, paymentDTO, type CustomerRow, type PaymentRow } from '../dto';
-import { createPayment, findPaymentByOrder } from '../paymentService';
+import { createPayment } from '../paymentService';
 import { onlinePaymentsEnabled, taxPercent } from '../settings';
 import { createOrder, paymentMode } from '../razorpay';
 import { RAZORPAY_KEY_ID } from '../env';
 import { badRequest, created, formatINR, newId, notFound, ok, toPaise, toRupees, uniqueReference, nowIso } from '../util';
 import { logActivity } from '../activity';
+import { syncBookingToSheet } from '../googleSheets';
 
 export const bookingsRouter = Router();
 
@@ -134,7 +135,7 @@ function buildItems(body: CreateBookingBody): CartItem[] {
       issueType: input.issueType,
       issueDescription: input.issueDescription,
       durationHours: input.durationHours,
-      visitsCount: input.visitsCount,
+      visitsCount: input.visitsCount ? Math.min(Math.max(Math.round(Number(input.visitsCount)) || 1, 1), 52) : undefined,
       scheduleFrequency: input.scheduleFrequency,
       paintBrand: input.paintBrand,
       notes: input.notes,
@@ -150,7 +151,8 @@ function computeTotals(items: CartItem[]) {
       hasUnpriced = true;
       continue;
     }
-    subtotal += toPaise(item.demoPrice) * item.quantity;
+    const visits = item.bookingModel === 'subscription' && item.visitsCount ? item.visitsCount : 1;
+    subtotal += toPaise(item.demoPrice) * item.quantity * visits;
   }
   const tax = Math.round((subtotal * taxPercent()) / 100);
   return { subtotal, tax, discount: 0, total: subtotal + tax, hasUnpriced };
@@ -229,6 +231,8 @@ bookingsRouter.post('/', async (req, res, next) => {
 
     const booking = bookingDTO(await getBookingByReference(ref) as Parameters<typeof bookingDTO>[0]);
 
+    await syncBookingToSheet(id);
+
     created(res, {
       booking,
       order: order ? { id: order.id, amountPaise: order.amount, currency: order.currency, receipt: order.receipt, simulated: order.simulated } : null,
@@ -281,38 +285,10 @@ bookingsRouter.post('/:reference/cancel', async (req, res, next) => {
     });
 
     const refreshed = await getBookingByReference(ref);
+    await syncBookingToSheet(booking.id);
     ok(res, { booking: refreshed ? bookingDTO(refreshed) : null });
   } catch (error) {
     next(error);
   }
 });
 
-/** Payment handoff for an existing booking (used by the "pay now" retry screen). */
-bookingsRouter.get('/:reference/payment', async (req, res, next) => {
-  try {
-    const ref = String(req.params.reference).toUpperCase();
-    const mobile = normaliseMobile(String(req.query.mobile ?? ''));
-    const booking = await getBookingByReference(ref);
-    if (!booking || (mobile && booking.customer_mobile !== mobile)) throw notFound('Booking not found');
-    if (booking.payment_status === 'paid') {
-      ok(res, { alreadyPaid: true, booking: bookingDTO(booking) });
-      return;
-    }
-
-    const existing = booking.razorpay_order_id ? await findPaymentByOrder(booking.razorpay_order_id) : undefined;
-    if (existing) {
-      ok(res, {
-        alreadyPaid: false,
-        booking: bookingDTO(booking),
-        order: { id: existing.razorpay_order_id, amountPaise: existing.amount, currency: existing.currency, receipt: booking.reference_number },
-        keyId: RAZORPAY_KEY_ID,
-        paymentMode: paymentMode(),
-      });
-      return;
-    }
-
-    ok(res, { alreadyPaid: false, booking: bookingDTO(booking), order: null });
-  } catch (error) {
-    next(error);
-  }
-});

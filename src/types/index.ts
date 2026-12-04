@@ -137,6 +137,9 @@ export interface BookingRecord {
   paymentStatus?: PaymentStatus;
   items: CartItem[];
   demoSubtotal: number;
+  subtotalPaise?: number;
+  taxPaise?: number;
+  totalPaise?: number;
   hasUnpricedItems: boolean;
 }
 

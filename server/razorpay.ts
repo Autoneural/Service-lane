@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import Razorpay from 'razorpay';
 import { RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET, SIMULATE_PAYMENTS } from './env';
-import { HttpError, hmacSha256Hex, newId, safeEqual } from './util';
+import { HttpError, hmacSha256Hex, safeEqual } from './util';
 
 /**
  * Razorpay client wrapper.
@@ -141,8 +141,4 @@ export async function createRefund(params: {
 /** Local signature generator used only in simulation mode so the verify step still checks a real HMAC. */
 export function simulateCheckoutSignature(orderId: string, paymentId: string): string {
   return hmacSha256Hex(`${orderId}|${paymentId}`, RAZORPAY_KEY_SECRET || 'simulated-secret');
-}
-
-export function simulatePaymentId(orderId: string): string {
-  return `pay_sim_${Buffer.from(orderId).toString('hex').slice(0, 24)}${newId('')}`.replace(/_+$/, '');
 }

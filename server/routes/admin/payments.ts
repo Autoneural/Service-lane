@@ -1,8 +1,8 @@
 import { Router } from 'express';
-import { all, get, run } from '../../db';
+import { all, get } from '../../db';
 import type { BookingRow, PaymentRow } from '../../dto';
 import { bookingDTO, paymentDTO } from '../../dto';
-import { applyRefund, findPaymentByPaymentId, paymentsForBooking } from '../../paymentService';
+import { applyRefund, paymentsForBooking } from '../../paymentService';
 import { createRefund, paymentMode } from '../../razorpay';
 import { badRequest, notFound, ok } from '../../util';
 import { logActivity } from '../../activity';
@@ -114,5 +114,3 @@ adminPaymentsRouter.post('/:id/refund', requireAuth, requireRole('manager'), asy
     next(error);
   }
 });
-
-export { findPaymentByPaymentId, run as exec };

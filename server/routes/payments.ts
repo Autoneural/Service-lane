@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { bookingDTO, getBookingByRazorpayOrder, paymentDTO, type PaymentRow } from '../dto';
+import { bookingDTO, getBookingByRazorpayOrder, paymentDTO } from '../dto';
 import {
   applyRefund,
   createPayment,
@@ -7,7 +7,6 @@ import {
   findPaymentByPaymentId,
   markCaptured,
   markFailed,
-  paymentsForBooking,
 } from '../paymentService';
 import { fetchPayment, paymentMode, verifyCheckoutSignature, verifyWebhookSignature } from '../razorpay';
 import { RAZORPAY_WEBHOOK_SECRET } from '../env';
@@ -161,15 +160,3 @@ paymentsRouter.post('/webhook', async (req, res, next) => {
     next(error);
   }
 });
-
-/** Inspect the payment trail for a booking (public tracking + admin detail). */
-paymentsRouter.get('/booking/:bookingId', async (req, res, next) => {
-  try {
-    const payments = await paymentsForBooking(req.params.bookingId);
-    ok(res, { payments: payments.map(paymentDTO), mode: paymentMode() });
-  } catch (error) {
-    next(error);
-  }
-});
-
-export type { PaymentRow };

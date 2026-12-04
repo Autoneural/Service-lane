@@ -1,6 +1,7 @@
 import React from 'react';
 import { Calendar, Clock, MapPin } from 'lucide-react';
 import { CartItem } from '../types';
+import { useApp } from '../context/AppContext';
 import { calculateCartTotals, formatINR } from '../utils/marketplace';
 
 interface BookingSummaryProps {
@@ -9,7 +10,11 @@ interface BookingSummaryProps {
 }
 
 export const BookingSummary: React.FC<BookingSummaryProps> = ({ items, compact = false }) => {
+  const { config } = useApp();
   const totals = calculateCartTotals(items);
+  const taxPercent = config?.taxPercent ?? 0;
+  const taxAmount = Math.round((totals.demoSubtotal * taxPercent) / 100);
+  const grandTotal = totals.demoSubtotal + taxAmount;
 
   return (
     <div className="rounded-2xl border border-[#E5EAE3] bg-white p-5 sm:p-6 space-y-5">
@@ -73,6 +78,18 @@ export const BookingSummary: React.FC<BookingSummaryProps> = ({ items, compact =
             {totals.demoSubtotal > 0 ? formatINR(totals.demoSubtotal) : 'To be confirmed'}
           </span>
         </div>
+        {totals.demoSubtotal > 0 && taxAmount > 0 && (
+          <>
+            <div className="flex items-center justify-between text-[#526258]">
+              <span>GST ({taxPercent}%)</span>
+              <span className="font-semibold text-[#17231C] tabular-nums">{formatINR(taxAmount)}</span>
+            </div>
+            <div className="flex items-center justify-between pt-2 border-t border-[#E5EAE3] text-[#17231C]">
+              <span className="font-semibold">Total</span>
+              <span className="font-bold tabular-nums">{formatINR(grandTotal)}</span>
+            </div>
+          </>
+        )}
         {totals.hasDiagnosticItems && (
           <p className="text-xs text-[#245B40] bg-[#EAF2E9] rounded-xl p-3 leading-relaxed">
             Includes diagnostic inspection visit(s). Any repair work or replacement parts are quoted on-site before approval.

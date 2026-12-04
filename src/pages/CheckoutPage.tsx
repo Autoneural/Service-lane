@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, CreditCard, Smartphone, Wallet, Info, ArrowRight, Loader2 } from 'lucide-react';
+import { CheckCircle2, CreditCard, Smartphone, Wallet, Info, ArrowRight, Loader2, XCircle } from 'lucide-react';
 import { BookingSummary } from '../components/BookingSummary';
 import { useApp } from '../context/AppContext';
 import { BookingRecord, PaymentMethod } from '../types';
@@ -9,7 +9,7 @@ import { openRazorpayCheckout } from '../services/razorpay';
 import { calculateCartTotals, formatINR, validateCheckoutForm } from '../utils/marketplace';
 
 export const CheckoutPage: React.FC = () => {
-  const { cart, location, user, submitBooking, addToast } = useApp();
+  const { cart, location, user, submitBooking, addToast, config } = useApp();
 
   const [customerName, setCustomerName] = useState(user?.name ?? '');
   const [mobile, setMobile] = useState(user?.mobile ?? '');
@@ -26,9 +26,13 @@ export const CheckoutPage: React.FC = () => {
   const [formError, setFormError] = useState('');
   const [confirmedBooking, setConfirmedBooking] = useState<BookingRecord | null>(null);
   const [paymentReference, setPaymentReference] = useState<string | null>(null);
+  const [paymentFailure, setPaymentFailure] = useState<string | null>(null);
 
   const totals = calculateCartTotals(cart);
-  const payableNow = paymentMethod !== 'cash_after_service' && totals.demoSubtotal > 0 && totals.unpricedItemsCount === 0;
+  const taxPercent = config?.taxPercent ?? 0;
+  const taxAmount = Math.round((totals.demoSubtotal * taxPercent) / 100);
+  const payableTotal = totals.demoSubtotal + taxAmount;
+  const payableNow = paymentMethod !== 'cash_after_service' && payableTotal > 0 && totals.unpricedItemsCount === 0;
 
   const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -107,15 +111,19 @@ export const CheckoutPage: React.FC = () => {
             });
             paidReference = result.booking.referenceNumber;
           } else {
+            const reason = outcome.description ?? 'Payment not completed';
             await storefront
-              .reportPaymentFailure({ razorpay_order_id: result.order.id, reason: outcome.description ?? 'Payment not completed' })
+              .reportPaymentFailure({ razorpay_order_id: result.order.id, reason })
               .catch(() => undefined);
-            setFormError(
-              outcome.description
-                ? `Payment failed: ${outcome.description}. Your booking is saved as pending — you can complete the payment later.`
-                : 'Payment was not completed. Your booking is saved as pending — you can complete the payment later.',
-            );
-            submitBooking(result.booking);
+            setPaymentFailure(reason);
+            const cancelled: BookingRecord = { ...result.booking, status: 'Cancelled', paymentStatus: 'failed' };
+            submitBooking(cancelled, {
+              title: 'Booking cancelled',
+              description: `Payment not completed · Reference: ${cancelled.referenceNumber}`,
+              variant: 'error',
+            });
+            setConfirmedBooking(cancelled);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
             setSubmitting(false);
             return;
           }
@@ -151,28 +159,36 @@ export const CheckoutPage: React.FC = () => {
           data-testid="checkout-confirmation"
         >
           <div className="flex items-start gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-[#EAF2E9] text-[#153F2D] flex items-center justify-center shrink-0">
-              <CheckCircle2 className="w-7 h-7" />
+            <div
+              className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 ${
+                paymentFailure ? 'bg-red-50 text-red-700' : 'bg-[#EAF2E9] text-[#153F2D]'
+              }`}
+            >
+              {paymentFailure ? <XCircle className="w-7 h-7" /> : <CheckCircle2 className="w-7 h-7" />}
             </div>
             <div>
               <p className="text-xs font-mono font-semibold text-[#245B40]">
                 Booking Reference: {confirmedBooking.referenceNumber}
               </p>
               <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#17231C] mt-1">
-                {paymentReference
-                  ? 'Payment Received, Booking Confirmed'
-                  : confirmedBooking.hasUnpricedItems
-                    ? 'Request Received — Quotation Being Prepared'
-                    : 'Booking Request Received'}
+                {paymentFailure
+                  ? 'Payment Not Completed — Booking Cancelled'
+                  : paymentReference
+                    ? 'Payment Received, Booking Confirmed'
+                    : confirmedBooking.hasUnpricedItems
+                      ? 'Request Received — Quotation Being Prepared'
+                      : 'Booking Request Received'}
               </h1>
               <p className="text-sm text-[#526258] mt-2 leading-relaxed">
-                {paymentReference
-                  ? 'Your payment has been captured and your booking is confirmed. Our team will reach out shortly to confirm the technician slot.'
-                  : confirmedBooking.hasUnpricedItems
-                    ? 'Some services in this booking are quoted after inspection. Our team will contact you with a quotation before any work begins.'
-                    : confirmedBooking.paymentMethod === 'cash_after_service'
-                      ? 'Your booking is with our scheduling team. We will call you to confirm the slot — payment is collected after the service.'
-                      : 'Your booking is saved. Complete the payment from My Bookings to confirm the slot.'}
+                {paymentFailure
+                  ? `${paymentFailure}. Since the payment was not completed, this booking has been cancelled and no slot has been reserved. Place the booking again whenever you are ready to pay.`
+                  : paymentReference
+                    ? 'Your payment has been captured and your booking is confirmed. Our team will reach out shortly to confirm the technician slot.'
+                    : confirmedBooking.hasUnpricedItems
+                      ? 'Some services in this booking are quoted after inspection. Our team will contact you with a quotation before any work begins.'
+                      : confirmedBooking.paymentMethod === 'cash_after_service'
+                        ? 'Your booking is with our scheduling team. We will call you to confirm the slot — payment is collected after the service.'
+                        : 'Your booking is saved. Complete the payment from My Bookings to confirm the slot.'}
               </p>
             </div>
           </div>
@@ -203,7 +219,11 @@ export const CheckoutPage: React.FC = () => {
                 {paymentReference ? 'Amount Paid' : 'Estimated Total'}
               </span>
               <span className="font-semibold text-[#17231C] tabular-nums">
-                {confirmedBooking.demoSubtotal > 0 ? formatINR(confirmedBooking.demoSubtotal) : 'To be confirmed'}
+                {confirmedBooking.totalPaise !== undefined
+                  ? formatINR(confirmedBooking.totalPaise / 100)
+                  : confirmedBooking.demoSubtotal > 0
+                    ? formatINR(confirmedBooking.demoSubtotal)
+                    : 'To be confirmed'}
               </span>
             </div>
           </div>
@@ -425,7 +445,7 @@ export const CheckoutPage: React.FC = () => {
               <Info className="w-4 h-4 text-[#153F2D] shrink-0 mt-0.5" aria-hidden="true" />
               <span>
                 {payableNow
-                  ? 'You will be redirected to Razorpay to complete a secure payment of the booking amount.'
+                  ? `You will be redirected to Razorpay to pay ${formatINR(payableTotal)} (including GST).`
                   : 'No payment is collected now — our team will confirm the scope and price before work begins.'}
               </span>
             </div>
@@ -446,7 +466,7 @@ export const CheckoutPage: React.FC = () => {
             {submitting
               ? 'Placing your booking…'
               : payableNow
-                ? `Pay ${formatINR(totals.demoSubtotal)} & Confirm Booking`
+                ? `Pay ${formatINR(payableTotal)} & Confirm Booking`
                 : 'Confirm Booking'}
           </button>
         </form>
