@@ -1,40 +1,40 @@
 import { SavedAddress, VisualKind } from '../types';
 
 export const SAMPLE_CITIES = [
+  { city: 'Kolkata', localities: ['Salt Lake', 'Ballygunge', 'New Town', 'Alipore'], defaultPin: '700064' },
   { city: 'Bengaluru', localities: ['Indiranagar', 'Koramangala', 'Whitefield', 'Jayanagar', 'HSR Layout'], defaultPin: '560038' },
   { city: 'Mumbai', localities: ['Bandra West', 'Powai', 'Andheri West', 'Lower Parel', 'Juhu'], defaultPin: '400050' },
   { city: 'Delhi NCR', localities: ['Saket', 'Vasant Kunj', 'Gurugram DLF Phase 4', 'Noida Sector 62'], defaultPin: '110017' },
   { city: 'Hyderabad', localities: ['Jubilee Hills', 'Banjara Hills', 'Gachibowli', 'Kondapur'], defaultPin: '500033' },
   { city: 'Pune', localities: ['Koregaon Park', 'Baner', 'Kothrud', 'Viman Nagar'], defaultPin: '411001' },
   { city: 'Chennai', localities: ['Adyar', 'Anna Nagar', 'Velachery', 'Besant Nagar'], defaultPin: '600020' },
-  { city: 'Kolkata', localities: ['Salt Lake', 'Ballygunge', 'New Town', 'Alipore'], defaultPin: '700064' },
 ];
 
 export const DEFAULT_SAVED_ADDRESSES: SavedAddress[] = [
   {
     id: 'addr-home-1',
-    label: 'Home — Indiranagar',
-    city: 'Bengaluru',
-    locality: 'Indiranagar',
-    pinCode: '560038',
-    addressLine: 'Flat 402, Palm Grove Residency, 12th Main Road',
+    label: 'Home — Salt Lake',
+    city: 'Kolkata',
+    locality: 'Salt Lake',
+    pinCode: '700064',
+    addressLine: 'Flat 402, Purbasha Apartments, Sector II',
     isDefault: true,
   },
   {
     id: 'addr-parents-2',
-    label: 'Parents Residence — Jayanagar',
-    city: 'Bengaluru',
-    locality: 'Jayanagar 4th Block',
-    pinCode: '560011',
-    addressLine: 'No. 18, 9th Cross, Jayanagar 4th Block',
+    label: 'Parents Residence — Ballygunge',
+    city: 'Kolkata',
+    locality: 'Ballygunge',
+    pinCode: '700019',
+    addressLine: 'No. 18, Hindustan Park',
   },
   {
     id: 'addr-villa-3',
-    label: 'Villa — Whitefield',
-    city: 'Bengaluru',
-    locality: 'Whitefield',
-    pinCode: '560066',
-    addressLine: 'Villa 14, Greenwood Enclave, Varthur Road',
+    label: 'Villa — New Town',
+    city: 'Kolkata',
+    locality: 'New Town',
+    pinCode: '700156',
+    addressLine: 'Villa 14, Greenwood Enclave, Action Area II',
   },
 ];
 

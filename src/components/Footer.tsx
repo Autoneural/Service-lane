@@ -30,7 +30,7 @@ export const Footer: React.FC = () => {
               </p>
               <p className="flex items-start gap-2">
                 <MapPin className="w-3.5 h-3.5 text-[#F5C542] shrink-0 mt-0.5" aria-hidden="true" />
-                <span>Indiranagar, Bengaluru 560038</span>
+                <span>Salt Lake, Kolkata 700064</span>
               </p>
             </div>
             <div className="flex items-center gap-2 pt-2">

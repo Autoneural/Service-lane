@@ -73,7 +73,7 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
   const [newAddrLabel, setNewAddrLabel] = useState('');
   const [newAddrLine, setNewAddrLine] = useState('');
   const [newAddrLocality, setNewAddrLocality] = useState('');
-  const [newAddrCity, setNewAddrCity] = useState('Bengaluru');
+  const [newAddrCity, setNewAddrCity] = useState('Kolkata');
   const [newAddrPin, setNewAddrPin] = useState('');
   const [addrError, setAddrError] = useState('');
 

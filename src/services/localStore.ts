@@ -42,11 +42,11 @@ function writeStorage<T>(key: string, value: T): void {
 }
 
 export const DEFAULT_LOCATION: LocationSelection = {
-  city: 'Bengaluru',
-  locality: 'Indiranagar',
-  pinCode: '560038',
-  addressLine: 'Flat 402, Palm Grove Residency, 12th Main Road',
-  label: 'Home — Indiranagar',
+  city: 'Kolkata',
+  locality: 'Salt Lake',
+  pinCode: '700064',
+  addressLine: 'Flat 402, Purbasha Apartments, Sector II',
+  label: 'Home — Salt Lake',
 };
 
 export const localStore = {

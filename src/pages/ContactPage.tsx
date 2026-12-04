@@ -84,7 +84,7 @@ export const ContactPage: React.FC = () => {
                 <MapPin className="w-5 h-5 text-[#F5C542] shrink-0 mt-0.5" />
                 <span>
                   <strong className="block text-white">Office Address</strong>
-                  100 Feet Road, Indiranagar, Bengaluru, Karnataka — 560038
+                  Sector II, Salt Lake, Kolkata, West Bengal — 700064
                 </span>
               </p>
             </div>

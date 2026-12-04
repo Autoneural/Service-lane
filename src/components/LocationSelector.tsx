@@ -155,7 +155,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({ isOpen, onCl
                     setLocality(e.target.value);
                     setError('');
                   }}
-                  placeholder="e.g. Indiranagar"
+                  placeholder="e.g. Salt Lake"
                   className="w-full rounded-xl border border-[#E5EAE3] bg-white px-3.5 py-2.5 text-sm text-[#17231C] focus:border-[#153F2D] focus:outline-none"
                 />
               </div>
