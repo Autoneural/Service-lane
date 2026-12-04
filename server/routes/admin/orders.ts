@@ -15,6 +15,7 @@ import { paymentsForBooking } from '../../paymentService';
 import { badRequest, notFound, ok, nowIso } from '../../util';
 import { logActivity } from '../../activity';
 import { requireAuth } from '../../auth';
+import { syncBookingToSheet } from '../../googleSheets';
 
 export const adminOrdersRouter = Router();
 
@@ -204,6 +205,7 @@ adminOrdersRouter.patch('/:id', requireAuth, async (req, res, next) => {
       `SELECT ${BOOKING_SELECT} FROM bookings b JOIN customers c ON c.id = b.customer_id WHERE b.id = ?`,
       [booking.id],
     );
+    await syncBookingToSheet(booking.id);
     ok(res, { booking: refreshed ? bookingDTO(refreshed) : null });
   } catch (error) {
     next(error);

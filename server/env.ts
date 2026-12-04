@@ -31,6 +31,10 @@ export const RAZORPAY_KEY_ID = str('RAZORPAY_KEY_ID');
 export const RAZORPAY_KEY_SECRET = str('RAZORPAY_KEY_SECRET');
 export const RAZORPAY_WEBHOOK_SECRET = str('RAZORPAY_WEBHOOK_SECRET');
 
+/** Google Sheets bridge. Leave blank to skip the sheet sync entirely. */
+export const GOOGLE_SHEETS_WEBHOOK_URL = str('GOOGLE_SHEETS_WEBHOOK_URL');
+export const GOOGLE_SHEETS_TOKEN = str('GOOGLE_SHEETS_TOKEN');
+
 const looksLikePlaceholder = (value: string) => !value || value.startsWith('MY_') || value.includes('your-') || value.includes('YOUR_');
 
 /**

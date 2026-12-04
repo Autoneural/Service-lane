@@ -6,6 +6,7 @@ import { adminOrdersRouter } from './orders';
 import { adminCrmRouter } from './crm';
 import { adminPaymentsRouter } from './payments';
 import { adminServicesRouter, adminSettingsRouter } from './management';
+import { adminSheetsRouter } from './sheets';
 
 /**
  * All /api/admin/* endpoints. Auth is enforced once, after the
@@ -22,3 +23,4 @@ adminRouter.use('/', adminCrmRouter);
 adminRouter.use('/payments', adminPaymentsRouter);
 adminRouter.use('/services', adminServicesRouter);
 adminRouter.use('/settings', adminSettingsRouter);
+adminRouter.use('/sheets', adminSheetsRouter);
