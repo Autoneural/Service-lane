@@ -12,8 +12,9 @@ src/            React storefront + admin panel (Vite, React 19, Tailwind v4)
   services/     API client and client-side session storage
 server/         Express API
   routes/       Public, booking, payment, quote and admin endpoints
-  db.ts         Dual-mode database layer
-api/            Vercel serverless entrypoint
+  db.ts         Multi-mode database layer
+api-entry/      Serverless entrypoint bundled into api/index.mjs
+scripts/        Build script and the Google Apps Script for the sheet bridge
 data/           Local SQLite database (gitignored)
 ```
 
@@ -31,7 +32,7 @@ Other scripts:
 ```bash
 npm test             # catalogue and validation unit tests
 npm run lint         # tsc --noEmit
-npm run build        # production bundle into dist/
+npm run build        # production bundle into dist/ and api/index.mjs
 npm run seed         # reseed a fresh local database
 npm start            # serve the built app and the API from one process
 ```
@@ -44,7 +45,9 @@ Copy `.env.example` to `.env` and fill in what you need.
 | --- | --- |
 | `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | Live or test keys. Leave blank to run payments in simulation mode. |
 | `RAZORPAY_WEBHOOK_SECRET` | Verifies webhook deliveries. Webhooks are rejected in live mode while this is unset. |
-| `TURSO_DATABASE_URL` / `TURSO_AUTH_TOKEN` | Hosted libSQL database. Omit locally to use `data/servicelance.db`. |
+| `DATABASE_URL` | Hosted Postgres connection string. Takes precedence over the Turso variables. |
+| `TURSO_DATABASE_URL` / `TURSO_AUTH_TOKEN` | Hosted libSQL connection. Used when `DATABASE_URL` is unset. |
+| `GOOGLE_SHEETS_WEBHOOK_URL` / `GOOGLE_SHEETS_TOKEN` | Google Sheets bridge. Leave blank to skip the sheet sync. |
 | `JWT_SECRET` | Signs admin session tokens. |
 | `PORT` / `APP_URL` | API port and the public origin used in links. |
 
@@ -52,12 +55,42 @@ Copy `.env.example` to `.env` and fill in what you need.
 
 `server/db.ts` picks a driver at startup:
 
-- **Local** — no `TURSO_DATABASE_URL`: opens a file with `node:sqlite`, creates the
+- **Local** — no hosted URL: opens a file with `node:sqlite`, creates the
   schema, and runs in WAL mode.
-- **Hosted** — `TURSO_DATABASE_URL` set: talks to Turso over `@libsql/client`.
-  The schema is created on first boot.
+- **Postgres** — `DATABASE_URL` set: connects through `pg`. Positional `?`
+  placeholders are rewritten to `$1..$n`.
+- **libSQL** — `TURSO_DATABASE_URL` set: talks to Turso over `@libsql/client`.
 
-Both paths expose the same `run` / `get` / `all` helpers, so route code is identical.
+All three expose the same `run` / `get` / `all` helpers, so route code is identical.
+The schema is created on first boot against a hosted instance.
+
+## Payments
+
+The booking flow is: create booking → Razorpay order → checkout → signature
+verification → capture. A booking only becomes confirmed once the payment is
+captured. If the customer dismisses the checkout or the payment fails, the
+booking is cancelled rather than left pending, and the cancellation is written
+to the sheet.
+
+## Google Sheets
+
+Bookings are mirrored into a Google Sheet, one row per booking, keyed by the
+booking reference. Creating a booking, capturing a payment, failing a payment,
+cancelling a booking or changing its status in the admin console all refresh
+that row.
+
+Setup:
+
+1. Create a sheet and a Google Apps Script project bound to it.
+2. Paste `scripts/google-sheets-append.gs` into the script editor.
+3. Add script properties: `SHEET_TOKEN` (a shared secret) and, for an
+   unbound script, `SHEET_ID`.
+4. Deploy the script as a web app (execute as you, access for anyone).
+5. Set `GOOGLE_SHEETS_WEBHOOK_URL` to the deployment URL and
+   `GOOGLE_SHEETS_TOKEN` to the same secret.
+
+`POST /api/admin/sheets/sync` (manager or above) pushes every existing booking
+to the sheet, which is how a new sheet gets backfilled.
 
 ## Photography
 
@@ -83,22 +116,23 @@ arjun@servicelane.in    / Support@1234   support
 ## Deployment
 
 `vercel.json` builds the storefront into `dist/` and routes `/api/*` to the
-serverless function in `api/index.ts`. All other paths fall through to the SPA.
+serverless bundle in `api/index.mjs`. All other paths fall through to the SPA.
 
 Required environment variables in the Vercel project:
 
 ```
-TURSO_DATABASE_URL
-TURSO_AUTH_TOKEN
+DATABASE_URL
 RAZORPAY_KEY_ID
 RAZORPAY_KEY_SECRET
 RAZORPAY_WEBHOOK_SECRET
 JWT_SECRET
+GOOGLE_SHEETS_WEBHOOK_URL
+GOOGLE_SHEETS_TOKEN
 ```
 
 The API creates the schema and seeds staff accounts, a sample order book and an
-enquiry pipeline on its first boot against an empty database, so a fresh Turso
-instance needs no manual seeding.
+enquiry pipeline on its first boot against an empty database, so a fresh
+database needs no manual seeding.
 
 After the first deploy, point the Razorpay webhook at
 `https://<your-domain>/api/payments/webhook` and set
