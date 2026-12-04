@@ -1,11 +1,25 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-/** Absolute path to the repository root (one level above /server). */
-export const ROOT_DIR = path.resolve(here, '..');
+/**
+ * Repository root, found by walking up to package.json. The same code runs from
+ * /server during development, from /api on Vercel and from a bundle at the root
+ * on hosts that start the server directly.
+ */
+function findRoot(start: string): string {
+  let dir = start;
+  while (dir !== path.dirname(dir)) {
+    if (fs.existsSync(path.join(dir, 'package.json'))) return dir;
+    dir = path.dirname(dir);
+  }
+  return path.resolve(start, '..');
+}
+
+export const ROOT_DIR = findRoot(here);
 
 dotenv.config({ path: path.join(ROOT_DIR, '.env') });
 dotenv.config();

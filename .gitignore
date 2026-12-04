@@ -13,3 +13,4 @@ coverage/
 *.db-shm
 .vercel
 /api/index.mjs
+/server.js
