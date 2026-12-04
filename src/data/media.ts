@@ -5,11 +5,22 @@ import heroElectricianImg from '../assets/images/hero_electrician_service_179594
 import heroPaintingImg from '../assets/images/hero_house_painting_1795942283904.jpg';
 import heroVillaImg from '../assets/images/hero_villa_cleaning_1795942284520.jpg';
 import heroConstructionImg from '../assets/images/hero_construction_renovation_1795942285854.jpg';
+import heroDomesticImg from '../assets/images/hero_domestic_help_1795942340000.jpg';
+import heroPlumbingImg from '../assets/images/hero_plumbing_services_1795942341000.jpg';
+import heroCarpentryImg from '../assets/images/hero_carpentry_1795942342000.jpg';
 
 export const BRAND_LOGO_URL = '/assets/aistudio/ServiceLane_Home_Care_Logo_8bd29221.png';
 
 export const MEDIA_PHOTOS: Record<
-  'photo-cleaning' | 'photo-ac' | 'photo-electrician' | 'photo-painting' | 'photo-villa' | 'photo-construction',
+  | 'photo-cleaning'
+  | 'photo-ac'
+  | 'photo-electrician'
+  | 'photo-painting'
+  | 'photo-villa'
+  | 'photo-construction'
+  | 'photo-domestic'
+  | 'photo-plumbing'
+  | 'photo-carpentry',
   { src: string; alt: string }
 > = {
   'photo-cleaning': {
@@ -35,6 +46,18 @@ export const MEDIA_PHOTOS: Record<
   'photo-construction': {
     src: heroConstructionImg,
     alt: 'Modern residential kitchen renovation with architectural blueprints, stone swatches, and civil specialist inspecting finish',
+  },
+  'photo-domestic': {
+    src: heroDomesticImg,
+    alt: 'Household helper carrying a cleaning caddy and broom through a bright modern kitchen',
+  },
+  'photo-plumbing': {
+    src: heroPlumbingImg,
+    alt: 'Plumber tightening a sink trap and water supply lines under a bathroom basin',
+  },
+  'photo-carpentry': {
+    src: heroCarpentryImg,
+    alt: 'Carpenter shaping a wooden board with a chisel on a workbench covered in curls of shaving',
   },
 };
 

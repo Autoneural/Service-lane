@@ -524,7 +524,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     heroTitle: 'On-Demand Domestic Help',
     heroSubtitle:
       'Book 45–60 minute slots, multi-hour home upkeep, laundry assistance, or prepaid recurring housekeeping bundles.',
-    visual: 'art-domestic',
+    visual: 'photo-domestic',
     processSteps: [
       { title: 'Choose Task or Bundle', detail: 'Select daily chores, laundry assistance, or a multi-visit housekeeping plan.' },
       { title: 'Set Duration & Frequency', detail: 'Pick slot length, number of visits, and one-time or recurring schedule.' },
@@ -541,7 +541,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     subcategories: [
       buildSubcategory(
         'instant-help',
-        'art-domestic',
+        'photo-domestic',
         'daily-household',
         'Daily Household Services',
         'Sweeping, mopping, dusting, tidying, utensil washing, and short or multi-hour slots.',
@@ -560,7 +560,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       ),
       buildSubcategory(
         'instant-help',
-        'art-domestic',
+        'photo-domestic',
         'laundry-assistance',
         'Laundry Assistance',
         'Washing machine loading, drying setup, folding, and neat wardrobe organising.',
@@ -576,7 +576,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       ),
       buildSubcategory(
         'instant-help',
-        'art-domestic',
+        'photo-domestic',
         'subscription-plans',
         'Subscription Plans',
         'Multi-visit housekeeping bundles, weekly housekeeping, prepaid packages, and recurring slots.',
@@ -758,7 +758,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     heroTitle: 'Plumbing Services',
     heroSubtitle:
       'Leakage resolution, sanitary fittings, drainage clearing, appliance water connections, and overhead tank or motor work.',
-    visual: 'art-plumbing',
+    visual: 'photo-plumbing',
     consultationNote:
       'Standard plumbing fixtures use instant booking; complex concealed leaks or motor diagnostics can be booked via Plumber Consultation.',
     processSteps: [
@@ -777,7 +777,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     subcategories: [
       buildSubcategory(
         'plumber',
-        'art-plumbing',
+        'photo-plumbing',
         'taps-mixers-showers',
         'Taps, Mixers & Showers',
         'Tap repairs & replacements, shower mixers, diverters, shower filters, and jet sprays.',
@@ -798,7 +798,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       ),
       buildSubcategory(
         'plumber',
-        'art-plumbing',
+        'photo-plumbing',
         'toilets-flush',
         'Toilets & Flush Systems',
         'Wall-mounted & floor-mounted western toilets, Indian toilets, blockages, flush tanks, and seat covers.',
@@ -817,7 +817,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       ),
       buildSubcategory(
         'plumber',
-        'art-plumbing',
+        'photo-plumbing',
         'basins-sinks-drainage',
         'Basins, Sinks & Drainage',
         'Wash basin installation, leakage & blockage clearing, drain blockages, waste couplings, and drain covers.',
@@ -835,7 +835,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       ),
       buildSubcategory(
         'plumber',
-        'art-plumbing',
+        'photo-plumbing',
         'appliance-water-lines',
         'Appliance Water Lines & Valves',
         'Connection hoses, washing machine, RO, and geyser water connections, and shut-off valve repairs.',
@@ -854,7 +854,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       ),
       buildSubcategory(
         'plumber',
-        'art-plumbing',
+        'photo-plumbing',
         'tanks-motors-accessories',
         'Water Tanks, Motors & Accessories',
         'Overhead water tanks, water motors, air-cavity removal, bathroom holders, shelves, and plumber consultations.',
@@ -885,7 +885,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     heroTitle: 'Carpentry & Furniture Services',
     heroSubtitle:
       'Precision woodwork, hardware replacements, flat-pack assembly, curtain rods, blinds, and child-safety installations.',
-    visual: 'art-carpentry',
+    visual: 'photo-carpentry',
     consultationNote:
       'Major door work, custom furniture polishing, or bespoke cabinetry measurements can begin with a Carpenter Consultation.',
     processSteps: [
@@ -904,7 +904,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     subcategories: [
       buildSubcategory(
         'carpenter',
-        'art-carpentry',
+        'photo-carpentry',
         'doors-locks-hinges',
         'Doors, Locks & Hinges',
         'Wooden and sliding door work, mesh grill doors, peepholes, door closers, locks, and hinges.',
@@ -929,7 +929,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       ),
       buildSubcategory(
         'carpenter',
-        'art-carpentry',
+        'photo-carpentry',
         'cupboards-drawers-shelves',
         'Cupboards, Drawers & Shelves',
         'Drawer channels, cupboard handles, wooden & glass shelves, and kitchen/balcony fittings.',
@@ -948,7 +948,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       ),
       buildSubcategory(
         'carpenter',
-        'art-carpentry',
+        'photo-carpentry',
         'furniture-assembly-repair',
         'Furniture Assembly & Repair',
         'Flat-pack, modular & IKEA assembly, bed/wardrobe repairs, chair wheels, polishing, and painting.',
@@ -972,7 +972,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       ),
       buildSubcategory(
         'carpenter',
-        'art-carpentry',
+        'photo-carpentry',
         'mounting-blinds-childproofing',
         'Mounting, Blinds & Childproofing',
         'Wall decor, mirrors, clothes hangers, curtain rods, blinds, corner guards, safety locks, and gates.',

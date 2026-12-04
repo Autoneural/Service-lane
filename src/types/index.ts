@@ -17,9 +17,9 @@ export type VisualKind =
   | 'photo-painting'
   | 'photo-villa'
   | 'photo-construction'
-  | 'art-plumbing'
-  | 'art-carpentry'
-  | 'art-domestic';
+  | 'photo-domestic'
+  | 'photo-plumbing'
+  | 'photo-carpentry';
 
 export interface ServiceItem {
   id: string;
