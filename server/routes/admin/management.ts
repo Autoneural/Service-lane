@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { run } from '../../db';
 import { adminServices } from '../../dto';
 import { invalidateServiceOverrides } from '../../catalog';
-import { allSettings, getSetting, setSetting } from '../../settings';
+import { allSettings, setSetting } from '../../settings';
 import { badRequest, notFound, ok, nowIso } from '../../util';
 import { logActivity } from '../../activity';
 import { requireAuth, requireRole } from '../../auth';
@@ -130,5 +130,3 @@ adminSettingsRouter.patch('/', requireAuth, requireRole('admin'), async (req, re
     next(error);
   }
 });
-
-export { getSetting };

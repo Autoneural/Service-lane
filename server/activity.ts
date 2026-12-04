@@ -1,5 +1,5 @@
 import type { AuthUser } from './auth';
-import { all, get, run } from './db';
+import { all, run } from './db';
 import { newId, nowIso } from './util';
 
 export async function logActivity(input: {
@@ -59,9 +59,4 @@ export async function recentActivity(limit = 20): Promise<ActivityDTO[]> {
     meta: row.meta_json ? (JSON.parse(row.meta_json) as Record<string, unknown>) : {},
     createdAt: row.created_at,
   }));
-}
-
-export async function activityCountSince(sinceIso: string): Promise<number> {
-  const row = await get<{ n: number }>('SELECT COUNT(*) AS n FROM activity_log WHERE created_at >= ?', [sinceIso]);
-  return Number(row?.n ?? 0);
 }

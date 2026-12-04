@@ -1,5 +1,5 @@
 import type { CartItem, LocationSelection } from '../src/types';
-import { all, get, parseJson } from './db';
+import { get, parseJson } from './db';
 import { formatINR, toRupees } from './util';
 import { catalogWithOverrides, findService } from './catalog';
 
@@ -472,6 +472,3 @@ export function adminServices() {
     ),
   );
 }
-
-
-export { all as allRows, get as getRow };

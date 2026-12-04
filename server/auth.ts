@@ -81,11 +81,6 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction): v
   next();
 }
 
-/** Session probe: resolves the caller without failing when no token is present. */
-export function optionalAuth(_req: Request, _res: Response, next: NextFunction): void {
-  next();
-}
-
 /** Requires a staff user whose role rank is at least minRole. */
 export function requireRole(minRole: Role) {
   return (req: Request, _res: Response, next: NextFunction): void => {

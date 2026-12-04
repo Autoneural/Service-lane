@@ -97,13 +97,17 @@ adminDashboardRouter.get('/', requireAuth, dashboardHandler);
 adminDashboardRouter.get('/dashboard', requireAuth, dashboardHandler);
 
 /** Notes attached to an entity (used by the order/lead side panels). */
-adminDashboardRouter.get('/notes', requireAuth, async (req: Request, res: Response) => {
-  const entityType = String(req.query.entityType ?? '');
-  const entityId = String(req.query.entityId ?? '');
-  if (!entityType || !entityId) {
-    res.status(400).json({ error: 'entityType and entityId are required' });
-    return;
+adminDashboardRouter.get('/notes', requireAuth, async (req: Request, res: Response, next) => {
+  try {
+    const entityType = String(req.query.entityType ?? '');
+    const entityId = String(req.query.entityId ?? '');
+    if (!entityType || !entityId) {
+      res.status(400).json({ error: 'entityType and entityId are required' });
+      return;
+    }
+    const rows = await all<NoteRow>('SELECT * FROM notes WHERE entity_type = ? AND entity_id = ? ORDER BY created_at DESC', [entityType, entityId]);
+    ok(res, { notes: rows });
+  } catch (error) {
+    next(error);
   }
-  const rows = await all<NoteRow>('SELECT * FROM notes WHERE entity_type = ? AND entity_id = ? ORDER BY created_at DESC', [entityType, entityId]);
-  ok(res, { notes: rows });
 });

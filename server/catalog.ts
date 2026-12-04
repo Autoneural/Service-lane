@@ -1,6 +1,6 @@
-import { ALL_SERVICES, SERVICE_CATEGORIES, getCategoryBySlug, getServiceBySlug } from '../src/data/catalog';
+import { ALL_SERVICES, SERVICE_CATEGORIES, getServiceBySlug } from '../src/data/catalog';
 import { SAMPLE_CITIES } from '../src/data/demoData';
-import type { BookingModel, ServiceCategory, ServiceItem } from '../src/types';
+import type { ServiceCategory, ServiceItem } from '../src/types';
 import { all } from './db';
 import { toPaise } from './util';
 
@@ -70,15 +70,6 @@ export function findService(slug: string): EffectiveService | undefined {
   return base ? toEffective(base) : undefined;
 }
 
-/** Effective price in paise for a service slug, or null when it is quote/unpriced. */
-export function pricePaiseForSlug(slug: string): number | null {
-  return findService(slug)?.effectivePricePaise ?? null;
-}
-
-export function isQuoteModel(model: BookingModel): boolean {
-  return model === 'quote';
-}
-
 /** Full catalogue with overrides applied — used by the admin services screen. */
 export function catalogWithOverrides(): ServiceCategory[] {
   return SERVICE_CATEGORIES.map((category) => ({
@@ -89,11 +80,4 @@ export function catalogWithOverrides(): ServiceCategory[] {
     })),
   }));
 }
-
-export function findCategory(slug: string): ServiceCategory | undefined {
-  return getCategoryBySlug(slug);
-}
-
 export { SAMPLE_CITIES };
-
-export const SERVICE_COUNT = ALL_SERVICES.length;

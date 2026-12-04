@@ -2,8 +2,8 @@ import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { all, get, run } from '../../db';
 import type { AuthUser, Role } from '../../auth';
-import { hashPassword, optionalAuth, requireAuth, requireRole, signToken, verifyPassword } from '../../auth';
-import { newId, nowIso, ok, unauthorized } from '../../util';
+import { hashPassword, requireAuth, requireRole, signToken, verifyPassword } from '../../auth';
+import { badRequest, forbidden, newId, notFound, nowIso, ok, unauthorized } from '../../util';
 import type { UserAdminDTO } from '../../dto';
 import { logActivity } from '../../activity';
 
@@ -57,7 +57,7 @@ adminAuthRouter.post('/login', async (req, res, next) => {
   }
 });
 
-adminAuthRouter.get('/me', optionalAuth, (req, res) => {
+adminAuthRouter.get('/me', (req, res) => {
   ok(res, { user: req.user ? PUBLIC_USER(req.user) : null });
 });
 
@@ -65,7 +65,7 @@ adminAuthRouter.post('/change-password', requireAuth, async (req, res, next) => 
   try {
     const current = String(req.body?.currentPassword ?? '');
     const next = String(req.body?.newPassword ?? '');
-    if (next.length < 8) throw unauthorized('New password must be at least 8 characters');
+    if (next.length < 8) throw badRequest('New password must be at least 8 characters');
     const user = await get<UserRow>('SELECT * FROM users WHERE id = ?', [req.user!.id]);
     if (!user) throw unauthorized('User not found');
     if (!(await verifyPassword(current, user.password_hash))) throw unauthorized('Current password is incorrect');
@@ -100,11 +100,11 @@ adminAuthRouter.post('/users', requireAuth, requireRole('owner'), async (req, re
     const name = String(req.body?.name ?? '').trim();
     const password = String(req.body?.password ?? '');
     const role = String(req.body?.role ?? 'support') as Role;
-    if (!email || !name || password.length < 8) throw unauthorized('Email, name and an 8+ character password are required');
-    if (!['owner', 'admin', 'manager', 'support'].includes(role)) throw unauthorized('Invalid role');
+    if (!email || !name || password.length < 8) throw badRequest('Email, name and an 8+ character password are required');
+    if (!['owner', 'admin', 'manager', 'support'].includes(role)) throw badRequest('Invalid role');
 
     const existing = await get<UserRow>('SELECT id FROM users WHERE email = ?', [email]);
-    if (existing) throw unauthorized('A user with that email already exists');
+    if (existing) throw badRequest('A user with that email already exists');
 
     const id = newId('usr');
     await run('INSERT INTO users (id, email, name, password_hash, role, is_active, created_at) VALUES (?, ?, ?, ?, ?, 1, ?)', [
@@ -125,7 +125,7 @@ adminAuthRouter.post('/users', requireAuth, requireRole('owner'), async (req, re
 adminAuthRouter.patch('/users/:id', requireAuth, requireRole('owner'), async (req, res, next) => {
   try {
     const target = await get<UserRow>('SELECT * FROM users WHERE id = ?', [req.params.id]);
-    if (!target) throw unauthorized('User not found');
+    if (!target) throw notFound('User not found');
 
     const updates: string[] = [];
     const params: (string | number)[] = [];
@@ -135,22 +135,22 @@ adminAuthRouter.patch('/users/:id', requireAuth, requireRole('owner'), async (re
       params.push(req.body.name.trim());
     }
     if (typeof req.body?.role === 'string') {
-      if (!['owner', 'admin', 'manager', 'support'].includes(req.body.role)) throw unauthorized('Invalid role');
+      if (!['owner', 'admin', 'manager', 'support'].includes(req.body.role)) throw badRequest('Invalid role');
       updates.push('role = ?');
       params.push(req.body.role);
     }
     if (typeof req.body?.isActive === 'boolean') {
-      if (target.id === req.user!.id && !req.body.isActive) throw unauthorized('You cannot deactivate your own account');
+      if (target.id === req.user!.id && !req.body.isActive) throw forbidden('You cannot deactivate your own account');
       updates.push('is_active = ?');
       params.push(req.body.isActive ? 1 : 0);
     }
     if (typeof req.body?.password === 'string' && req.body.password) {
-      if (req.body.password.length < 8) throw unauthorized('Password must be at least 8 characters');
+      if (req.body.password.length < 8) throw badRequest('Password must be at least 8 characters');
       updates.push('password_hash = ?');
       params.push(await bcrypt.hash(req.body.password, 10));
     }
 
-    if (!updates.length) throw unauthorized('Nothing to update');
+    if (!updates.length) throw badRequest('Nothing to update');
     params.push(target.id);
     await run(`UPDATE users SET ${updates.join(', ')} WHERE id = ?`, params);
     await logActivity({ actor: req.user, entityType: 'user', entityId: target.id, action: 'user_updated' });
@@ -159,5 +159,3 @@ adminAuthRouter.patch('/users/:id', requireAuth, requireRole('owner'), async (re
     next(error);
   }
 });
-
-export { toDTO as userDTO };
