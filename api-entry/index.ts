@@ -11,6 +11,7 @@ import { HttpError } from '../server/util';
 import { ensureSchema, isRemote } from '../server/db';
 import { loadSettings } from '../server/settings';
 import { loadServiceOverrides } from '../server/catalog';
+import { seedIfEmpty } from '../server/seed';
 
 const app = express();
 
@@ -57,6 +58,7 @@ let warm = false;
 async function warmup(): Promise<void> {
   if (warm) return;
   if (isRemote()) await ensureSchema();
+  await seedIfEmpty();
   await loadSettings();
   await loadServiceOverrides();
   warm = true;
@@ -72,8 +74,8 @@ export default async function handler(req: Request, res: Response): Promise<void
     const onServerless = Boolean(process.env.VERCEL ?? process.env.AWS_LAMBDA_FUNCTION_NAME);
     res.status(503).json({
       error: onServerless && READ_ONLY_FS.test(detail)
-        ? 'No database is configured for this deployment. Add TURSO_DATABASE_URL and TURSO_AUTH_TOKEN to the project environment.'
-        : 'The database is not reachable. Check TURSO_DATABASE_URL and TURSO_AUTH_TOKEN in the project environment.',
+        ? 'No database is configured for this deployment. Add DATABASE_URL or the Turso variables to the project environment.'
+        : 'The database is not reachable. Check DATABASE_URL or the Turso variables in the project environment.',
       detail: onServerless ? undefined : detail,
     });
     return;

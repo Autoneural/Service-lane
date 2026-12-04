@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import pg from 'pg';
+import { createClient, type Client } from '@libsql/client';
 import { DATABASE_URL, TURSO_AUTH_TOKEN, TURSO_DATABASE_URL, DB_PATH } from './env';
 import { SCHEMA_SQL } from './schema';
 
@@ -21,6 +22,7 @@ export function isRemote(): boolean {
 
 let sqliteHandle: DatabaseSync | null = null;
 let pool: pg.Pool | null = null;
+let libsqlClient: Client | null = null;
 
 function sqlite(): DatabaseSync {
   if (sqliteHandle) return sqliteHandle;
@@ -32,6 +34,16 @@ function sqlite(): DatabaseSync {
   handle.exec(SCHEMA_SQL);
   sqliteHandle = handle;
   return sqliteHandle;
+}
+
+function libsql(): Client {
+  if (libsqlClient) return libsqlClient;
+  if (!TURSO_DATABASE_URL) throw new Error('TURSO_DATABASE_URL is required for the libsql driver');
+  libsqlClient = createClient({
+    url: TURSO_DATABASE_URL,
+    authToken: TURSO_AUTH_TOKEN || undefined,
+  });
+  return libsqlClient;
 }
 
 function postgres(): pg.Pool {
@@ -69,9 +81,14 @@ function normalise(value: Row): Row {
 
 /** Runs a statement that returns no rows. */
 export async function run(sql: string, args: (string | number | null)[] = []): Promise<{ changes: number; lastInsertRowid: number }> {
-  if (driver() === 'sqlite') {
+  const mode = driver();
+  if (mode === 'sqlite') {
     const result = sqlite().prepare(sql).run(...args);
     return { changes: Number(result.changes), lastInsertRowid: Number(result.lastInsertRowid) };
+  }
+  if (mode === 'libsql') {
+    const result = await libsql().execute({ sql, args });
+    return { changes: Number(result.rowsAffected), lastInsertRowid: 0 };
   }
   const result = await postgres().query(placeholders(sql), args);
   return { changes: Number(result.rowCount ?? 0), lastInsertRowid: 0 };
@@ -79,28 +96,44 @@ export async function run(sql: string, args: (string | number | null)[] = []): P
 
 /** Returns the first matching row, or undefined. */
 export async function get<T = Row>(sql: string, args: (string | number | null)[] = []): Promise<T | undefined> {
-  if (driver() === 'sqlite') return sqlite().prepare(sql).get(...args) as T | undefined;
+  const mode = driver();
+  if (mode === 'sqlite') return sqlite().prepare(sql).get(...args) as T | undefined;
+  if (mode === 'libsql') {
+    const result = await libsql().execute({ sql, args });
+    return result.rows[0] === undefined ? undefined : (normalise(result.rows[0] as Row) as T);
+  }
   const result = await postgres().query(placeholders(sql), args);
   return result.rows[0] === undefined ? undefined : (normalise(result.rows[0]) as T);
 }
 
 /** Returns every matching row. */
 export async function all<T = Row>(sql: string, args: (string | number | null)[] = []): Promise<T[]> {
-  if (driver() === 'sqlite') return sqlite().prepare(sql).all(...args) as T[];
+  const mode = driver();
+  if (mode === 'sqlite') return sqlite().prepare(sql).all(...args) as T[];
+  if (mode === 'libsql') {
+    const result = await libsql().execute({ sql, args });
+    return result.rows.map((row) => normalise(row as Row)) as T[];
+  }
   const result = await postgres().query(placeholders(sql), args);
   return result.rows.map((row) => normalise(row)) as T[];
 }
 
 /** Creates the schema on a managed instance. Local SQLite creates it inline. */
 export async function ensureSchema(): Promise<void> {
-  if (driver() !== 'postgres') return;
-  await postgres().query(SCHEMA_SQL);
+  const mode = driver();
+  if (mode === 'postgres') {
+    await postgres().query(SCHEMA_SQL);
+  } else if (mode === 'libsql') {
+    await libsql().executeMultiple(SCHEMA_SQL);
+  }
 }
 
 /** Closes pooled connections so a serverless instance can exit cleanly. */
 export async function closeDb(): Promise<void> {
   if (pool) await pool.end();
   pool = null;
+  if (libsqlClient) libsqlClient.close();
+  libsqlClient = null;
 }
 
 /** Parses a JSON text column, falling back when it is null or malformed. */
