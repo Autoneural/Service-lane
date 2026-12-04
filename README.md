@@ -59,6 +59,14 @@ Copy `.env.example` to `.env` and fill in what you need.
 
 Both paths expose the same `run` / `get` / `all` helpers, so route code is identical.
 
+## Photography
+
+Category and hero images live in `src/assets/images/`. The three added later —
+domestic help, plumbing and carpentry — are sourced from Unsplash
+(unsplash.com/license, free for commercial use, no attribution required).
+Swapping a photo means replacing the file in that folder and updating the
+matching entry in `src/data/media.ts`.
+
 ## Tests
 
 `npm test` covers catalogue integrity, search, cart totals with subscription
