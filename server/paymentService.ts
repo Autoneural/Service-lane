@@ -50,13 +50,19 @@ export async function markCaptured(input: {
   source: 'checkout' | 'webhook';
 }): Promise<PaymentRow> {
   const now = nowIso();
-  await run(
+  const updated = await run(
     `UPDATE payments
      SET status = 'captured', razorpay_payment_id = ?, method = ?, signature_verified = ?,
          captured_at = COALESCE(captured_at, ?)
-     WHERE id = ?`,
+     WHERE id = ? AND status NOT IN ('captured', 'partially_refunded', 'refunded')`,
     [input.paymentId, input.method ?? null, input.signatureVerified ? 1 : 0, now, input.payment.id],
   );
+  if (updated.changes === 0) {
+    // A concurrent callback already captured this payment; return that record.
+    const current = await get<PaymentRow>('SELECT * FROM payments WHERE id = ?', [input.payment.id]);
+    if (!current) throw new Error('Payment row disappeared during capture');
+    return current;
+  }
   await appendEvent(input.payment, {
     type: `payment.captured:${input.source}`,
     paymentId: input.paymentId,
@@ -90,7 +96,11 @@ export async function markFailed(payment: PaymentRow, reason: string, source: 'c
   if (payment.status === 'captured' || payment.status === 'refunded' || payment.status === 'partially_refunded') return;
   if (payment.status === 'failed') return;
   const now = nowIso();
-  await run("UPDATE payments SET status = 'failed', failure_reason = ? WHERE id = ?", [reason, payment.id]);
+  const updated = await run(
+    "UPDATE payments SET status = 'failed', failure_reason = ? WHERE id = ? AND status IN ('created', 'failed')",
+    [reason, payment.id],
+  );
+  if (updated.changes === 0) return;
   await run(
     `UPDATE bookings
      SET payment_status = CASE WHEN payment_status IN ('paid', 'refunded', 'partially_refunded') THEN payment_status ELSE 'failed' END,

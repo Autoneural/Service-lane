@@ -173,6 +173,16 @@ bookingsRouter.post('/', async (req, res, next) => {
     if (String(body.customer.name).trim().length > 120) throw badRequest('Customer name is too long');
     if (!body.customer?.city) throw badRequest('City is required');
 
+    const pinCode = String(body.location?.pinCode ?? body.customer.pinCode ?? '').trim();
+    if (!/^\d{6}$/.test(pinCode)) throw badRequest('A valid 6-digit PIN code is required');
+
+    const email = String(body.customer.email ?? '').trim();
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw badRequest('A valid email address is required');
+
+    if (body.notes && String(body.notes).length > 2000) {
+      throw badRequest('Booking notes must be under 2000 characters');
+    }
+
     const customer = await upsertCustomer(body.customer);
     const items = buildItems(body);
     const { subtotal, tax, discount, total, hasUnpriced } = computeTotals(items);

@@ -152,8 +152,10 @@ async function postBatch(batch: BookingSheetRow[]): Promise<number> {
       signal: AbortSignal.timeout(SHEET_TIMEOUT_MS),
     });
 
-    if (!response.ok) {
-      console.error(`[sheets] sync failed for ${batch.length} booking(s): HTTP ${response.status}`);
+    const result = await response.json().catch(() => null);
+    if (!response.ok || !result || result.ok !== true) {
+      const reason = result?.error ?? `HTTP ${response.status}`;
+      console.error(`[sheets] sync failed for ${batch.length} booking(s): ${reason}`);
       return 0;
     }
     return batch.length;

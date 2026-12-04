@@ -44,9 +44,16 @@ app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
     res.status(error.status).json({ error: error.message, details: error.details });
     return;
   }
-  const message = error instanceof Error ? error.message : 'Unexpected server error';
-  if (process.env.NODE_ENV !== 'production') console.error('[api]', error);
-  res.status(500).json({ error: message });
+  const parseStatus = Number(
+    (error as { status?: number; statusCode?: number }).status
+      ?? (error as { statusCode?: number }).statusCode,
+  );
+  if (Number.isInteger(parseStatus) && parseStatus >= 400 && parseStatus < 500) {
+    res.status(parseStatus).json({ error: parseStatus === 413 ? 'Request body is too large' : 'Invalid request body' });
+    return;
+  }
+  console.error('[api]', error);
+  res.status(500).json({ error: process.env.NODE_ENV === 'production' ? 'Unexpected server error' : error instanceof Error ? error.message : 'Unexpected server error' });
 });
 
 /**
