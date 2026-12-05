@@ -70,14 +70,14 @@ export const ContactPage: React.FC = () => {
                 <Phone className="w-5 h-5 text-[#F5C542] shrink-0 mt-0.5" />
                 <span>
                   <strong className="block text-white">Customer Support Helpline</strong>
-                  +91 80000 00000 (Replace with official phone)
+                  <a href="tel:+917439119231" className="hover:text-[#F5C542] transition-colors">+91 74391 19231</a>
                 </span>
               </p>
               <p className="flex items-start gap-3">
                 <Mail className="w-5 h-5 text-[#F5C542] shrink-0 mt-0.5" />
                 <span>
                   <strong className="block text-white">Email Support</strong>
-                  support@servicelane.example
+                  <a href="mailto:care@servicelane.in" className="hover:text-[#F5C542] transition-colors">care@servicelane.in</a>
                 </span>
               </p>
               <p className="flex items-start gap-3">

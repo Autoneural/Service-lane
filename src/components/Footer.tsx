@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, Phone, MapPin, Instagram, Facebook, Linkedin, Youtube, ShieldCheck } from 'lucide-react';
+import { Mail, Phone, MapPin, Instagram, Facebook, Linkedin, Youtube, ShieldCheck, Globe, BadgeCheck } from 'lucide-react';
 import { BRAND_LOGO_URL } from '../data/media';
 
 export const Footer: React.FC = () => {
@@ -22,7 +22,7 @@ export const Footer: React.FC = () => {
             <div className="space-y-2 text-xs text-[#EAF2E9]/80 pt-1">
               <p className="flex items-center gap-2">
                 <Phone className="w-3.5 h-3.5 text-[#F5C542] shrink-0" aria-hidden="true" />
-                <span>+91 80 4000 1000</span>
+                <span>+91 74391 19231</span>
               </p>
               <p className="flex items-center gap-2">
                 <Mail className="w-3.5 h-3.5 text-[#F5C542] shrink-0" aria-hidden="true" />
@@ -32,6 +32,53 @@ export const Footer: React.FC = () => {
                 <MapPin className="w-3.5 h-3.5 text-[#F5C542] shrink-0 mt-0.5" aria-hidden="true" />
                 <span>Salt Lake, Kolkata 700064</span>
               </p>
+            </div>
+
+            <div className="pt-3 border-t border-white/10 space-y-2.5 text-xs text-[#EAF2E9]/75">
+              <img
+                src="/assets/autoneural-logo.png"
+                alt="AutoNeural Solutions Private Limited"
+                className="h-7 w-auto object-contain opacity-90"
+              />
+              <p className="text-[#EAF2E9]/85 leading-relaxed">
+                Operated by AutoNeural Solutions Private Limited. All customer payments are collected through AutoNeural
+                Solutions Private Limited, with GST invoicing handled in accordance with applicable tax regulations.
+              </p>
+              <ul className="space-y-1.5">
+                <li className="flex items-start gap-2">
+                  <MapPin className="w-3.5 h-3.5 text-[#F5C542] shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>
+                    5th Floor, Yamuna Building, 86, Golaghata Road, Dakshindari, Kolkata, South Dumdum, West Bengal – 700048
+                  </span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <Phone className="w-3.5 h-3.5 text-[#F5C542] shrink-0" aria-hidden="true" />
+                  <a href="tel:+916297927642" className="hover:text-[#F5C542] transition-colors">
+                    +91 62979 27642
+                  </a>
+                </li>
+                <li className="flex items-center gap-2">
+                  <Mail className="w-3.5 h-3.5 text-[#F5C542] shrink-0" aria-hidden="true" />
+                  <a href="mailto:info@autoneural.in" className="hover:text-[#F5C542] transition-colors">
+                    info@autoneural.in
+                  </a>
+                </li>
+                <li className="flex items-center gap-2">
+                  <Globe className="w-3.5 h-3.5 text-[#F5C542] shrink-0" aria-hidden="true" />
+                  <a
+                    href="https://www.autoneural.in"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-[#F5C542] transition-colors"
+                  >
+                    www.autoneural.in
+                  </a>
+                </li>
+                <li className="flex items-center gap-2">
+                  <BadgeCheck className="w-3.5 h-3.5 text-[#F5C542] shrink-0" aria-hidden="true" />
+                  <span>GST: 19ABGCA8396M1ZR</span>
+                </li>
+              </ul>
             </div>
             <div className="flex items-center gap-2 pt-2">
               {[

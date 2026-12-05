@@ -11,7 +11,7 @@ interface SettingRow {
 const DEFAULTS: Record<string, string> = {
   storeName: STORE_NAME,
   supportEmail: 'care@servicelane.in',
-  supportPhone: '+91 80 4000 1000',
+  supportPhone: '+91 74391 19231',
   taxPercent: String(DEFAULT_TAX_PERCENT),
   currency: CURRENCY,
   serviceableCities: '["Bengaluru","Mumbai","Delhi NCR","Hyderabad","Pune","Chennai","Kolkata"]',
