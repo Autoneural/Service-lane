@@ -594,14 +594,20 @@ export const LoginPage: React.FC<LoginPageProps> = ({ mode = 'login' }) => {
           </form>
         )}
 
-        <div className="pt-3 border-t border-[#E5EAE3] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+        <div className="pt-3 border-t border-[#E5EAE3] flex flex-wrap items-center justify-between gap-2 text-xs">
           <Link to="/track" className="inline-flex items-center gap-1.5 font-semibold text-[#153F2D] hover:underline">
             <PackageSearch className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Track a booking by reference</span>
+            <span>Track a booking</span>
           </Link>
-          <Link to="/my-bookings" className="font-medium text-[#526258] hover:text-[#153F2D] hover:underline">
-            My Bookings →
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link to="/my-bookings" className="font-medium text-[#526258] hover:text-[#153F2D] hover:underline">
+              My Bookings
+            </Link>
+            <span className="text-[#E5EAE3]" aria-hidden="true">|</span>
+            <Link to="/admin/login" className="font-medium text-[#526258] hover:text-[#153F2D] hover:underline">
+              Staff Login →
+            </Link>
+          </div>
         </div>
       </div>
     </div>

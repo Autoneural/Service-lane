@@ -132,7 +132,12 @@ export const Footer: React.FC = () => {
 
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#EAF2E9]/70">
           <p>© {new Date().getFullYear()} ServiceLane Home Care. All rights reserved.</p>
-          <p>Payments are processed securely by Razorpay.</p>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <p>Payments are processed securely by Razorpay.</p>
+            <Link to="/admin/login" className="text-[#EAF2E9]/80 hover:text-[#F5C542] transition-colors">
+              Staff Portal
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

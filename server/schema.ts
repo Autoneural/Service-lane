@@ -43,6 +43,16 @@ CREATE TABLE IF NOT EXISTS customer_otps (
   created_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS staff_otps (
+  id TEXT PRIMARY KEY,
+  email TEXT NOT NULL,
+  code_hash TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  used_at TEXT,
+  created_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS addresses (
   id TEXT PRIMARY KEY,
   customer_id TEXT NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
@@ -187,4 +197,5 @@ CREATE INDEX IF NOT EXISTS idx_notes_entity ON notes(entity_type, entity_id);
 CREATE INDEX IF NOT EXISTS idx_tasks_status ON tasks(status);
 CREATE INDEX IF NOT EXISTS idx_activity_created ON activity_log(created_at);
 CREATE INDEX IF NOT EXISTS idx_customer_otps_lookup ON customer_otps(email, purpose, created_at);
+CREATE INDEX IF NOT EXISTS idx_staff_otps_lookup ON staff_otps(email, created_at);
 `;

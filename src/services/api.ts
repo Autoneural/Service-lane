@@ -285,6 +285,9 @@ export const adminApi = {
     setAdminToken(result.token);
     return result.user;
   },
+  requestReset: (email: string) => api.post<{ sent: boolean; message: string }>('/admin/auth/request-reset', { email }),
+  resetPassword: (email: string, otp: string, newPassword: string) =>
+    api.post<{ reset: boolean; message: string }>('/admin/auth/reset-password', { email, otp, newPassword }),
   logout: () => setAdminToken(null),
   me: () => request<{ user: AdminUser | null }>('/admin/auth/me', { admin: true }),
   get: <T>(path: string) => request<T>(path, { admin: true }),

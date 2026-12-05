@@ -1,9 +1,12 @@
+import crypto from 'node:crypto';
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { all, get, run } from '../../db';
 import type { AuthUser, Role } from '../../auth';
 import { hashPassword, requireAuth, requireRole, signToken, verifyPassword } from '../../auth';
-import { badRequest, forbidden, newId, notFound, nowIso, ok, unauthorized } from '../../util';
+import { JWT_SECRET } from '../../env';
+import { sendOtpEmail } from '../../mailer';
+import { badRequest, forbidden, hmacSha256Hex, newId, notFound, nowIso, ok, safeEqual, unauthorized } from '../../util';
 import type { UserAdminDTO } from '../../dto';
 import { logActivity } from '../../activity';
 
@@ -71,6 +74,77 @@ adminAuthRouter.post('/change-password', requireAuth, async (req, res, next) => 
     if (!(await verifyPassword(current, user.password_hash))) throw unauthorized('Current password is incorrect');
     await run('UPDATE users SET password_hash = ? WHERE id = ?', [await hashPassword(next), user.id]);
     ok(res, { updated: true });
+  } catch (error) {
+    next(error);
+  }
+});
+
+adminAuthRouter.post('/request-reset', async (req, res, next) => {
+  try {
+    const email = String(req.body?.email ?? '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw badRequest('Please enter a valid staff email');
+
+    const user = await get<UserRow>('SELECT * FROM users WHERE email = ? AND is_active = 1', [email]);
+    if (user) {
+      const latest = await get<{ created_at: string; used_at: string | null }>(
+        'SELECT created_at, used_at FROM staff_otps WHERE email = ? ORDER BY created_at DESC LIMIT 1',
+        [email],
+      );
+      if (latest && !latest.used_at && Date.now() - Date.parse(latest.created_at) < 45_000) {
+        throw badRequest('Please wait a few seconds before requesting another code');
+      }
+      const code = String(crypto.randomInt(100000, 1000000));
+      const now = nowIso();
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+      const codeHash = hmacSha256Hex(`staff-reset:${email}:${code}`, JWT_SECRET);
+
+      await run('UPDATE staff_otps SET used_at = ? WHERE email = ? AND used_at IS NULL', [now, email]);
+      await run(
+        'INSERT INTO staff_otps (id, email, code_hash, expires_at, attempts, created_at) VALUES (?, ?, ?, ?, 0, ?)',
+        [newId('sotp'), email, codeHash, expiresAt, now],
+      );
+      await sendOtpEmail(email, code, 'reset');
+    }
+    ok(res, { sent: true, message: 'If an active staff account exists for that email, a reset code has been sent.' });
+  } catch (error) {
+    next(error);
+  }
+});
+
+adminAuthRouter.post('/reset-password', async (req, res, next) => {
+  try {
+    const email = String(req.body?.email ?? '').trim().toLowerCase();
+    const code = String(req.body?.otp ?? '').trim();
+    const nextPassword = String(req.body?.newPassword ?? '');
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw badRequest('Please enter a valid staff email');
+    if (!/^\d{6}$/.test(code)) throw badRequest('Enter the 6-digit verification code');
+    if (nextPassword.length < 8) throw badRequest('New password must be at least 8 characters');
+
+    const user = await get<UserRow>('SELECT * FROM users WHERE email = ? AND is_active = 1', [email]);
+    if (!user) throw badRequest('Invalid or expired verification code');
+
+    const otpRow = await get<{ id: string; code_hash: string; expires_at: string; attempts: number }>(
+      'SELECT id, code_hash, expires_at, attempts FROM staff_otps WHERE email = ? AND used_at IS NULL ORDER BY created_at DESC LIMIT 1',
+      [email],
+    );
+    if (!otpRow || Date.now() > Date.parse(otpRow.expires_at)) {
+      throw badRequest('Verification code expired — please request a new code');
+    }
+    if (otpRow.attempts >= 5) {
+      throw badRequest('Too many incorrect attempts — please request a new code');
+    }
+
+    const expected = hmacSha256Hex(`staff-reset:${email}:${code}`, JWT_SECRET);
+    if (!safeEqual(expected, otpRow.code_hash)) {
+      await run('UPDATE staff_otps SET attempts = attempts + 1 WHERE id = ?', [otpRow.id]);
+      throw unauthorized('Incorrect verification code');
+    }
+
+    await run('UPDATE staff_otps SET used_at = ? WHERE id = ?', [nowIso(), otpRow.id]);
+    await run('UPDATE users SET password_hash = ? WHERE id = ?', [await hashPassword(nextPassword), user.id]);
+    await logActivity({ actor: { id: user.id, email: user.email, name: user.name, role: user.role }, action: 'admin_password_reset' });
+    ok(res, { reset: true, message: 'Password updated. Sign in with your new password.' });
   } catch (error) {
     next(error);
   }
