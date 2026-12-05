@@ -3,8 +3,7 @@ import { all } from '../../db';
 import { requireAuth, requireRole } from '../../auth';
 import { badRequest, ok } from '../../util';
 import { logActivity } from '../../activity';
-import { syncBookingsToSheet, syncLeadsToSheet } from '../../googleSheets';
-import { GOOGLE_SHEETS_WEBHOOK_URL } from '../../env';
+import { syncBookingsToSheet, syncLeadsToSheet, sheetsConfigured } from '../../googleSheets';
 
 export const adminSheetsRouter = Router();
 
@@ -16,7 +15,7 @@ adminSheetsRouter.get('/', requireAuth, async (_req, res, next) => {
       all<{ id: string }>('SELECT id FROM leads'),
     ]);
     ok(res, {
-      configured: Boolean(GOOGLE_SHEETS_WEBHOOK_URL),
+      configured: sheetsConfigured(),
       bookingCount: bookings.length,
       leadCount: leads.length,
     });
@@ -28,7 +27,7 @@ adminSheetsRouter.get('/', requireAuth, async (_req, res, next) => {
 /** Pushes every booking and lead to the sheet so a new sheet can be backfilled. */
 adminSheetsRouter.post('/sync', requireAuth, requireRole('manager'), async (req, res, next) => {
   try {
-    if (!GOOGLE_SHEETS_WEBHOOK_URL) throw badRequest('Google Sheets sync is not configured on this deployment');
+    if (!sheetsConfigured()) throw badRequest('Google Sheets sync is not configured on this deployment');
 
     const [bookingRows, leadRows] = await Promise.all([
       all<{ id: string }>('SELECT id FROM bookings ORDER BY created_at ASC'),

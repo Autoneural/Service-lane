@@ -8,6 +8,12 @@ import type { CartItem, LocationSelection } from '../src/types';
 const SHEET_TIMEOUT_MS = 15000;
 const SHEET_BATCH_SIZE = 50;
 
+/** A deployment URL that still carries the shipped placeholder never syncs anything. */
+export function sheetsConfigured(): boolean {
+  return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(GOOGLE_SHEETS_WEBHOOK_URL)
+    && !GOOGLE_SHEETS_WEBHOOK_URL.includes('REPLACE_');
+}
+
 export interface BookingSheetRow {
   reference: string;
   createdAt: string;
@@ -193,7 +199,7 @@ export async function syncLeadToSheet(leadId: string): Promise<void> {
 }
 
 export async function syncLeadsToSheet(leadIds: string[]): Promise<number> {
-  if (!GOOGLE_SHEETS_WEBHOOK_URL || leadIds.length === 0) return 0;
+  if (!sheetsConfigured() || leadIds.length === 0) return 0;
 
   const rows: LeadSheetRow[] = [];
   for (const id of leadIds) {
@@ -214,9 +220,8 @@ export async function syncLeadsToSheet(leadIds: string[]): Promise<number> {
 export async function syncBookingToSheet(bookingId: string): Promise<void> {
   await syncBookingsToSheet([bookingId]);
 }
-
 export async function syncBookingsToSheet(bookingIds: string[]): Promise<number> {
-  if (!GOOGLE_SHEETS_WEBHOOK_URL || bookingIds.length === 0) return 0;
+  if (!sheetsConfigured() || bookingIds.length === 0) return 0;
 
   const rows: BookingSheetRow[] = [];
   for (const id of bookingIds) {
