@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { all, get, run } from '../../db';
 import type { BookingRow, CustomerRow, LeadRow, NoteRow, PaymentRow, TaskRow } from '../../dto';
 import { bookingDTO, customerDTO, leadDTO, noteDTO, paymentDTO, taskDTO, LEAD_STAGES } from '../../dto';
+import { syncLeadToSheet } from '../../googleSheets';
 import { badRequest, notFound, ok, toPaise, nowIso, newId } from '../../util';
 import { logActivity } from '../../activity';
 import { requireAuth } from '../../auth';
@@ -146,6 +147,8 @@ adminCrmRouter.patch('/leads/:id', requireAuth, async (req, res, next) => {
     if (req.body?.stage === 'won') {
       await run('UPDATE leads SET won_booking_id = COALESCE(won_booking_id, ?) WHERE id = ?', [req.body?.bookingId ?? null, lead.id]);
     }
+
+    void syncLeadToSheet(lead.id);
 
     await logActivity({
       actor: req.user,

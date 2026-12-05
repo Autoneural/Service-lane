@@ -1,4 +1,4 @@
-import { getBooking, type PaymentRow } from './dto';
+import { getBooking, type LeadRow, type PaymentRow } from './dto';
 import { all, get, parseJson } from './db';
 import { GOOGLE_SHEETS_WEBHOOK_URL, GOOGLE_SHEETS_TOKEN } from './env';
 import { toRupees } from './util';
@@ -117,6 +117,100 @@ export async function bookingSheetRow(bookingId: string): Promise<BookingSheetRo
   };
 }
 
+export interface LeadSheetRow {
+  reference: string;
+  createdAt: string;
+  updatedAt: string;
+  stage: string;
+  stageLabel: string;
+  type: string;
+  typeLabel: string;
+  name: string;
+  mobile: string;
+  email: string;
+  city: string;
+  details: string;
+  mediaCount: number;
+  assignedTo: string;
+  lostReason: string;
+  valueEstimate: number;
+  wonBooking: string;
+}
+
+const LEAD_TYPE_LABELS: Record<string, string> = {
+  custom_cleaning: 'Custom Cleaning',
+  construction_quote: 'Construction Quote',
+  contact: 'Contact Enquiry',
+  callback: 'Callback Request',
+};
+
+const LEAD_STAGE_LABELS: Record<string, string> = {
+  new: 'New',
+  contacted: 'Contacted',
+  quoted: 'Quoted',
+  won: 'Won',
+  lost: 'Lost',
+};
+
+function leadDetails(formData: Record<string, unknown>): string {
+  return Object.entries(formData)
+    .filter(([key, value]) => value !== '' && value !== null && value !== undefined && key !== 'mediaNames' && key !== 'photoNames' && key !== 'designDocNames')
+    .map(([key, value]) => `${key}: ${Array.isArray(value) ? value.join(', ') : String(value)}`)
+    .join(' | ');
+}
+
+export async function leadSheetRow(leadId: string): Promise<LeadSheetRow | null> {
+  const lead = await get<LeadRow & { assigned_name?: string | null }>(
+    'SELECT l.*, u.name AS assigned_name FROM leads l LEFT JOIN users u ON u.id = l.assigned_to WHERE l.id = ?',
+    [leadId],
+  );
+  if (!lead) return null;
+
+  const media = parseJson<unknown[]>(lead.media_names_json, []);
+  return {
+    reference: lead.reference_number,
+    createdAt: lead.created_at,
+    updatedAt: lead.updated_at,
+    stage: lead.stage,
+    stageLabel: LEAD_STAGE_LABELS[lead.stage] ?? lead.stage,
+    type: lead.type,
+    typeLabel: LEAD_TYPE_LABELS[lead.type] ?? lead.type,
+    name: lead.name ?? '',
+    mobile: lead.mobile ?? '',
+    email: lead.email ?? '',
+    city: lead.city ?? '',
+    details: leadDetails(parseJson<Record<string, unknown>>(lead.form_data_json, {})),
+    mediaCount: media.length,
+    assignedTo: lead.assigned_name ?? '',
+    lostReason: lead.lost_reason ?? '',
+    valueEstimate: lead.value_estimate ? rupees(lead.value_estimate) : 0,
+    wonBooking: lead.won_booking_id ?? '',
+  };
+}
+
+export async function syncLeadToSheet(leadId: string): Promise<void> {
+  await syncLeadsToSheet([leadId]);
+}
+
+export async function syncLeadsToSheet(leadIds: string[]): Promise<number> {
+  if (!GOOGLE_SHEETS_WEBHOOK_URL || leadIds.length === 0) return 0;
+
+  const rows: LeadSheetRow[] = [];
+  for (const id of leadIds) {
+    const row = await leadSheetRow(id);
+    if (row) rows.push(row);
+  }
+  if (rows.length === 0) return 0;
+
+  let synced = 0;
+  for (let index = 0; index < rows.length; index += SHEET_BATCH_SIZE) {
+    const batch = rows.slice(index, index + SHEET_BATCH_SIZE);
+    const delivered = await postRows(batch, 'leads', 'lead');
+    synced += delivered;
+  }
+  return synced;
+}
+
 export async function syncBookingToSheet(bookingId: string): Promise<void> {
   await syncBookingsToSheet([bookingId]);
 }
@@ -134,13 +228,13 @@ export async function syncBookingsToSheet(bookingIds: string[]): Promise<number>
   let synced = 0;
   for (let index = 0; index < rows.length; index += SHEET_BATCH_SIZE) {
     const batch = rows.slice(index, index + SHEET_BATCH_SIZE);
-    const delivered = await postBatch(batch);
+    const delivered = await postRows(batch, 'bookings', 'booking');
     synced += delivered;
   }
   return synced;
 }
 
-async function postBatch(batch: BookingSheetRow[]): Promise<number> {
+async function postRows<T>(batch: T[], key: 'bookings' | 'leads', noun: string): Promise<number> {
   try {
     const response = await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
       method: 'POST',
@@ -148,20 +242,20 @@ async function postBatch(batch: BookingSheetRow[]): Promise<number> {
         'content-type': 'application/json',
         ...(GOOGLE_SHEETS_TOKEN ? { 'x-sheets-token': GOOGLE_SHEETS_TOKEN } : {}),
       },
-      body: JSON.stringify({ action: 'upsert', bookings: batch }),
+      body: JSON.stringify({ action: 'upsert', [key]: batch }),
       signal: AbortSignal.timeout(SHEET_TIMEOUT_MS),
     });
 
     const result = await response.json().catch(() => null);
     if (!response.ok || !result || result.ok !== true) {
       const reason = result?.error ?? `HTTP ${response.status}`;
-      console.error(`[sheets] sync failed for ${batch.length} booking(s): ${reason}`);
+      console.error(`[sheets] sync failed for ${batch.length} ${noun}(s): ${reason}`);
       return 0;
     }
     return batch.length;
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
-    console.error(`[sheets] sync failed for ${batch.length} booking(s): ${reason}`);
+    console.error(`[sheets] sync failed for ${batch.length} ${noun}(s): ${reason}`);
     return 0;
   }
 }

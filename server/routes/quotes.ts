@@ -4,6 +4,7 @@ import { all, get, run } from '../db';
 import { leadDTO, type CustomerRow, type LeadRow } from '../dto';
 import { created, newId, nowIso, ok, uniqueReference } from '../util';
 import { logActivity } from '../activity';
+import { syncLeadToSheet } from '../googleSheets';
 
 export const quotesRouter = Router();
 
@@ -90,6 +91,7 @@ async function createLead(input: {
     ],
   );
   await run("UPDATE customers SET updated_at = ? WHERE id = ?", [now, customer.id]);
+  void syncLeadToSheet(id);
   await logActivity({
     entityType: 'lead',
     entityId: id,
