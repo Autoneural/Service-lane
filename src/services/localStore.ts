@@ -1,4 +1,3 @@
-import { DEFAULT_SAVED_ADDRESSES } from '../data/demoData';
 import {
   BookingRecord,
   BookingStatus,
@@ -45,8 +44,7 @@ export const DEFAULT_LOCATION: LocationSelection = {
   city: 'Kolkata',
   locality: 'Salt Lake',
   pinCode: '700064',
-  addressLine: 'Flat 402, Purbasha Apartments, Sector II',
-  label: 'Home — Salt Lake',
+  label: 'Salt Lake, Kolkata',
 };
 
 export const localStore = {
@@ -56,7 +54,7 @@ export const localStore = {
   getLocation: (): LocationSelection => readStorage<LocationSelection>(KEYS.LOCATION, DEFAULT_LOCATION),
   saveLocation: (loc: LocationSelection): void => writeStorage(KEYS.LOCATION, loc),
 
-  getAddresses: (): SavedAddress[] => readStorage<SavedAddress[]>(KEYS.ADDRESSES, DEFAULT_SAVED_ADDRESSES),
+  getAddresses: (): SavedAddress[] => readStorage<SavedAddress[]>(KEYS.ADDRESSES, []),
   saveAddresses: (addresses: SavedAddress[]): void => writeStorage(KEYS.ADDRESSES, addresses),
 
   getBookings: (): BookingRecord[] => readStorage<BookingRecord[]>(KEYS.BOOKINGS, []),
@@ -87,11 +85,7 @@ export const localStore = {
     return next;
   },
 
-  getSavedServiceIds: (): string[] =>
-    readStorage<string[]>(KEYS.SAVED_SERVICES, [
-      'cleaning-pest-full-home-cleaning-1',
-      'appliance-repair-air-conditioner-1',
-    ]),
+  getSavedServiceIds: (): string[] => readStorage<string[]>(KEYS.SAVED_SERVICES, []),
   saveSavedServiceIds: (ids: string[]): void => writeStorage(KEYS.SAVED_SERVICES, ids),
 
   getUserProfile: (): CustomerProfile | null => readStorage<CustomerProfile | null>(KEYS.USER, null),

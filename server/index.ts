@@ -32,6 +32,40 @@ app.use(
 
 app.use(attachUser);
 
+let warmupPromise: Promise<boolean> | null = null;
+
+function ensureWarm(): Promise<boolean> {
+  if (!warmupPromise) {
+    warmupPromise = (async () => {
+      try {
+        await ensureSchema();
+        await loadSettings();
+        await loadServiceOverrides();
+        return await seedIfEmpty();
+      } catch (error) {
+        // Reset on failure so the next request can retry waking a suspended DB.
+        warmupPromise = null;
+        throw error;
+      }
+    })();
+  }
+  return warmupPromise;
+}
+
+app.use('/api', async (req, res, next) => {
+  if (req.path === '/health') {
+    next();
+    return;
+  }
+  try {
+    await ensureWarm();
+    next();
+  } catch (error) {
+    console.error('[boot] warm-up failed:', error instanceof Error ? error.message : error);
+    res.status(503).json({ error: 'Service is warming up, please retry shortly.' });
+  }
+});
+
 app.use('/api', publicRouter);
 app.use('/api/bookings', bookingsRouter);
 app.use('/api/quotes', quotesRouter);
@@ -67,22 +101,21 @@ app.use((error: unknown, _req: Request, res: Response, _next: NextFunction) => {
   res.status(500).json({ error: isProduction() ? 'Unexpected server error' : error instanceof Error ? error.message : 'Unexpected server error' });
 });
 
-async function start(): Promise<void> {
-  // Warm-up failures must not take the process down: a suspended managed
-  // database recovers on the next request.
-  try {
-    await ensureSchema();
-    await loadSettings();
-    await loadServiceOverrides();
-  } catch (error) {
-    console.error('[boot] warm-up failed, will retry on the next request:', error instanceof Error ? error.message : error);
-  }
-  const seeded = await seedIfEmpty();
+function start(): void {
+  // Bind immediately so Hostinger/Passenger's 3-second startup check never fires
+  // while a suspended managed database is waking up.
   app.listen(PORT, () => {
     console.log(`ServiceLane API listening on http://localhost:${PORT}`);
-    if (seeded) console.log('First run: staff accounts and demo data seeded.');
     console.log(`Admin panel: http://localhost:${PORT}/admin`);
   });
+
+  ensureWarm()
+    .then((seeded) => {
+      if (seeded) console.log('First run: staff accounts and initial data seeded.');
+    })
+    .catch((error) => {
+      console.error('[boot] warm-up failed, will retry on the next request:', error instanceof Error ? error.message : error);
+    });
 }
 
-void start();
+start();

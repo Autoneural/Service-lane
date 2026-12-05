@@ -1,4 +1,4 @@
-import { SavedAddress, VisualKind } from '../types';
+import { VisualKind } from '../types';
 
 export const SAMPLE_CITIES = [
   { city: 'Kolkata', localities: ['Salt Lake', 'Ballygunge', 'New Town', 'Alipore'], defaultPin: '700064' },
@@ -8,34 +8,6 @@ export const SAMPLE_CITIES = [
   { city: 'Hyderabad', localities: ['Jubilee Hills', 'Banjara Hills', 'Gachibowli', 'Kondapur'], defaultPin: '500033' },
   { city: 'Pune', localities: ['Koregaon Park', 'Baner', 'Kothrud', 'Viman Nagar'], defaultPin: '411001' },
   { city: 'Chennai', localities: ['Adyar', 'Anna Nagar', 'Velachery', 'Besant Nagar'], defaultPin: '600020' },
-];
-
-export const DEFAULT_SAVED_ADDRESSES: SavedAddress[] = [
-  {
-    id: 'addr-home-1',
-    label: 'Home — Salt Lake',
-    city: 'Kolkata',
-    locality: 'Salt Lake',
-    pinCode: '700064',
-    addressLine: 'Flat 402, Purbasha Apartments, Sector II',
-    isDefault: true,
-  },
-  {
-    id: 'addr-parents-2',
-    label: 'Parents Residence — Ballygunge',
-    city: 'Kolkata',
-    locality: 'Ballygunge',
-    pinCode: '700019',
-    addressLine: 'No. 18, Hindustan Park',
-  },
-  {
-    id: 'addr-villa-3',
-    label: 'Villa — New Town',
-    city: 'Kolkata',
-    locality: 'New Town',
-    pinCode: '700156',
-    addressLine: 'Villa 14, Greenwood Enclave, Action Area II',
-  },
 ];
 
 export const TIME_SLOTS = [
@@ -109,27 +81,27 @@ export const CONSTRUCTION_BUDGET_RANGES = [
   'Not decided yet — need guidance after site visit',
 ];
 
-export const SAMPLE_TESTIMONIALS = [
+export const SERVICE_PILLARS = [
   {
-    id: 'demo-rev-1',
-    name: 'Ananya Deshmukh',
-    context: 'Sample Demo Feedback · 3 BHK Deep Cleaning, Pune',
-    quote:
-      'Being able to compare standard room packages alongside a custom bungalow quote flow made it easy to plan what our family home actually needed.',
+    id: 'pillar-verified',
+    title: 'Verified & Trained Professionals',
+    tag: 'Background-Checked Teams',
+    description:
+      'Every technician, cleaning crew, and site specialist is onboarded with identity verification, tool-kit standards, and service checklists.',
   },
   {
-    id: 'demo-rev-2',
-    name: 'Rajeshwar Nair',
-    context: 'Sample Demo Feedback · AC Servicing & Electrical, Bengaluru',
-    quote:
-      'Clear separation between fixed servicing estimates and diagnostic repair visits meant there were no surprises before scheduling.',
+    id: 'pillar-transparent',
+    title: 'Upfront Scope & Transparent Billing',
+    tag: 'Clear GST Invoicing',
+    description:
+      'Fixed-price bookings show exact service and tax totals upfront. Diagnostic repairs and renovations proceed only after your written approval.',
   },
   {
-    id: 'demo-rev-3',
-    name: 'Meera & Karthik Iyer',
-    context: 'Sample Demo Feedback · Kitchen Renovation Assessment, Chennai',
-    quote:
-      'Uploading photos of our older kitchen layout and scheduling a structured site visit helped us align scope and timelines before committing.',
+    id: 'pillar-coordinated',
+    title: 'Dedicated Coordinator Support',
+    tag: 'End-to-End Tracking',
+    description:
+      'Track every booking in real time by reference number, reschedule slots smoothly, or reach our operations desk directly for custom quotes.',
   },
 ];
 
@@ -147,7 +119,7 @@ export const HOME_FAQS = [
   {
     question: 'Which payment options are supported?',
     answer:
-      'Our frontend checkout demonstrates UPI, Card, and Cash after service payment selections. In this prototype, no real payment is processed until a live payment gateway is integrated.',
+      'We accept UPI, Credit & Debit Cards, Net Banking, and Wallets securely via Razorpay, as well as Cash After Service on eligible bookings.',
   },
   {
     question: 'How are construction and renovation quotations prepared?',
@@ -179,7 +151,7 @@ export interface DemoProjectShowcase {
 export const CONSTRUCTION_DEMO_PROJECTS: DemoProjectShowcase[] = [
   {
     id: 'demo-proj-kitchen',
-    label: 'Demonstration Project · Kitchen Renovation',
+    label: 'Project Scope · Kitchen Renovation',
     title: 'Open-Layout Stone & Oak Kitchen Remodel',
     scope: 'Civil re-piping, backsplash tiling, stone countertop fabrication, cabinetry fit-out, and lighting upgrade.',
     beforeSummary: 'Dated tiled counter with constrained utility flow, leaking under-sink traps, and uneven wall plaster.',
@@ -188,7 +160,7 @@ export const CONSTRUCTION_DEMO_PROJECTS: DemoProjectShowcase[] = [
   },
   {
     id: 'demo-proj-villa',
-    label: 'Demonstration Project · Complete Home Refresh',
+    label: 'Project Scope · Complete Home Refresh',
     title: 'Multi-Floor Residence Flooring, Paint & Waterproofing',
     scope: 'Terrace waterproofing, interior wall putty & emulsion painting, marble polishing, and electrical panel upgrade.',
     beforeSummary: 'Monsoon damp patches near terrace ceiling, dull stone flooring, and outdated switchboards across two floors.',
@@ -197,7 +169,7 @@ export const CONSTRUCTION_DEMO_PROJECTS: DemoProjectShowcase[] = [
   },
   {
     id: 'demo-proj-living',
-    label: 'Demonstration Project · Interior Fit-out & Lighting',
+    label: 'Project Scope · Interior Fit-out & Lighting',
     title: 'Living & Dining Electrical, Paneling & Finishing Upgrade',
     scope: 'Concealed conduit wiring, decorative slatted wood wall paneling, recessed LED lighting, and ceiling repainting.',
     beforeSummary: 'Exposed surface cables, mismatched wall fixtures, and limited socket outlets in living zones.',
@@ -210,7 +182,7 @@ export const CUSTOM_CLEANING_SHOWCASE = [
   {
     id: 'cc-villa',
     title: 'Bungalows & Independent Villas',
-    subtitle: 'Demonstration visual · Multi-zone marble, glass & upholstery scope',
+    subtitle: 'Multi-zone marble, glass & upholstery scope',
     beforeNote: 'Dust accumulation across double-height glass, balconies, outdoor pathways, and multiple bedrooms.',
     afterNote: 'Room-by-room machine floor scrubbing, window descaling, sofa extraction, and sanitised living zones.',
     visual: 'photo-villa' as VisualKind,
@@ -218,7 +190,7 @@ export const CUSTOM_CLEANING_SHOWCASE = [
   {
     id: 'cc-post-construction',
     title: 'Post-Construction & Move-In Cleaning',
-    subtitle: 'Demonstration visual · Paint specks, cement dust & deep cabinet degreasing',
+    subtitle: 'Paint specks, cement dust & deep cabinet degreasing',
     beforeNote: 'Fine civil dust settled inside modular cabinets, window channels, light fittings, and freshly laid tiles.',
     afterNote: 'Detailed vacuuming, residue-safe tile cleaning, mirror & glass polishing, and ready-to-occupy handover.',
     visual: 'photo-cleaning' as VisualKind,

@@ -119,7 +119,7 @@ export const ConstructionPage: React.FC = () => {
               Recent Projects
             </p>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#17231C] tracking-tight mt-1">
-              Project Gallery & Before-and-After Presentation
+              Renovation Scope & Handover Showcase
             </h2>
             <p className="text-sm sm:text-base text-[#526258] mt-2 leading-relaxed">
               A look at how residential renovation scopes are structured — from initial condition through to completed handover.

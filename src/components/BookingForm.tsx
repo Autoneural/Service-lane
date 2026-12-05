@@ -164,8 +164,8 @@ export const BookingForm: React.FC<BookingFormProps> = ({ service }) => {
       <div className="pb-4 border-b border-[#E5EAE3]">
         <p className="text-xs font-semibold text-[#245B40]">
           {service.bookingModel === 'fixed' && 'Fixed-price instant booking'}
-          {service.bookingModel === 'diagnostic' && 'Model B · Diagnostic Fee + Rate Card Inspection'}
-          {service.bookingModel === 'subscription' && 'Model C · Subscription & Value Package'}
+          {service.bookingModel === 'diagnostic' && 'On-Site Inspection & Rate-Card Repair'}
+          {service.bookingModel === 'subscription' && 'Flexible Single & Recurring Plans'}
         </p>
         <div className="mt-1.5 flex items-baseline justify-between gap-2">
           <h2 className="font-display text-xl font-bold text-[#17231C]">

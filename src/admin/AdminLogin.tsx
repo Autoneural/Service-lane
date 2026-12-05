@@ -7,7 +7,7 @@ import { Button, Field, inputClass } from './components/ui';
 export const AdminLogin: React.FC = () => {
   const { user, ready, login } = useAdminAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('admin@servicelane.in');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -85,10 +85,6 @@ export const AdminLogin: React.FC = () => {
             </Button>
           </form>
         </div>
-
-        <p className="text-[11px] text-[#7A8A80] mt-4 text-center">
-          Test account: admin@servicelane.in · Admin@1234
-        </p>
       </div>
     </div>
   );

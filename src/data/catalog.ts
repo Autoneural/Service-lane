@@ -40,14 +40,14 @@ function buildSubcategory(
         ? 'Custom quotation after assessment'
         : model === 'diagnostic'
           ? demoPrice
-            ? `Demo visit fee ₹${demoPrice} · repair rate confirmed on inspection`
+            ? `Inspection fee ₹${demoPrice} · repair rate confirmed on-site`
             : 'Inspection fee & rate card confirmed on visit'
           : model === 'subscription'
             ? demoPrice
-              ? `Demo estimate from ₹${demoPrice} / slot`
+              ? `Starting at ₹${demoPrice} / slot`
               : 'Flexible plan · price to be confirmed'
             : demoPrice
-              ? `Demo estimate ₹${demoPrice}`
+              ? `₹${demoPrice}`
               : 'Price to be confirmed';
 
     const slug = `${slugify(categorySlug)}-${slugify(id)}-${slugify(raw.name)}`;
@@ -122,12 +122,12 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       {
         question: 'How does the diagnostic fee work for appliance repairs?',
         answer:
-          'For complex appliance repairs (Model B), you book an inspection visit first. After diagnosing the fault, the technician shares the estimated repair and spare-part cost before you approve any repair work.',
+          'For complex appliance repairs, you book an inspection visit first. After diagnosing the fault, the technician shares the estimated repair and spare-part cost before you approve any repair work.',
       },
       {
-        question: 'Are spare parts included in the demo estimate?',
+        question: 'Are spare parts included in the inspection fee?',
         answer:
-          'No. Listed prices are estimates for the standard scope. Any replacement components are quoted separately after inspection.',
+          'No. The listed fee covers inspection and fault diagnosis. Any replacement components are quoted separately on-site before work begins.',
       },
     ],
     subcategories: [
@@ -535,7 +535,7 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
       {
         question: 'Can I customise the number of hours and recurring schedule?',
         answer:
-          'Yes. Every service in On-Demand Domestic Help uses our Subscription & Value Package flow (Model C), allowing you to choose duration, visit count, date, time, and recurring cadence.',
+          'Yes. Every service in On-Demand Domestic Help supports flexible recurring scheduling, allowing you to choose duration, visit count, date, time, and weekly cadence.',
       },
     ],
     subcategories: [

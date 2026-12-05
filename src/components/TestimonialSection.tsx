@@ -1,5 +1,6 @@
 import React from 'react';
-import { SAMPLE_TESTIMONIALS } from '../data/demoData';
+import { ShieldCheck } from 'lucide-react';
+import { SERVICE_PILLARS } from '../data/demoData';
 
 export const TestimonialSection: React.FC = () => {
   return (
@@ -7,31 +8,32 @@ export const TestimonialSection: React.FC = () => {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold text-[#245B40]">
-            Customer Reviews
+            The ServiceLane Standard
           </p>
           <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#17231C] tracking-tight mt-1">
-            Customer Experience Examples
+            Built for Dependable Home Care
           </h2>
           <p className="text-sm sm:text-base text-[#526258] mt-2 leading-relaxed">
-            The cards below are clearly labelled sample testimonials illustrating how verified customer feedback will appear once live bookings launch.
+            Every booking and custom quotation follows structured inspection, pricing, and completion standards across all seven cities.
           </p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {SAMPLE_TESTIMONIALS.map((item) => (
-          <figure
+        {SERVICE_PILLARS.map((item) => (
+          <div
             key={item.id}
-            className="flex flex-col justify-between rounded-2xl border border-[#E5EAE3] bg-white p-6"
+            className="flex flex-col justify-between rounded-2xl border border-[#E5EAE3] bg-white p-6 space-y-4"
           >
-            <blockquote className="text-sm sm:text-[15px] text-[#17231C] leading-relaxed">
-              “{item.quote}”
-            </blockquote>
-            <figcaption className="mt-6 pt-4 border-t border-[#E5EAE3]">
-              <p className="font-display text-sm font-bold text-[#17231C]">{item.name}</p>
-              <p className="text-xs text-[#526258] mt-0.5">{item.context}</p>
-            </figcaption>
-          </figure>
+            <div className="space-y-2.5">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#245B40]">
+                <ShieldCheck className="w-4 h-4 text-[#153F2D]" aria-hidden="true" />
+                {item.tag}
+              </span>
+              <h3 className="font-display text-lg font-bold text-[#17231C]">{item.title}</h3>
+              <p className="text-sm text-[#526258] leading-relaxed">{item.description}</p>
+            </div>
+          </div>
         ))}
       </div>
     </section>

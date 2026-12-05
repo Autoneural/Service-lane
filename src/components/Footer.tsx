@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Mail, Phone, MapPin, Instagram, Facebook, Linkedin, Youtube, ShieldCheck, Globe, BadgeCheck } from 'lucide-react';
+import { Mail, Phone, MapPin, Globe, BadgeCheck } from 'lucide-react';
 import { BRAND_LOGO_URL } from '../data/media';
 
 export const Footer: React.FC = () => {
@@ -80,23 +80,6 @@ export const Footer: React.FC = () => {
                 </li>
               </ul>
             </div>
-            <div className="flex items-center gap-2 pt-2">
-              {[
-                { label: 'Instagram', icon: Instagram, to: '/contact' },
-                { label: 'Facebook', icon: Facebook, to: '/contact' },
-                { label: 'LinkedIn', icon: Linkedin, to: '/contact' },
-                { label: 'YouTube', icon: Youtube, to: '/contact' },
-              ].map(({ label, icon: Icon, to }) => (
-                <Link
-                  key={label}
-                  to={to}
-                  aria-label={`ServiceLane on ${label}`}
-                  className="p-2 rounded-lg bg-white/10 text-[#EAF2E9] hover:bg-[#F5C542] hover:text-[#17231C] transition-colors"
-                >
-                  <Icon className="w-4 h-4" />
-                </Link>
-              ))}
-            </div>
           </div>
 
           <div>
@@ -147,16 +130,7 @@ export const Footer: React.FC = () => {
 
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#EAF2E9]/70">
           <p>© {new Date().getFullYear()} ServiceLane Home Care. All rights reserved.</p>
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <p>Payments are processed securely by Razorpay.</p>
-            <Link
-              to="/admin/login"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-white/25 text-[#EAF2E9] text-xs font-semibold hover:bg-[#F5C542] hover:text-[#17231C] hover:border-[#F5C542] transition-colors"
-            >
-              <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-              Admin Console
-            </Link>
-          </div>
+          <p>Payments are processed securely by Razorpay.</p>
         </div>
       </div>
     </footer>

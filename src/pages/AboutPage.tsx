@@ -69,9 +69,9 @@ export const AboutPage: React.FC = () => {
         </div>
 
         <div className="rounded-2xl bg-[#EAF2E9] border border-[#245B40]/20 p-6 space-y-2">
-          <h2 className="font-display text-lg font-bold text-[#153F2D]">Backend Integration Readiness</h2>
+          <h2 className="font-display text-lg font-bold text-[#153F2D]">Verified Service & Quality Assurance</h2>
           <p className="text-sm text-[#153F2D]/90 leading-relaxed">
-            All cart, booking, quotation, and customer account actions are isolated behind clean service functions in the codebase so REST or GraphQL APIs and payment gateways can be plugged in without rebuilding UI workflows.
+            Every ServiceLane booking is tracked from confirmation through completion by our operations desk. Fixed-price visits include upfront GST billing, and diagnostic or custom projects proceed only after your explicit quotation approval.
           </p>
         </div>
       </section>

@@ -21,8 +21,32 @@ function findRoot(start: string): string {
 
 export const ROOT_DIR = findRoot(here);
 
-dotenv.config({ path: path.join(ROOT_DIR, '.env') });
-dotenv.config();
+const looksLikePlaceholder = (value: string) =>
+  !value || value.startsWith('MY_') || value.includes('your-') || value.includes('YOUR_') || value.includes('REPLACE_');
+
+/**
+ * Loads .env files and lets non-placeholder values override cached host
+ * environment placeholders (e.g. Hostinger hPanel updating config/.env).
+ */
+function hydrateEnv(): void {
+  const candidates = [
+    path.join(ROOT_DIR, '.env'),
+    path.resolve(ROOT_DIR, '../../config/.env'),
+  ];
+  for (const file of candidates) {
+    if (!fs.existsSync(file)) continue;
+    const parsed = dotenv.parse(fs.readFileSync(file));
+    for (const [key, value] of Object.entries(parsed)) {
+      if (!value) continue;
+      const current = process.env[key];
+      if (!current || (looksLikePlaceholder(current) && !looksLikePlaceholder(value))) {
+        process.env[key] = value;
+      }
+    }
+  }
+}
+
+hydrateEnv();
 
 function str(name: string, fallback = ''): string {
   const value = process.env[name];
@@ -48,8 +72,6 @@ export const RAZORPAY_WEBHOOK_SECRET = str('RAZORPAY_WEBHOOK_SECRET');
 /** Google Sheets bridge. Leave blank to skip the sheet sync entirely. */
 export const GOOGLE_SHEETS_WEBHOOK_URL = str('GOOGLE_SHEETS_WEBHOOK_URL');
 export const GOOGLE_SHEETS_TOKEN = str('GOOGLE_SHEETS_TOKEN');
-
-const looksLikePlaceholder = (value: string) => !value || value.startsWith('MY_') || value.includes('your-') || value.includes('YOUR_');
 
 /**
  * True when no real Razorpay credentials are configured. The API still runs the

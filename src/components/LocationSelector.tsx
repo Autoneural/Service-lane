@@ -75,6 +75,8 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({ isOpen, onCl
         </div>
 
         <div className="p-6 space-y-6 max-h-[80vh] overflow-y-auto">
+          {savedAddresses.length > 0 && (
+          <>
           <div>
             <h3 className="text-sm font-semibold text-[#17231C] mb-3">Saved Addresses</h3>
             <div className="space-y-2">
@@ -120,6 +122,8 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({ isOpen, onCl
           </div>
 
           <hr className="border-[#E5EAE3]" />
+          </>
+          )}
 
           <form onSubmit={handleApplyCustom} className="space-y-4">
             <h3 className="text-sm font-semibold text-[#17231C]">Enter City, Locality & PIN Code</h3>

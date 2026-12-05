@@ -297,6 +297,17 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
                 </Link>
               </div>
 
+              {customCleaningRequests.length === 0 ? (
+                <div className="rounded-2xl bg-white border border-[#E5EAE3] p-8 text-center space-y-3">
+                  <p className="text-sm text-[#526258]">No custom cleaning quote requests yet.</p>
+                  <Link
+                    to="/custom-cleaning"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#153F2D] text-white text-xs font-semibold"
+                  >
+                    <span>Request Custom Quote</span>
+                  </Link>
+                </div>
+              ) : (
               <div className="space-y-4">
                 {customCleaningRequests.map((req) => (
                   <article
@@ -341,6 +352,7 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
                   </article>
                 ))}
               </div>
+              )}
             </section>
           )}
 
@@ -359,6 +371,17 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
                 </Link>
               </div>
 
+              {constructionRequests.length === 0 ? (
+                <div className="rounded-2xl bg-white border border-[#E5EAE3] p-8 text-center space-y-3">
+                  <p className="text-sm text-[#526258]">No construction or renovation assessments submitted yet.</p>
+                  <Link
+                    to="/services/construction-renovation#assessment-form"
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#153F2D] text-white text-xs font-semibold"
+                  >
+                    <span>Book Free Site Assessment</span>
+                  </Link>
+                </div>
+              ) : (
               <div className="space-y-4">
                 {constructionRequests.map((proj) => (
                   <article
@@ -390,6 +413,7 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
                   </article>
                 ))}
               </div>
+              )}
             </section>
           )}
 
@@ -419,6 +443,11 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
           {activeTab === 'addresses' && (
             <section className="space-y-6">
               <h2 className="font-display text-2xl font-bold text-[#17231C]">My Saved Addresses</h2>
+              {savedAddresses.length === 0 ? (
+                <div className="rounded-2xl bg-white border border-[#E5EAE3] p-6 text-sm text-[#526258]">
+                  No saved addresses yet. Add your home or site address below for faster checkout.
+                </div>
+              ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {savedAddresses.map((addr) => (
                   <div
@@ -459,6 +488,7 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
                   </div>
                 ))}
               </div>
+              )}
 
               <form
                 onSubmit={handleAddAddress}
