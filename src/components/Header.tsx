@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
+import { EASE_OUT_EXPO } from './MotionPrimitives';
 import {
   MapPin,
   Search,
@@ -131,12 +133,16 @@ export const Header: React.FC = () => {
             >
               <ShoppingCart className="w-4 h-4" aria-hidden="true" />
               <span className="hidden sm:inline">Cart</span>
-              <span
+              <motion.span
+                key={totals.totalQuantity}
+                initial={{ scale: 0.75 }}
+                animate={{ scale: 1 }}
+                transition={{ type: 'spring', stiffness: 500, damping: 25 }}
                 data-testid="header-cart-count"
                 className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-md bg-[#F5C542] text-[#17231C] text-[11px] font-bold tabular-nums"
               >
                 {totals.totalQuantity}
-              </span>
+              </motion.span>
             </button>
 
             <button
@@ -150,23 +156,44 @@ export const Header: React.FC = () => {
           </div>
         </div>
 
-        {isSearchOpen && (
-          <div className="border-t border-[#E5EAE3] bg-[#F7F8F4] px-4 sm:px-6 py-3">
-            <div className="max-w-3xl mx-auto">
-              <SearchBar autoFocus onSelectResult={() => setIsSearchOpen(false)} />
-            </div>
-          </div>
-        )}
+        <AnimatePresence initial={false}>
+          {isSearchOpen && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+              className="overflow-hidden border-t border-[#E5EAE3] bg-[#F7F8F4]"
+            >
+              <div className="px-4 sm:px-6 py-3">
+                <div className="max-w-3xl mx-auto">
+                  <SearchBar autoFocus onSelectResult={() => setIsSearchOpen(false)} />
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
-      {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" aria-label="Mobile menu">
-          <div
-            className="fixed inset-0 bg-black/50"
-            onClick={() => setIsMobileMenuOpen(false)}
-            aria-hidden="true"
-          />
-          <div className="fixed inset-y-0 right-0 w-full max-w-xs bg-white shadow-2xl flex flex-col">
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <div className="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" aria-label="Mobile menu">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 bg-black/50 backdrop-blur-[2px]"
+              onClick={() => setIsMobileMenuOpen(false)}
+              aria-hidden="true"
+            />
+            <motion.div
+              initial={{ x: '100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '100%' }}
+              transition={{ type: 'spring', stiffness: 360, damping: 34 }}
+              className="fixed inset-y-0 right-0 w-full max-w-xs bg-white shadow-2xl flex flex-col"
+            >
             <div className="flex items-center justify-between px-5 py-4 border-b border-[#E5EAE3]">
               <img src={BRAND_LOGO_URL} alt="ServiceLane" className="h-9 w-auto" />
               <button
@@ -275,9 +302,10 @@ export const Header: React.FC = () => {
                 Contact Support
               </Link>
             </nav>
+            </motion.div>
           </div>
-        </div>
-      )}
+        )}
+      </AnimatePresence>
 
       {/* Compact Mobile Bottom Quick Navigation (keeps total sticky height <= 15% of 844px viewport) */}
       <nav

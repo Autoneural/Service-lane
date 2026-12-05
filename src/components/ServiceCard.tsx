@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { Bookmark, ArrowRight } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { ServiceItem } from '../types';
@@ -36,7 +37,7 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({ service }) => {
           : 'View & Book';
 
   return (
-    <article className="flex flex-col justify-between rounded-2xl bg-white border border-[#E5EAE3] p-5 hover:border-[#245B40]/40 hover:shadow-sm transition-all duration-200 h-full">
+    <article className="group/card flex flex-col justify-between rounded-2xl bg-white border border-[#E5EAE3] p-5 hover:-translate-y-0.5 hover:border-[#245B40]/45 hover:shadow-md hover:shadow-[#153F2D]/5 transition-all duration-300 h-full">
       <div>
         <div className="flex items-start justify-between gap-2 mb-2">
           <p className="text-xs text-[#526258] leading-snug">
@@ -44,8 +45,9 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({ service }) => {
             <span aria-hidden="true"> · </span>
             <span className="font-medium text-[#245B40]">{MODEL_LABEL[service.bookingModel]}</span>
           </p>
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.84 }}
             onClick={() => toggleSavedService(service.id, service.name)}
             aria-label={isSaved ? `Remove ${service.name} from saved services` : `Save ${service.name}`}
             aria-pressed={isSaved}
@@ -56,7 +58,7 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({ service }) => {
             }`}
           >
             <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
-          </button>
+          </motion.button>
         </div>
 
         <Link to={`/service/${service.slug}`} className="group block">
@@ -80,10 +82,10 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({ service }) => {
 
         <Link
           to={actionPath}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#153F2D] text-white text-xs font-semibold hover:bg-[#245B40] transition-colors whitespace-nowrap shrink-0"
+          className="group/btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#153F2D] text-white text-xs font-semibold hover:bg-[#245B40] active:scale-[0.97] transition-all whitespace-nowrap shrink-0"
         >
           <span>{actionLabel}</span>
-          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+          <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5" aria-hidden="true" />
         </Link>
       </div>
     </article>

@@ -1,3 +1,4 @@
+import { MotionConfig } from 'motion/react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { CartDrawer } from './components/CartDrawer';
 import { Footer } from './components/Footer';
@@ -83,7 +84,8 @@ function Storefront() {
 
 export function App() {
   return (
-    <BrowserRouter>
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
       <AppProvider>
         <ScrollToTop />
         <NotificationToast />
@@ -117,8 +119,9 @@ export function App() {
           </Route>
           <Route path="*" element={<Storefront />} />
         </Routes>
-      </AppProvider>
-    </BrowserRouter>
+        </AppProvider>
+      </BrowserRouter>
+    </MotionConfig>
   );
 }
 

@@ -15,13 +15,13 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({ category, compact = 
   return (
     <Link
       to={`/services/${category.slug}`}
-      className="group flex flex-col rounded-2xl bg-white border border-[#E5EAE3] overflow-hidden hover:-translate-y-0.5 hover:shadow-md hover:border-[#245B40]/35 transition-all duration-200 h-full"
+      className="group flex flex-col rounded-2xl bg-white border border-[#E5EAE3] overflow-hidden hover:-translate-y-1 hover:shadow-lg hover:shadow-[#153F2D]/6 hover:border-[#245B40]/40 active:scale-[0.99] transition-all duration-300 h-full"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#EAF2E9]">
         <ServiceVisual
           visual={category.visual}
           alt={category.name}
-          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
         />
       </div>
 

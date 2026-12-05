@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { ChevronDown } from 'lucide-react';
+import { EASE_OUT_EXPO } from './MotionPrimitives';
 
 interface FAQItem {
   question: string;
@@ -51,11 +53,21 @@ export const FAQSection: React.FC<FAQSectionProps> = ({
                   aria-hidden="true"
                 />
               </button>
-              {isOpen && (
-                <div className="px-6 pb-5 text-sm text-[#526258] leading-relaxed">
-                  {faq.answer}
-                </div>
-              )}
+              <AnimatePresence initial={false}>
+                {isOpen && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+                    className="overflow-hidden"
+                  >
+                    <div className="px-6 pb-5 text-sm text-[#526258] leading-relaxed">
+                      {faq.answer}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           );
         })}

@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { MapPin, X, Check, Home } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { SERVICEABLE_CITIES } from '../data/storefrontData';
+import { EASE_OUT_EXPO } from './MotionPrimitives';
 import { isValidPinCode } from '../utils/marketplace';
 
 interface LocationSelectorProps {
@@ -15,8 +17,6 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({ isOpen, onCl
   const [locality, setLocality] = useState(location.locality);
   const [pinCode, setPinCode] = useState(location.pinCode);
   const [error, setError] = useState('');
-
-  if (!isOpen) return null;
 
   const selectedCityInfo = SERVICEABLE_CITIES.find((c) => c.city === city);
 
@@ -50,13 +50,30 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({ isOpen, onCl
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="location-modal-title"
-    >
-      <div className="w-full max-w-lg rounded-2xl bg-white border border-[#E5EAE3] shadow-2xl overflow-hidden">
+    <AnimatePresence>
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="location-modal-title"
+        >
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 bg-black/50 backdrop-blur-[2px]"
+            onClick={onClose}
+            aria-hidden="true"
+          />
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 8 }}
+            transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+            className="relative z-10 w-full max-w-lg rounded-2xl bg-white border border-[#E5EAE3] shadow-2xl overflow-hidden"
+          >
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5EAE3]">
           <div className="flex items-center gap-2.5">
             <MapPin className="w-5 h-5 text-[#153F2D]" aria-hidden="true" />
@@ -220,7 +237,9 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({ isOpen, onCl
             </div>
           </form>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
   );
 };
