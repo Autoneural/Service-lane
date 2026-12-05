@@ -1,6 +1,6 @@
 import React from 'react';
 import { ShieldCheck } from 'lucide-react';
-import { SERVICE_PILLARS } from '../data/demoData';
+import { SERVICE_PILLARS } from '../data/storefrontData';
 
 export const TestimonialSection: React.FC = () => {
   return (

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { MapPin, X, Check, Home } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { SAMPLE_CITIES } from '../data/demoData';
+import { SERVICEABLE_CITIES } from '../data/storefrontData';
 import { isValidPinCode } from '../utils/marketplace';
 
 interface LocationSelectorProps {
@@ -18,11 +18,11 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({ isOpen, onCl
 
   if (!isOpen) return null;
 
-  const selectedCityInfo = SAMPLE_CITIES.find((c) => c.city === city);
+  const selectedCityInfo = SERVICEABLE_CITIES.find((c) => c.city === city);
 
   const handleCityChange = (nextCity: string) => {
     setCity(nextCity);
-    const match = SAMPLE_CITIES.find((c) => c.city === nextCity);
+    const match = SERVICEABLE_CITIES.find((c) => c.city === nextCity);
     if (match) {
       setLocality(match.localities[0]);
       setPinCode(match.defaultPin);
@@ -138,7 +138,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({ isOpen, onCl
                 onChange={(e) => handleCityChange(e.target.value)}
                 className="w-full rounded-xl border border-[#E5EAE3] bg-white px-3.5 py-2.5 text-sm text-[#17231C] focus:border-[#153F2D] focus:outline-none"
               >
-                {SAMPLE_CITIES.map((c) => (
+                {SERVICEABLE_CITIES.map((c) => (
                   <option key={c.city} value={c.city}>
                     {c.city}
                   </option>

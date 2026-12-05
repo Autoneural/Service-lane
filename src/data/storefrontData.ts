@@ -1,6 +1,6 @@
 import { VisualKind } from '../types';
 
-export const SAMPLE_CITIES = [
+export const SERVICEABLE_CITIES = [
   { city: 'Kolkata', localities: ['Salt Lake', 'Ballygunge', 'New Town', 'Alipore'], defaultPin: '700064' },
   { city: 'Bengaluru', localities: ['Indiranagar', 'Koramangala', 'Whitefield', 'Jayanagar', 'HSR Layout'], defaultPin: '560038' },
   { city: 'Mumbai', localities: ['Bandra West', 'Powai', 'Andheri West', 'Lower Parel', 'Juhu'], defaultPin: '400050' },
@@ -129,70 +129,66 @@ export const HOME_FAQS = [
   {
     question: 'How can I reschedule or cancel a booking?',
     answer:
-      'Visit My Bookings inside your Customer Dashboard to view submitted bookings, update status, or request a cancellation or reschedule.',
+      'Visit My Bookings or Track Your Booking with your reference number and mobile number to view status or cancel eligible bookings.',
   },
   {
     question: 'How do I contact ServiceLane support?',
     answer:
-      'Use the Contact Us page or the Support tab inside your Customer Account to submit an inquiry. Our phone number and email are listed in the footer.',
+      'Use the Contact Us page or write to official.servicelane15@gmail.com. Our phone number and email are listed in the footer.',
   },
 ];
 
-export interface DemoProjectShowcase {
+export interface RenovationCapability {
   id: string;
   label: string;
   title: string;
   scope: string;
-  beforeSummary: string;
-  afterSummary: string;
+  deliverables: string;
   visual: VisualKind;
 }
 
-export const CONSTRUCTION_DEMO_PROJECTS: DemoProjectShowcase[] = [
+export const RENOVATION_CAPABILITIES: RenovationCapability[] = [
   {
-    id: 'demo-proj-kitchen',
+    id: 'scope-kitchen',
     label: 'Project Scope · Kitchen Renovation',
-    title: 'Open-Layout Stone & Oak Kitchen Remodel',
+    title: 'Open-Layout Stone & Modular Kitchen Remodel',
     scope: 'Civil re-piping, backsplash tiling, stone countertop fabrication, cabinetry fit-out, and lighting upgrade.',
-    beforeSummary: 'Dated tiled counter with constrained utility flow, leaking under-sink traps, and uneven wall plaster.',
-    afterSummary: 'Re-levelled floor, concealed plumbing points, monolithic quartz island, warm modular carpentry, and task lighting.',
+    deliverables: 'Re-levelled floor, concealed plumbing points, stone counter installation, modular carpentry, and task lighting.',
     visual: 'photo-construction',
   },
   {
-    id: 'demo-proj-villa',
+    id: 'scope-villa',
     label: 'Project Scope · Complete Home Refresh',
     title: 'Multi-Floor Residence Flooring, Paint & Waterproofing',
     scope: 'Terrace waterproofing, interior wall putty & emulsion painting, marble polishing, and electrical panel upgrade.',
-    beforeSummary: 'Monsoon damp patches near terrace ceiling, dull stone flooring, and outdated switchboards across two floors.',
-    afterSummary: 'Treated damp walls with waterproof coat, freshly painted matte finishes, restored marble sheen, and modular panels.',
+    deliverables: 'Waterproof terrace treatment, fresh matte finishes, restored stone sheen, and upgraded modular switchboards.',
     visual: 'photo-painting',
   },
   {
-    id: 'demo-proj-living',
+    id: 'scope-living',
     label: 'Project Scope · Interior Fit-out & Lighting',
     title: 'Living & Dining Electrical, Paneling & Finishing Upgrade',
     scope: 'Concealed conduit wiring, decorative slatted wood wall paneling, recessed LED lighting, and ceiling repainting.',
-    beforeSummary: 'Exposed surface cables, mismatched wall fixtures, and limited socket outlets in living zones.',
-    afterSummary: 'Flush modular switches, warm linear architectural lighting, timber wall accent panel, and balanced room brightness.',
+    deliverables: 'Flush modular switches, linear architectural lighting, timber wall accent paneling, and balanced room illumination.',
     visual: 'photo-electrician',
   },
 ];
 
-export const CUSTOM_CLEANING_SHOWCASE = [
+export const CUSTOM_CLEANING_PACKAGES = [
   {
     id: 'cc-villa',
     title: 'Bungalows & Independent Villas',
     subtitle: 'Multi-zone marble, glass & upholstery scope',
-    beforeNote: 'Dust accumulation across double-height glass, balconies, outdoor pathways, and multiple bedrooms.',
-    afterNote: 'Room-by-room machine floor scrubbing, window descaling, sofa extraction, and sanitised living zones.',
+    details:
+      'Room-by-room machine floor scrubbing, high-glass descaling, balcony & patio washing, upholstery extraction, and sanitised living zones.',
     visual: 'photo-villa' as VisualKind,
   },
   {
     id: 'cc-post-construction',
     title: 'Post-Construction & Move-In Cleaning',
     subtitle: 'Paint specks, cement dust & deep cabinet degreasing',
-    beforeNote: 'Fine civil dust settled inside modular cabinets, window channels, light fittings, and freshly laid tiles.',
-    afterNote: 'Detailed vacuuming, residue-safe tile cleaning, mirror & glass polishing, and ready-to-occupy handover.',
+    details:
+      'Detailed HEPA vacuuming inside modular cabinets and window channels, residue-safe tile cleaning, mirror & glass polishing, and move-in handover.',
     visual: 'photo-cleaning' as VisualKind,
   },
 ];

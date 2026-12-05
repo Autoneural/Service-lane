@@ -7,7 +7,7 @@ import {
   CONSTRUCTION_BUDGET_RANGES,
   CONSTRUCTION_PROJECT_TYPES,
   PROPERTY_TYPES,
-} from '../data/demoData';
+} from '../data/storefrontData';
 import { ConstructionQuoteFormData, ConstructionQuoteRequest } from '../types';
 import { validateConstructionForm } from '../utils/marketplace';
 import { ImageUploader } from './ImageUploader';

@@ -4,12 +4,11 @@ import { FAQSection } from '../components/FAQSection';
 import { QuoteRequestForm } from '../components/QuoteRequestForm';
 import { ServiceVisual } from '../components/SafeImage';
 import { getCategoryBySlug } from '../data/catalog';
-import { CONSTRUCTION_DEMO_PROJECTS } from '../data/demoData';
+import { RENOVATION_CAPABILITIES } from '../data/storefrontData';
 
 export const ConstructionPage: React.FC = () => {
   const category = getCategoryBySlug('construction-renovation');
   const [selectedProjectType, setSelectedProjectType] = useState('Complete Home Renovation');
-  const [beforeAfterView, setBeforeAfterView] = useState<Record<string, 'before' | 'after'>>({});
 
   if (!category) return null;
 
@@ -127,60 +126,33 @@ export const ConstructionPage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            {CONSTRUCTION_DEMO_PROJECTS.map((proj) => {
-              const mode = beforeAfterView[proj.id] ?? 'after';
-              return (
-                <article
-                  key={proj.id}
-                  className="rounded-2xl bg-white border border-[#E5EAE3] overflow-hidden flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="relative aspect-[16/10] bg-[#EAF2E9]">
-                      <ServiceVisual
-                        visual={proj.visual}
-                        alt={proj.title}
-                        className={`w-full h-full object-cover transition-all duration-300 ${
-                          mode === 'before' ? 'grayscale contrast-90 brightness-90' : ''
-                        }`}
-                      />
-                      <div className="absolute bottom-3 left-3 flex items-center gap-1 p-1 rounded-lg bg-black/75 backdrop-blur-sm">
-                        <button
-                          type="button"
-                          onClick={() => setBeforeAfterView((prev) => ({ ...prev, [proj.id]: 'before' }))}
-                          className={`px-2.5 py-1 rounded text-xs font-semibold transition-colors ${
-                            mode === 'before' ? 'bg-[#F5C542] text-[#17231C]' : 'text-white hover:text-[#F5C542]'
-                          }`}
-                        >
-                          Before Scope
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setBeforeAfterView((prev) => ({ ...prev, [proj.id]: 'after' }))}
-                          className={`px-2.5 py-1 rounded text-xs font-semibold transition-colors ${
-                            mode === 'after' ? 'bg-[#F5C542] text-[#17231C]' : 'text-white hover:text-[#F5C542]'
-                          }`}
-                        >
-                          Target Finish
-                        </button>
-                      </div>
-                    </div>
+            {RENOVATION_CAPABILITIES.map((proj) => (
+              <article
+                key={proj.id}
+                className="rounded-2xl bg-white border border-[#E5EAE3] overflow-hidden flex flex-col justify-between"
+              >
+                <div>
+                  <div className="aspect-[16/10] bg-[#EAF2E9]">
+                    <ServiceVisual
+                      visual={proj.visual}
+                      alt={proj.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
 
-                    <div className="p-5 space-y-3">
-                      <p className="text-xs font-semibold text-[#245B40]">{proj.label}</p>
-                      <h3 className="font-display text-lg font-bold text-[#17231C]">{proj.title}</h3>
-                      <p className="text-xs text-[#526258] leading-relaxed">{proj.scope}</p>
+                  <div className="p-5 space-y-3">
+                    <p className="text-xs font-semibold text-[#245B40]">{proj.label}</p>
+                    <h3 className="font-display text-lg font-bold text-[#17231C]">{proj.title}</h3>
+                    <p className="text-xs text-[#526258] leading-relaxed">{proj.scope}</p>
 
-                      <div className="rounded-xl bg-[#F7F8F4] border border-[#E5EAE3] p-3.5 text-xs text-[#17231C] leading-relaxed">
-                        <span className="font-semibold text-[#153F2D] block mb-1">
-                          {mode === 'before' ? 'Initial Site Condition:' : 'Post-Renovation Outcome:'}
-                        </span>
-                        {mode === 'before' ? proj.beforeSummary : proj.afterSummary}
-                      </div>
+                    <div className="rounded-xl bg-[#F7F8F4] border border-[#E5EAE3] p-3.5 text-xs text-[#17231C] leading-relaxed">
+                      <span className="font-semibold text-[#153F2D] block mb-1">Typical Deliverables:</span>
+                      {proj.deliverables}
                     </div>
                   </div>
-                </article>
-              );
-            })}
+                </div>
+              </article>
+            ))}
           </div>
         </section>
 

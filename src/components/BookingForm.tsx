@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Calendar, Clock, MapPin, Minus, Plus, Info, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { PAINT_BRANDS, TIME_SLOTS } from '../data/demoData';
+import { PAINT_BRANDS, TIME_SLOTS } from '../data/storefrontData';
 import { ServiceItem } from '../types';
 import { formatINR } from '../utils/marketplace';
 

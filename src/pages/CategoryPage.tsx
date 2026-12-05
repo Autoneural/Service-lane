@@ -6,7 +6,7 @@ import { FAQSection } from '../components/FAQSection';
 import { ServiceVisual } from '../components/SafeImage';
 import { ServiceGrid } from '../components/ServiceGrid';
 import { getCategoryBySlug, SERVICE_CATEGORIES } from '../data/catalog';
-import { PAINT_BRANDS } from '../data/demoData';
+import { PAINT_BRANDS } from '../data/storefrontData';
 import { BookingModel } from '../types';
 
 interface CategoryPageProps {

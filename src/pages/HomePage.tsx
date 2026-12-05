@@ -9,7 +9,7 @@ import { SearchBar } from '../components/SearchBar';
 import { ServiceCard } from '../components/ServiceCard';
 import { TestimonialSection } from '../components/TestimonialSection';
 import { POPULAR_SERVICES, SERVICE_CATEGORIES } from '../data/catalog';
-import { HOME_FAQS } from '../data/demoData';
+import { HOME_FAQS } from '../data/storefrontData';
 
 const HOW_IT_WORKS = [
   {

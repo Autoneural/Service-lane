@@ -7,10 +7,10 @@ import { useApp } from '../context/AppContext';
 import { storefront } from '../services/api';
 import {
   CUSTOM_CLEANING_OPTIONS,
-  CUSTOM_CLEANING_SHOWCASE,
+  CUSTOM_CLEANING_PACKAGES,
   PROPERTY_TYPES,
   TIME_SLOTS,
-} from '../data/demoData';
+} from '../data/storefrontData';
 import { CustomCleaningFormData, CustomCleaningRequest } from '../types';
 import { validateCustomCleaningStep } from '../utils/marketplace';
 
@@ -31,7 +31,6 @@ export const CustomCleaningPage: React.FC = () => {
   const [submittedRequest, setSubmittedRequest] = useState<CustomCleaningRequest | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
-  const [beforeAfter, setBeforeAfter] = useState<Record<string, 'before' | 'after'>>({});
 
   const [formData, setFormData] = useState<CustomCleaningFormData>({
     fullName: user?.name ?? '',
@@ -912,57 +911,30 @@ export const CustomCleaningPage: React.FC = () => {
               Large Property Cleaning Scenarios
             </h2>
             <p className="text-sm sm:text-base text-[#526258] mt-2">
-              Toggle between typical pre-cleaning site conditions and the finished outcome.
+              Structured multi-crew cleaning tailored to large floorplans, high glass, and post-renovation handovers.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {CUSTOM_CLEANING_SHOWCASE.map((item) => {
-              const mode = beforeAfter[item.id] ?? 'after';
-              return (
-                <div
-                  key={item.id}
-                  className="rounded-2xl bg-white border border-[#E5EAE3] overflow-hidden"
-                >
-                  <div className="relative aspect-[16/10] bg-[#EAF2E9]">
-                    <ServiceVisual
-                      visual={item.visual}
-                      alt={item.title}
-                      className={`w-full h-full object-cover transition-all duration-300 ${
-                        mode === 'before' ? 'grayscale brightness-90' : ''
-                      }`}
-                    />
-                    <div className="absolute bottom-3 left-3 flex items-center gap-1 p-1 rounded-lg bg-black/75">
-                      <button
-                        type="button"
-                        onClick={() => setBeforeAfter((p) => ({ ...p, [item.id]: 'before' }))}
-                        className={`px-3 py-1 rounded text-xs font-semibold ${
-                          mode === 'before' ? 'bg-[#F5C542] text-[#17231C]' : 'text-white'
-                        }`}
-                      >
-                        Before Condition
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setBeforeAfter((p) => ({ ...p, [item.id]: 'after' }))}
-                        className={`px-3 py-1 rounded text-xs font-semibold ${
-                          mode === 'after' ? 'bg-[#F5C542] text-[#17231C]' : 'text-white'
-                        }`}
-                      >
-                        After Cleaning
-                      </button>
-                    </div>
-                  </div>
-                  <div className="p-6 space-y-2">
-                    <p className="text-xs font-semibold text-[#245B40]">{item.subtitle}</p>
-                    <h3 className="font-display text-xl font-bold text-[#17231C]">{item.title}</h3>
-                    <p className="text-sm text-[#526258] leading-relaxed">
-                      {mode === 'before' ? item.beforeNote : item.afterNote}
-                    </p>
-                  </div>
+            {CUSTOM_CLEANING_PACKAGES.map((item) => (
+              <div
+                key={item.id}
+                className="rounded-2xl bg-white border border-[#E5EAE3] overflow-hidden"
+              >
+                <div className="aspect-[16/10] bg-[#EAF2E9]">
+                  <ServiceVisual
+                    visual={item.visual}
+                    alt={item.title}
+                    className="w-full h-full object-cover"
+                  />
                 </div>
-              );
-            })}
+                <div className="p-6 space-y-2">
+                  <p className="text-xs font-semibold text-[#245B40]">{item.subtitle}</p>
+                  <h3 className="font-display text-xl font-bold text-[#17231C]">{item.title}</h3>
+                  <p className="text-sm text-[#526258] leading-relaxed">{item.details}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </section>
       </div>

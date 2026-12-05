@@ -1,5 +1,5 @@
 import { ALL_SERVICES, SERVICE_CATEGORIES, getServiceBySlug } from '../src/data/catalog';
-import { SAMPLE_CITIES } from '../src/data/demoData';
+import { SERVICEABLE_CITIES } from '../src/data/storefrontData';
 import type { ServiceCategory, ServiceItem } from '../src/types';
 import { all } from './db';
 import { toPaise } from './util';
@@ -80,4 +80,4 @@ export function catalogWithOverrides(): ServiceCategory[] {
     })),
   }));
 }
-export { SAMPLE_CITIES };
+export { SERVICEABLE_CITIES };

@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { catalogWithOverrides, findService, listServices, SAMPLE_CITIES } from '../catalog';
+import { catalogWithOverrides, findService, listServices, SERVICEABLE_CITIES } from '../catalog';
 import { publicConfig } from '../settings';
 import { ok } from '../util';
 
@@ -15,7 +15,7 @@ publicRouter.get('/config', (_req, res) => {
 
 /** Full storefront catalogue with admin price overrides applied. */
 publicRouter.get('/catalog', (_req, res) => {
-  ok(res, { categories: catalogWithOverrides(), cities: SAMPLE_CITIES, serviceCount: listServices().length });
+  ok(res, { categories: catalogWithOverrides(), cities: SERVICEABLE_CITIES, serviceCount: listServices().length });
 });
 
 publicRouter.get('/services/:slug', (req, res) => {

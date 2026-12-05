@@ -73,11 +73,7 @@ export const RAZORPAY_WEBHOOK_SECRET = str('RAZORPAY_WEBHOOK_SECRET');
 export const GOOGLE_SHEETS_WEBHOOK_URL = str('GOOGLE_SHEETS_WEBHOOK_URL');
 export const GOOGLE_SHEETS_TOKEN = str('GOOGLE_SHEETS_TOKEN');
 
-/**
- * True when no real Razorpay credentials are configured. The API still runs the
- * full order -> verify -> capture -> refund lifecycle, but against locally
- * generated ids so the CRM and admin panel can be demoed end to end.
- */
+/** True when no real Razorpay credentials are configured (local test mode). */
 export const SIMULATE_PAYMENTS = looksLikePlaceholder(RAZORPAY_KEY_ID) || looksLikePlaceholder(RAZORPAY_KEY_SECRET);
 
 export const CURRENCY = 'INR';

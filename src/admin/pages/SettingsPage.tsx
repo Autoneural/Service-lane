@@ -186,7 +186,7 @@ export const AdminSettingsPage: React.FC = () => {
                   <p>
                     {paymentMode === 'live'
                       ? 'Customers are charged through Razorpay and payments verify against real signatures.'
-                      : 'Payments run in simulation: orders are created locally, checkout is stubbed, and the whole flow is demoable end to end.'}
+                      : 'Test mode is active because live Razorpay keys are not set in the server environment.'}
                   </p>
                 </div>
               )}
