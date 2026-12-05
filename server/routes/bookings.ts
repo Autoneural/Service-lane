@@ -60,12 +60,22 @@ function normaliseMobile(mobile: unknown): string {
   return String(mobile).replace(/\D/g, '').slice(-10);
 }
 
+function nonEmpty(value: unknown): string | null {
+  const s = String(value ?? '').trim();
+  return s ? s : null;
+}
+
 async function upsertCustomer(input: CreateBookingBody['customer']): Promise<CustomerRow> {
   const mobile = normaliseMobile(input.mobile);
   if (mobile.length !== 10) throw badRequest('A valid 10-digit mobile number is required');
 
   const existing = await get<CustomerRow>('SELECT * FROM customers WHERE mobile = ?', [mobile]);
   const now = nowIso();
+  const email = nonEmpty(input.email);
+  const city = nonEmpty(input.city);
+  const locality = nonEmpty(input.locality);
+  const pinCode = nonEmpty(input.pinCode);
+  const addressLine = nonEmpty(input.addressLine);
 
   if (existing) {
     await run(
@@ -73,11 +83,11 @@ async function upsertCustomer(input: CreateBookingBody['customer']): Promise<Cus
        pin_code = COALESCE(?, pin_code), address_line = COALESCE(?, address_line), updated_at = ? WHERE id = ?`,
       [
         input.name.trim(),
-        input.email?.trim() ?? null,
-        input.city ?? null,
-        input.locality ?? null,
-        input.pinCode ?? null,
-        input.addressLine ?? null,
+        email,
+        city,
+        locality,
+        pinCode,
+        addressLine,
         now,
         existing.id,
       ],
@@ -89,7 +99,7 @@ async function upsertCustomer(input: CreateBookingBody['customer']): Promise<Cus
   await run(
     `INSERT INTO customers (id, name, email, mobile, city, locality, pin_code, address_line, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [id, input.name.trim(), input.email?.trim() ?? null, mobile, input.city ?? null, input.locality ?? null, input.pinCode ?? null, input.addressLine ?? null, now, now],
+    [id, input.name.trim(), email, mobile, city, locality, pinCode, addressLine, now, now],
   );
   return (await get<CustomerRow>('SELECT * FROM customers WHERE id = ?', [id])) as CustomerRow;
 }

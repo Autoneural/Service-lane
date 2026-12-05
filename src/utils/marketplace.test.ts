@@ -26,7 +26,6 @@ test('catalog includes all 8 categories and complete service inventory', () => {
     'construction-renovation',
   ]);
 
-  // Verify every single category has all expected service counts from the catalog PDF
   const counts = Object.fromEntries(
     SERVICE_CATEGORIES.map((cat) => [
       cat.slug,
@@ -44,7 +43,6 @@ test('catalog includes all 8 categories and complete service inventory', () => {
   assert.equal(counts['construction-renovation'], 14);
   assert.equal(ALL_SERVICES.length, 341);
 
-  // Verify all service slugs are unique
   const uniqueSlugs = new Set(ALL_SERVICES.map((s) => s.slug));
   assert.equal(uniqueSlugs.size, ALL_SERVICES.length);
 });

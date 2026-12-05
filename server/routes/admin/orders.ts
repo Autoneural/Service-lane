@@ -12,7 +12,7 @@ import {
   paymentDTO,
 } from '../../dto';
 import { paymentsForBooking } from '../../paymentService';
-import { badRequest, notFound, ok, nowIso } from '../../util';
+import { badRequest, newId, notFound, nowIso, ok } from '../../util';
 import { logActivity } from '../../activity';
 import { requireAuth } from '../../auth';
 import { syncBookingToSheet } from '../../googleSheets';
@@ -30,6 +30,13 @@ async function findBooking(idOrReference: string): Promise<BookingRow | undefine
 }
 
 const PAYMENT_STATUSES = ['unpaid', 'pending', 'paid', 'partially_refunded', 'refunded', 'failed'];
+
+function parseDateBoundary(raw: string, endOfDay: boolean): string {
+  const iso = `${raw.trim()}T${endOfDay ? '23:59:59.999' : '00:00:00.000'}Z`;
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) throw badRequest(`Invalid date filter: ${raw}`);
+  return parsed.toISOString();
+}
 
 interface ListQuery {
   status?: string;
@@ -60,15 +67,15 @@ adminOrdersRouter.get('/', requireAuth, async (req, res, next) => {
     }
     if (query.from) {
       where.push('b.created_at >= ?');
-      params.push(new Date(`${query.from}T00:00:00.000Z`).toISOString());
+      params.push(parseDateBoundary(query.from, false));
     }
     if (query.to) {
       where.push('b.created_at <= ?');
-      params.push(new Date(`${query.to}T23:59:59.999Z`).toISOString());
+      params.push(parseDateBoundary(query.to, true));
     }
     if (query.q) {
-      where.push('(b.reference_number LIKE ? OR c.name LIKE ? OR c.mobile LIKE ? OR c.email LIKE ?)');
-      const like = `%${query.q}%`;
+      where.push("(LOWER(b.reference_number) LIKE LOWER(?) OR LOWER(c.name) LIKE LOWER(?) OR c.mobile LIKE ? OR LOWER(COALESCE(c.email, '')) LIKE LOWER(?))");
+      const like = `%${query.q.trim()}%`;
       params.push(like, like, like, like);
     }
 
@@ -220,7 +227,7 @@ adminOrdersRouter.post('/:id/notes', requireAuth, async (req, res, next) => {
     if (!booking) throw notFound('Booking not found');
 
     await run('INSERT INTO notes (id, entity_type, entity_id, author_id, author_name, body, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)', [
-      `note_${Date.now()}${Math.random().toString(36).slice(2, 8)}`,
+      newId('note'),
       'booking',
       booking.id,
       req.user?.id ?? null,

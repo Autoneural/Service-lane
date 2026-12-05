@@ -29,6 +29,7 @@ const looksLikePlaceholder = (value: string) =>
  * environment placeholders (e.g. Hostinger hPanel updating config/.env).
  */
 function hydrateEnv(): void {
+  if (process.env.NODE_ENV === 'test') return;
   const candidates = [
     path.join(ROOT_DIR, '.env'),
     path.resolve(ROOT_DIR, '../../config/.env'),

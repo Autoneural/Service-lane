@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { all, get, run } from '../../db';
 import type { BookingRow, CustomerRow, LeadRow, NoteRow, PaymentRow, TaskRow } from '../../dto';
-import { bookingDTO, customerDTO, leadDTO, noteDTO, paymentDTO, taskDTO, LEAD_STAGES } from '../../dto';
+import { BOOKING_SELECT, bookingDTO, customerDTO, leadDTO, noteDTO, paymentDTO, taskDTO, LEAD_STAGES } from '../../dto';
 import { syncLeadToSheet } from '../../googleSheets';
 import { badRequest, notFound, ok, toPaise, nowIso, newId } from '../../util';
 import { logActivity } from '../../activity';
@@ -10,10 +10,6 @@ import { requireAuth } from '../../auth';
 export const adminCrmRouter = Router();
 
 const NOTE_ENTITIES = ['lead', 'customer', 'booking'] as const;
-
-function noteId(): string {
-  return `note_${Date.now()}${Math.random().toString(36).slice(2, 8)}`;
-}
 
 adminCrmRouter.get('/leads', requireAuth, async (req, res, next) => {
   try {
@@ -37,8 +33,8 @@ adminCrmRouter.get('/leads', requireAuth, async (req, res, next) => {
       params.push(assignedTo);
     }
     if (q) {
-      where.push('(l.reference_number LIKE ? OR l.name LIKE ? OR l.mobile LIKE ? OR l.email LIKE ?)');
-      const like = `%${q}%`;
+      where.push("(LOWER(l.reference_number) LIKE LOWER(?) OR LOWER(COALESCE(l.name, '')) LIKE LOWER(?) OR COALESCE(l.mobile, '') LIKE ? OR LOWER(COALESCE(l.email, '')) LIKE LOWER(?))");
+      const like = `%${q.trim()}%`;
       params.push(like, like, like, like);
     }
 
@@ -46,9 +42,9 @@ adminCrmRouter.get('/leads', requireAuth, async (req, res, next) => {
     const totalRow = await get<{ n: number }>(`SELECT COUNT(*) AS n FROM leads l ${whereSql}`, params);
     const total = Number(totalRow?.n ?? 0);
 
-    const rows = await all<LeadRow & { note_count: number }>(
+    const rows = await all<LeadRow>(
       `SELECT l.*, u.name AS assignee_name,
-            (SELECT COUNT(*) FROM notes n WHERE n.entity_type = 'lead' AND n.entity_id = l.id) AS note_count
+            (SELECT COUNT(*) FROM notes n WHERE n.entity_type = 'lead' AND n.entity_id = l.id) AS notes_count
      FROM leads l LEFT JOIN users u ON u.id = l.assigned_to
      ${whereSql}
      ORDER BY l.updated_at DESC LIMIT ? OFFSET ?`,
@@ -79,7 +75,7 @@ adminCrmRouter.get('/leads/:id', requireAuth, async (req, res, next) => {
     const tasks = await all<TaskRow>("SELECT * FROM tasks WHERE entity_type = 'lead' AND entity_id = ? ORDER BY status ASC, created_at DESC", [lead.id]);
     const customer = lead.customer_id ? await get<CustomerRow>('SELECT * FROM customers WHERE id = ?', [lead.customer_id]) : undefined;
     const bookings = lead.customer_id
-      ? await all<BookingRow>(`SELECT b.* FROM bookings b WHERE b.customer_id = ? ORDER BY b.created_at DESC LIMIT 10`, [lead.customer_id])
+      ? await all<BookingRow>(`SELECT ${BOOKING_SELECT} FROM bookings b JOIN customers c ON c.id = b.customer_id WHERE b.customer_id = ? ORDER BY b.created_at DESC LIMIT 10`, [lead.customer_id])
       : [];
 
     ok(res, {
@@ -173,7 +169,7 @@ adminCrmRouter.post('/leads/:id/notes', requireAuth, async (req, res, next) => {
     if (!lead) throw notFound('Lead not found');
 
     await run('INSERT INTO notes (id, entity_type, entity_id, author_id, author_name, body, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)', [
-      noteId(),
+      newId('note'),
       'lead',
       lead.id,
       req.user?.id ?? null,
@@ -311,8 +307,8 @@ adminCrmRouter.get('/customers', requireAuth, async (req, res, next) => {
     const where: string[] = [];
     const params: (string | number)[] = [];
     if (q) {
-      where.push('(c.name LIKE ? OR c.mobile LIKE ? OR c.email LIKE ? OR c.city LIKE ?)');
-      const like = `%${q}%`;
+      where.push("(LOWER(c.name) LIKE LOWER(?) OR c.mobile LIKE ? OR LOWER(COALESCE(c.email, '')) LIKE LOWER(?) OR LOWER(COALESCE(c.city, '')) LIKE LOWER(?))");
+      const like = `%${q.trim()}%`;
       params.push(like, like, like, like);
     }
     const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
@@ -342,7 +338,7 @@ adminCrmRouter.get('/customers/:id', requireAuth, async (req, res, next) => {
     const customer = await get<CustomerRow>('SELECT * FROM customers WHERE id = ?', [req.params.id]);
     if (!customer) throw notFound('Customer not found');
 
-    const bookings = await all<BookingRow>('SELECT * FROM bookings WHERE customer_id = ? ORDER BY created_at DESC', [customer.id]);
+    const bookings = await all<BookingRow>(`SELECT ${BOOKING_SELECT} FROM bookings b JOIN customers c ON c.id = b.customer_id WHERE b.customer_id = ? ORDER BY b.created_at DESC`, [customer.id]);
     const leads = await all<LeadRow>('SELECT * FROM leads WHERE customer_id = ? ORDER BY created_at DESC', [customer.id]);
     const payments = await all<PaymentRow>(
       `SELECT p.*, b.reference_number, c.name AS customer_name
@@ -377,7 +373,7 @@ adminCrmRouter.post('/customers/:id/notes', requireAuth, async (req, res, next) 
     if (!customer) throw notFound('Customer not found');
 
     await run('INSERT INTO notes (id, entity_type, entity_id, author_id, author_name, body, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)', [
-      noteId(),
+      newId('note'),
       'customer',
       customer.id,
       req.user?.id ?? null,

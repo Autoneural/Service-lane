@@ -24,8 +24,8 @@ adminPaymentsRouter.get('/', requireAuth, async (req, res, next) => {
       params.push(status);
     }
     if (q) {
-      where.push('(p.razorpay_payment_id LIKE ? OR p.razorpay_order_id LIKE ? OR b.reference_number LIKE ? OR c.name LIKE ?)');
-      const like = `%${q}%`;
+      where.push("(LOWER(COALESCE(p.razorpay_payment_id, '')) LIKE LOWER(?) OR LOWER(COALESCE(p.razorpay_order_id, '')) LIKE LOWER(?) OR LOWER(b.reference_number) LIKE LOWER(?) OR LOWER(c.name) LIKE LOWER(?))");
+      const like = `%${q.trim()}%`;
       params.push(like, like, like, like);
     }
 

@@ -5,6 +5,8 @@ import { SMTP_FROM, SMTP_HOST, SMTP_PASS, SMTP_PORT, SMTP_REPLY_TO, SMTP_USER } 
 
 export type OtpPurpose = 'login' | 'signup' | 'reset';
 
+export const testMailOutbox: Array<{ to: string; subject: string; text: string }> = [];
+
 function createTransport(): Mail | null {
   if (SMTP_HOST && SMTP_USER && SMTP_PASS) {
     return nodemailer.createTransport({
@@ -48,13 +50,18 @@ export function emailDeliveryAvailable(): boolean {
 }
 
 export async function sendOtpEmail(to: string, code: string, purpose: OtpPurpose): Promise<void> {
+  const copy = COPY[purpose];
+  const text = `${copy.heading}\n\n${copy.intro}\n\nVerification code: ${code}\n\nThis code expires in 10 minutes. If you did not request this, you can safely ignore this email.\n\nServiceLane Home Care\n${SMTP_REPLY_TO}`;
+
+  if (process.env.NODE_ENV === 'test') {
+    testMailOutbox.push({ to, subject: copy.subject, text });
+    return;
+  }
+
   const transport = createTransport();
   if (!transport) {
     throw new Error('Email delivery is not configured on this server.');
   }
-
-  const copy = COPY[purpose];
-  const text = `${copy.heading}\n\n${copy.intro}\n\nVerification code: ${code}\n\nThis code expires in 10 minutes. If you did not request this, you can safely ignore this email.\n\nServiceLane Home Care\n${SMTP_REPLY_TO}`;
 
   const html = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background:#F7F8F4; padding:32px 16px; color:#17231C;">

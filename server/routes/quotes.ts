@@ -14,18 +14,27 @@ function normaliseMobile(mobile: string): string {
   return mobile.replace(/\D/g, '').slice(-10);
 }
 
+function nonEmpty(value: unknown): string | null {
+  const s = String(value ?? '').trim();
+  return s ? s : null;
+}
+
 async function upsertCustomer(input: { name: string; mobile: string; email?: string; city?: string; locality?: string; pinCode?: string }): Promise<CustomerRow> {
   const mobile = normaliseMobile(input.mobile);
   if (mobile.length !== 10) throw badRequest('A valid 10-digit mobile number is required');
   const now = nowIso();
+  const email = nonEmpty(input.email);
+  const city = nonEmpty(input.city);
+  const locality = nonEmpty(input.locality);
+  const pinCode = nonEmpty(input.pinCode);
   const existing = await get<CustomerRow>('SELECT * FROM customers WHERE mobile = ?', [mobile]);
   if (existing) {
     await run('UPDATE customers SET name = ?, email = COALESCE(?, email), city = COALESCE(?, city), locality = COALESCE(?, locality), pin_code = COALESCE(?, pin_code), updated_at = ? WHERE id = ?', [
       input.name.trim(),
-      input.email ?? null,
-      input.city ?? null,
-      input.locality ?? null,
-      input.pinCode ?? null,
+      email,
+      city,
+      locality,
+      pinCode,
       now,
       existing.id,
     ]);
@@ -35,11 +44,11 @@ async function upsertCustomer(input: { name: string; mobile: string; email?: str
   await run('INSERT INTO customers (id, name, email, mobile, city, locality, pin_code, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)', [
     id,
     input.name.trim(),
-    input.email ?? null,
+    email,
     mobile,
-    input.city ?? null,
-    input.locality ?? null,
-    input.pinCode ?? null,
+    city,
+    locality,
+    pinCode,
     now,
     now,
   ]);
