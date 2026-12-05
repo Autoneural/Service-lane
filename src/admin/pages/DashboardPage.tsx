@@ -191,8 +191,8 @@ export const AdminDashboardPage: React.FC = () => {
       </div>
 
       <p className="text-[11px] text-[#9AA79F]">
-        {kpis.simulatedPayments} payments processed in test mode · refunds to date {formatINR(kpis.refundedPaise)} ·{' '}
-        {PAYMENT_STATUS_LABELS.paid} bookings {kpis.orders30d} (30d)
+        {kpis.simulatedPayments > 0 ? `${kpis.simulatedPayments} simulated payments · ` : ''}
+        Refunds to date {formatINR(kpis.refundedPaise)} · {PAYMENT_STATUS_LABELS.paid} bookings {kpis.orders30d} (30d)
       </p>
     </div>
   );

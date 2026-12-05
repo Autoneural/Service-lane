@@ -112,7 +112,7 @@ export const TrackPage: React.FC = () => {
               value={mobile}
               onChange={(e) => setMobile(e.target.value.replace(/\D/g, '').slice(0, 10))}
               inputMode="numeric"
-              placeholder="9812345678"
+              placeholder="10-digit mobile number"
               className="w-full px-4 py-3 rounded-xl border border-[#E5EAE3] bg-[#FAFBF9] text-sm focus:outline-none focus:border-[#245B40]"
             />
           </label>

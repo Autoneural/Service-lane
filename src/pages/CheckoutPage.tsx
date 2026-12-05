@@ -127,7 +127,7 @@ export const CheckoutPage: React.FC = () => {
             setSubmitting(false);
             return;
           }
-        } else {
+        } else if (import.meta.env.DEV) {
           await new Promise((resolve) => window.setTimeout(resolve, 900));
           await storefront.verifyPayment({
             bookingId: result.booking.id,
@@ -136,6 +136,8 @@ export const CheckoutPage: React.FC = () => {
             razorpay_signature: 'test-mode-signature',
           });
           paidReference = result.booking.referenceNumber;
+        } else {
+          throw new Error('Online payment gateway is temporarily unavailable. Please choose Cash After Service or try again shortly.');
         }
       }
 

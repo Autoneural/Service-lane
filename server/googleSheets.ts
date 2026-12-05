@@ -241,7 +241,11 @@ export async function syncBookingsToSheet(bookingIds: string[]): Promise<number>
 
 async function postRows<T>(batch: T[], key: 'bookings' | 'leads', noun: string): Promise<number> {
   try {
-    const response = await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
+    const endpoint = new URL(GOOGLE_SHEETS_WEBHOOK_URL);
+    if (GOOGLE_SHEETS_TOKEN && !endpoint.searchParams.has('token')) {
+      endpoint.searchParams.set('token', GOOGLE_SHEETS_TOKEN);
+    }
+    const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
