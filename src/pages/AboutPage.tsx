@@ -50,7 +50,7 @@ export const AboutPage: React.FC = () => {
         <div id="privacy" className="rounded-2xl bg-white border border-[#E5EAE3] p-6 space-y-2">
           <h2 className="font-display text-lg font-bold text-[#17231C]">Privacy Policy</h2>
           <p className="text-sm text-[#526258] leading-relaxed">
-            Details you share with us — name, mobile, address and booking preferences — are used only to schedule and deliver your services. Photos you upload with a quote request are visible to our sales team while preparing your quotation. We do not sell customer data. Write to privacy@servicelane.in to request deletion of your record.
+            Details you share with us — name, mobile, address and booking preferences — are used only to schedule and deliver your services. Photos you upload with a quote request are visible to our sales team while preparing your quotation. We do not sell customer data. Write to official.servicelane15@gmail.com to request deletion of your record.
           </p>
         </div>
 
