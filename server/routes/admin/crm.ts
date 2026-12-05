@@ -148,7 +148,7 @@ adminCrmRouter.patch('/leads/:id', requireAuth, async (req, res, next) => {
       await run('UPDATE leads SET won_booking_id = COALESCE(won_booking_id, ?) WHERE id = ?', [req.body?.bookingId ?? null, lead.id]);
     }
 
-    void syncLeadToSheet(lead.id);
+    await syncLeadToSheet(lead.id);
 
     await logActivity({
       actor: req.user,

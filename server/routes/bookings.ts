@@ -227,9 +227,14 @@ bookingsRouter.post('/', async (req, res, next) => {
 
     let order = null;
     if (payable) {
-      order = await createOrder({ amountPaise: total, receipt: ref, notes: { bookingId: id, reference: ref } });
-      await createPayment({ bookingId: id, orderId: order.id, amountPaise: total, simulated: order.simulated });
-      await run('UPDATE bookings SET razorpay_order_id = ?, updated_at = ? WHERE id = ?', [order.id, now, id]);
+      try {
+        order = await createOrder({ amountPaise: total, receipt: ref, notes: { bookingId: id, reference: ref } });
+        await createPayment({ bookingId: id, orderId: order.id, amountPaise: total, simulated: order.simulated });
+        await run('UPDATE bookings SET razorpay_order_id = ?, updated_at = ? WHERE id = ?', [order.id, now, id]);
+      } catch (orderError) {
+        await run("UPDATE bookings SET status = 'cancelled', payment_status = 'failed', cancelled_at = ?, updated_at = ? WHERE id = ?", [now, now, id]);
+        throw orderError;
+      }
     }
 
     await logActivity({

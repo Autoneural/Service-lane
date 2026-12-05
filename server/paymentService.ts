@@ -145,6 +145,7 @@ export async function applyRefund(payment: PaymentRow, amountPaise: number, refu
     action: 'payment_refunded',
     meta: { refundId, amount: total, simulated },
   });
+  await syncBookingToSheet(payment.booking_id);
   const row = await get<PaymentRow>('SELECT * FROM payments WHERE id = ?', [payment.id]);
   if (!row) throw new Error('Payment row disappeared after refund');
   return row;

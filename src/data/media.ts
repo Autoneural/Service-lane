@@ -9,7 +9,7 @@ import heroDomesticImg from '../assets/images/hero_domestic_help_1795942340000.j
 import heroPlumbingImg from '../assets/images/hero_plumbing_services_1795942341000.jpg';
 import heroCarpentryImg from '../assets/images/hero_carpentry_1795942342000.jpg';
 
-export const BRAND_LOGO_URL = '/assets/aistudio/ServiceLane_Home_Care_Logo.jpg';
+export const BRAND_LOGO_URL = '/assets/servicelane-logo.jpg';
 
 export const MEDIA_PHOTOS: Record<
   | 'photo-cleaning'

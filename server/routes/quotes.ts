@@ -2,7 +2,7 @@ import { Router } from 'express';
 import type { ConstructionQuoteFormData, CustomCleaningFormData } from '../../src/types';
 import { all, get, run } from '../db';
 import { leadDTO, type CustomerRow, type LeadRow } from '../dto';
-import { created, newId, nowIso, ok, uniqueReference } from '../util';
+import { badRequest, created, newId, nowIso, ok, uniqueReference } from '../util';
 import { logActivity } from '../activity';
 import { syncLeadToSheet } from '../googleSheets';
 
@@ -16,7 +16,7 @@ function normaliseMobile(mobile: string): string {
 
 async function upsertCustomer(input: { name: string; mobile: string; email?: string; city?: string; locality?: string; pinCode?: string }): Promise<CustomerRow> {
   const mobile = normaliseMobile(input.mobile);
-  if (mobile.length !== 10) throw new Error('A valid 10-digit mobile number is required');
+  if (mobile.length !== 10) throw badRequest('A valid 10-digit mobile number is required');
   const now = nowIso();
   const existing = await get<CustomerRow>('SELECT * FROM customers WHERE mobile = ?', [mobile]);
   if (existing) {
@@ -91,7 +91,7 @@ async function createLead(input: {
     ],
   );
   await run("UPDATE customers SET updated_at = ? WHERE id = ?", [now, customer.id]);
-  void syncLeadToSheet(id);
+  await syncLeadToSheet(id);
   await logActivity({
     entityType: 'lead',
     entityId: id,
@@ -106,12 +106,8 @@ async function handleLeadCreation(
   res: import('express').Response,
   payload: Omit<Parameters<typeof createLead>[0], 'type'>,
 ): Promise<void> {
-  try {
-    const lead = await createLead({ type, ...payload });
-    created(res, { lead: leadDTO(lead) });
-  } catch (error) {
-    res.status(400).json({ error: (error as Error).message });
-  }
+  const lead = await createLead({ type, ...payload });
+  created(res, { lead: leadDTO(lead) });
 }
 
 quotesRouter.post('/custom-cleaning', async (req, res, next) => {
