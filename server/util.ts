@@ -67,6 +67,10 @@ export function forbidden(message = 'Forbidden'): HttpError {
   return new HttpError(403, message);
 }
 
+export function conflict(message: string): HttpError {
+  return new HttpError(409, message);
+}
+
 export function ok<T>(res: Response, body: T): void {
   res.status(200).json(body);
 }

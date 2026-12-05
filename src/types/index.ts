@@ -223,6 +223,8 @@ export interface CustomerProfile {
   name: string;
   email: string;
   mobile: string;
+  emailVerified?: boolean;
+  hasPassword?: boolean;
 }
 
 export interface ToastMessage {

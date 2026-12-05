@@ -3,6 +3,7 @@ import cors from 'cors';
 import type { NextFunction, Request, Response } from 'express';
 import { attachUser } from '../server/auth';
 import { bookingsRouter } from '../server/routes/bookings';
+import { customerAuthRouter } from '../server/routes/customerAuth';
 import { paymentsRouter } from '../server/routes/payments';
 import { publicRouter } from '../server/routes/public';
 import { quotesRouter } from '../server/routes/quotes';
@@ -30,6 +31,7 @@ app.use(
 app.use(attachUser);
 
 app.use('/api', publicRouter);
+app.use('/api/auth', customerAuthRouter);
 app.use('/api/bookings', bookingsRouter);
 app.use('/api/quotes', quotesRouter);
 app.use('/api/payments', paymentsRouter);

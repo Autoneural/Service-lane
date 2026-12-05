@@ -24,6 +24,13 @@ let sqliteHandle: DatabaseSync | null = null;
 let pool: pg.Pool | null = null;
 let libsqlClient: Client | null = null;
 
+const CUSTOMER_COLUMNS: Array<{ name: string; sql: string }> = [
+  { name: 'password_hash', sql: 'TEXT' },
+  { name: 'email_verified', sql: 'INTEGER NOT NULL DEFAULT 0' },
+  { name: 'saved_services_json', sql: "TEXT NOT NULL DEFAULT '[]'" },
+  { name: 'last_login_at', sql: 'TEXT' },
+];
+
 function sqlite(): DatabaseSync {
   if (sqliteHandle) return sqliteHandle;
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
@@ -32,6 +39,14 @@ function sqlite(): DatabaseSync {
   handle.exec('PRAGMA foreign_keys = ON;');
   handle.exec('PRAGMA busy_timeout = 5000;');
   handle.exec(SCHEMA_SQL);
+  const existing = new Set(
+    (handle.prepare('PRAGMA table_info(customers)').all() as Array<{ name: string }>).map((c) => c.name),
+  );
+  for (const col of CUSTOMER_COLUMNS) {
+    if (!existing.has(col.name)) {
+      handle.exec(`ALTER TABLE customers ADD COLUMN ${col.name} ${col.sql}`);
+    }
+  }
   sqliteHandle = handle;
   return sqliteHandle;
 }
@@ -123,8 +138,18 @@ export async function ensureSchema(): Promise<void> {
   const mode = driver();
   if (mode === 'postgres') {
     await postgres().query(SCHEMA_SQL);
+    for (const col of CUSTOMER_COLUMNS) {
+      await postgres().query(`ALTER TABLE customers ADD COLUMN IF NOT EXISTS ${col.name} ${col.sql}`);
+    }
   } else if (mode === 'libsql') {
     await libsql().executeMultiple(SCHEMA_SQL);
+    for (const col of CUSTOMER_COLUMNS) {
+      try {
+        await libsql().execute(`ALTER TABLE customers ADD COLUMN ${col.name} ${col.sql}`);
+      } catch {
+        // Column already exists on libSQL.
+      }
+    }
   }
 }
 

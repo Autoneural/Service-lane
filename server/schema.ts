@@ -19,6 +19,10 @@ CREATE TABLE IF NOT EXISTS customers (
   name TEXT NOT NULL,
   email TEXT,
   mobile TEXT NOT NULL UNIQUE,
+  password_hash TEXT,
+  email_verified INTEGER NOT NULL DEFAULT 0,
+  saved_services_json TEXT NOT NULL DEFAULT '[]',
+  last_login_at TEXT,
   city TEXT,
   locality TEXT,
   pin_code TEXT,
@@ -26,6 +30,17 @@ CREATE TABLE IF NOT EXISTS customers (
   notes TEXT,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS customer_otps (
+  id TEXT PRIMARY KEY,
+  email TEXT NOT NULL,
+  purpose TEXT NOT NULL CHECK (purpose IN ('login', 'signup', 'reset')),
+  code_hash TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  used_at TEXT,
+  created_at TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS addresses (
@@ -171,4 +186,5 @@ CREATE INDEX IF NOT EXISTS idx_leads_type ON leads(type);
 CREATE INDEX IF NOT EXISTS idx_notes_entity ON notes(entity_type, entity_id);
 CREATE INDEX IF NOT EXISTS idx_tasks_status ON tasks(status);
 CREATE INDEX IF NOT EXISTS idx_activity_created ON activity_log(created_at);
+CREATE INDEX IF NOT EXISTS idx_customer_otps_lookup ON customer_otps(email, purpose, created_at);
 `;

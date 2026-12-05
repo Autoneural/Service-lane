@@ -1,6 +1,13 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { localStore } from '../services/localStore';
-import { storefront, type StorefrontConfig } from '../services/api';
+import {
+  customerApi,
+  getCustomerToken,
+  storefront,
+  type CustomerAuthBundle,
+  type ServerLeadRecord,
+  type StorefrontConfig,
+} from '../services/api';
 import {
   BookingRecord,
   BookingStatus,
@@ -43,6 +50,7 @@ interface AppContextValue {
   toggleSavedService: (serviceId: string, serviceName?: string) => void;
 
   user: CustomerProfile | null;
+  applyCustomerSession: (bundle: CustomerAuthBundle, notice?: { title: string; description?: string }) => void;
   loginCustomer: (profile: Omit<CustomerProfile, 'id'>) => void;
   updateUserProfile: (updates: Partial<Pick<CustomerProfile, 'name' | 'email' | 'mobile'>>) => void;
   logoutCustomer: () => void;
@@ -54,6 +62,77 @@ interface AppContextValue {
 }
 
 const AppContext = createContext<AppContextValue | undefined>(undefined);
+
+const LEAD_STAGE_TO_STATUS: Record<string, BookingStatus> = {
+  new: 'Request Submitted',
+  contacted: 'Pending Review',
+  quoted: 'Quote Ready',
+  won: 'Confirmed',
+  lost: 'Cancelled',
+};
+
+function toCustomCleaningRequest(lead: ServerLeadRecord): CustomCleaningRequest {
+  const f = lead.formData;
+  return {
+    id: lead.id,
+    referenceNumber: lead.referenceNumber,
+    createdAt: lead.createdAt,
+    status: LEAD_STAGE_TO_STATUS[lead.stage] ?? 'Request Submitted',
+    data: {
+      fullName: lead.name,
+      mobile: lead.mobile,
+      email: lead.email,
+      city: lead.city,
+      locality: String(f.locality ?? ''),
+      pinCode: String(f.pinCode ?? ''),
+      propertyAddress: String(f.propertyAddress ?? ''),
+      propertyType: String(f.propertyType ?? ''),
+      approxAreaSqFt: String(f.approxAreaSqFt ?? ''),
+      floors: String(f.floors ?? '1'),
+      bedrooms: String(f.bedrooms ?? ''),
+      bathrooms: String(f.bathrooms ?? ''),
+      balconies: String(f.balconies ?? ''),
+      furnishingStatus: (f.furnishingStatus as CustomCleaningRequest['data']['furnishingStatus']) ?? 'Furnished',
+      occupancyStatus: (f.occupancyStatus as CustomCleaningRequest['data']['occupancyStatus']) ?? 'Occupied',
+      cleaningRequirements: Array.isArray(f.cleaningRequirements) ? (f.cleaningRequirements as string[]) : [],
+      customDescription: String(f.customDescription ?? ''),
+      preferredDate: String(f.preferredDate ?? ''),
+      preferredTime: String(f.preferredTime ?? ''),
+      urgency: (f.urgency as CustomCleaningRequest['data']['urgency']) ?? 'Flexible',
+      photoCount: Number(f.photoCount ?? lead.mediaNames.length ?? 0),
+      mediaNames: lead.mediaNames,
+      previewThumbnails: [],
+    },
+  };
+}
+
+function toConstructionRequest(lead: ServerLeadRecord): ConstructionQuoteRequest {
+  const f = lead.formData;
+  return {
+    id: lead.id,
+    referenceNumber: lead.referenceNumber,
+    createdAt: lead.createdAt,
+    status: LEAD_STAGE_TO_STATUS[lead.stage] ?? 'Request Submitted',
+    data: {
+      fullName: lead.name,
+      mobile: lead.mobile,
+      email: lead.email,
+      projectLocation: String(f.projectLocation ?? lead.city ?? ''),
+      propertyType: String(f.propertyType ?? ''),
+      projectType: String(f.projectType ?? ''),
+      approxAreaSqFt: String(f.approxAreaSqFt ?? ''),
+      currentCondition: String(f.currentCondition ?? ''),
+      workDescription: String(f.workDescription ?? ''),
+      budgetRange: String(f.budgetRange ?? ''),
+      expectedStartDate: String(f.expectedStartDate ?? ''),
+      expectedTimeline: String(f.expectedTimeline ?? ''),
+      designDocNames: Array.isArray(f.designDocNames) ? (f.designDocNames as string[]) : [],
+      photoCount: Number(f.photoCount ?? lead.mediaNames.length ?? 0),
+      photoNames: lead.mediaNames,
+      previewThumbnails: [],
+    },
+  };
+}
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [cart, setCart] = useState<CartItem[]>(() => localStore.getCart());
@@ -84,6 +163,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (active) setConfig(next);
       })
       .catch(() => undefined);
+
+    if (getCustomerToken()) {
+      customerApi
+        .me()
+        .then((bundle) => {
+          if (!active) return;
+          setUser(bundle.customer);
+          localStore.saveUserProfile(bundle.customer);
+          setBookings(bundle.bookings);
+          setSavedAddresses(bundle.addresses);
+          setSavedServiceIds(bundle.savedServiceIds);
+          setCustomCleaningRequests(
+            bundle.quotes.filter((q) => q.type === 'custom_cleaning').map(toCustomCleaningRequest),
+          );
+          setConstructionRequests(
+            bundle.quotes.filter((q) => q.type === 'construction_quote').map(toConstructionRequest),
+          );
+        })
+        .catch(() => {
+          customerApi.logout();
+          if (active) {
+            setUser(null);
+            localStore.saveUserProfile(null);
+          }
+        });
+    }
     return () => {
       active = false;
     };
@@ -145,6 +250,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const addSavedAddress = useCallback(
     (addr: Omit<SavedAddress, 'id'>) => {
+      if (getCustomerToken()) {
+        customerApi
+          .updateMe({ addAddress: addr })
+          .then((bundle) => {
+            setSavedAddresses(bundle.addresses);
+            addToast('Address saved', addr.label, 'success');
+          })
+          .catch((err) => {
+            addToast('Could not save address', err instanceof Error ? err.message : undefined, 'error');
+          });
+        return;
+      }
       const created: SavedAddress = { ...addr, id: `addr-${Date.now()}` };
       setSavedAddresses((prev) => {
         const next = [created, ...prev];
@@ -158,6 +275,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const removeSavedAddress = useCallback(
     (id: string) => {
+      if (getCustomerToken()) {
+        customerApi
+          .updateMe({ removeAddressId: id })
+          .then((bundle) => {
+            setSavedAddresses(bundle.addresses);
+            addToast('Address removed', undefined, 'info');
+          })
+          .catch(() => undefined);
+        return;
+      }
       setSavedAddresses((prev) => {
         const next = prev.filter((a) => a.id !== id);
         localStore.saveAddresses(next);
@@ -224,6 +351,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const exists = prev.includes(serviceId);
         const next = exists ? prev.filter((id) => id !== serviceId) : [serviceId, ...prev];
         localStore.saveSavedServiceIds(next);
+        if (getCustomerToken()) {
+          customerApi.updateMe({ savedServiceIds: next }).catch(() => undefined);
+        }
         addToast(
           exists ? 'Removed from saved services' : 'Saved for later',
           serviceName,
@@ -231,6 +361,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         );
         return next;
       });
+    },
+    [addToast],
+  );
+
+  const applyCustomerSession = useCallback(
+    (bundle: CustomerAuthBundle, notice?: { title: string; description?: string }) => {
+      setUser(bundle.customer);
+      localStore.saveUserProfile(bundle.customer);
+      setBookings(bundle.bookings);
+      setSavedAddresses(bundle.addresses);
+      setSavedServiceIds(bundle.savedServiceIds);
+      setCustomCleaningRequests(
+        bundle.quotes.filter((q) => q.type === 'custom_cleaning').map(toCustomCleaningRequest),
+      );
+      setConstructionRequests(
+        bundle.quotes.filter((q) => q.type === 'construction_quote').map(toConstructionRequest),
+      );
+      addToast(
+        notice?.title ?? `Welcome, ${bundle.customer.name}`,
+        notice?.description ?? 'Signed in to your ServiceLane account.',
+        'success',
+      );
     },
     [addToast],
   );
@@ -250,6 +402,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const updateUserProfile = useCallback(
     (updates: Partial<Pick<CustomerProfile, 'name' | 'email' | 'mobile'>>) => {
+      if (getCustomerToken()) {
+        customerApi
+          .updateMe({ name: updates.name, mobile: updates.mobile })
+          .then((bundle) => {
+            setUser(bundle.customer);
+            localStore.saveUserProfile(bundle.customer);
+            addToast('Profile updated', 'Your details have been saved.', 'success');
+          })
+          .catch((err) => {
+            addToast('Could not update profile', err instanceof Error ? err.message : undefined, 'error');
+          });
+        return;
+      }
       setUser((prev) => {
         const base: CustomerProfile = prev ?? {
           id: 'usr-guest',
@@ -267,8 +432,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const logoutCustomer = useCallback(() => {
+    customerApi.logout();
     setUser(null);
     localStore.saveUserProfile(null);
+    setBookings(localStore.getBookings());
+    setSavedAddresses(localStore.getAddresses());
+    setSavedServiceIds(localStore.getSavedServiceIds());
+    setCustomCleaningRequests(localStore.getCustomCleaningRequests());
+    setConstructionRequests(localStore.getConstructionRequests());
     addToast('Signed out', 'You have been signed out.', 'info');
   }, [addToast]);
 
@@ -298,6 +469,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         savedServiceIds,
         toggleSavedService,
         user,
+        applyCustomerSession,
         loginCustomer,
         updateUserProfile,
         logoutCustomer,

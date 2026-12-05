@@ -245,6 +245,10 @@ export interface CustomerRow {
   name: string;
   email: string | null;
   mobile: string;
+  password_hash?: string | null;
+  email_verified?: number;
+  saved_services_json?: string;
+  last_login_at?: string | null;
   city: string | null;
   locality: string | null;
   pin_code: string | null;

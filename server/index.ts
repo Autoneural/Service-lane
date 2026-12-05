@@ -8,6 +8,7 @@ import { ensureSchema } from './db';
 import { loadSettings } from './settings';
 import { loadServiceOverrides } from './catalog';
 import { bookingsRouter } from './routes/bookings';
+import { customerAuthRouter } from './routes/customerAuth';
 import { paymentsRouter } from './routes/payments';
 import { publicRouter } from './routes/public';
 import { quotesRouter } from './routes/quotes';
@@ -67,6 +68,7 @@ app.use('/api', async (req, res, next) => {
 });
 
 app.use('/api', publicRouter);
+app.use('/api/auth', customerAuthRouter);
 app.use('/api/bookings', bookingsRouter);
 app.use('/api/quotes', quotesRouter);
 app.use('/api/payments', paymentsRouter);

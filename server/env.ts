@@ -73,6 +73,14 @@ export const RAZORPAY_WEBHOOK_SECRET = str('RAZORPAY_WEBHOOK_SECRET');
 export const GOOGLE_SHEETS_WEBHOOK_URL = str('GOOGLE_SHEETS_WEBHOOK_URL');
 export const GOOGLE_SHEETS_TOKEN = str('GOOGLE_SHEETS_TOKEN');
 
+/** Optional SMTP credentials for transactional email; falls back to sendmail on host. */
+export const SMTP_HOST = str('SMTP_HOST');
+export const SMTP_PORT = Number(str('SMTP_PORT', '465'));
+export const SMTP_USER = str('SMTP_USER');
+export const SMTP_PASS = str('SMTP_PASS');
+export const SMTP_FROM = str('SMTP_FROM', 'ServiceLane <no-reply@servicelane.in>');
+export const SMTP_REPLY_TO = str('SMTP_REPLY_TO', 'official.servicelane15@gmail.com');
+
 /** True when no real Razorpay credentials are configured (local test mode). */
 export const SIMULATE_PAYMENTS = looksLikePlaceholder(RAZORPAY_KEY_ID) || looksLikePlaceholder(RAZORPAY_KEY_SECRET);
 

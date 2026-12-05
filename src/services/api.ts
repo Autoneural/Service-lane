@@ -3,16 +3,18 @@ import type {
   ConstructionQuoteRequest,
   ContactFormPayload,
   CustomCleaningRequest,
+  CustomerProfile,
   LocationSelection,
+  SavedAddress,
 } from '../types';
 
 /**
- * Thin fetch wrapper shared by the storefront and the admin panel.
- * The admin token lives in localStorage; storefront calls are anonymous.
+ * Thin fetch wrapper shared by the storefront, customer auth, and the admin panel.
  */
 
 const BASE = '/api';
 const ADMIN_TOKEN_KEY = 'servicelane_admin_token';
+const CUSTOMER_TOKEN_KEY = 'servicelane_customer_token';
 
 export class ApiError extends Error {
   status: number;
@@ -39,10 +41,28 @@ export function setAdminToken(token: string | null): void {
   }
 }
 
+export function getCustomerToken(): string | null {
+  try {
+    return window.localStorage.getItem(CUSTOMER_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setCustomerToken(token: string | null): void {
+  try {
+    if (token) window.localStorage.setItem(CUSTOMER_TOKEN_KEY, token);
+    else window.localStorage.removeItem(CUSTOMER_TOKEN_KEY);
+  } catch {
+    // storage unavailable — session simply won't persist
+  }
+}
+
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
   body?: unknown;
   admin?: boolean;
+  customer?: boolean;
 }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
@@ -50,6 +70,9 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   if (options.body !== undefined) headers['content-type'] = 'application/json';
   if (options.admin) {
     const token = getAdminToken();
+    if (token) headers.authorization = `Bearer ${token}`;
+  } else if (options.customer) {
+    const token = getCustomerToken();
     if (token) headers.authorization = `Bearer ${token}`;
   }
 
@@ -177,6 +200,74 @@ export const storefront = {
   submitConstruction: (data: ConstructionQuoteRequest['data']) =>
     api.post<{ lead: { referenceNumber: string; stage: string } }>('/quotes/construction', { data }),
   submitContact: (payload: ContactFormPayload) => api.post<{ lead: { referenceNumber: string } }>('/quotes/contact', payload),
+};
+
+/* --------------------------------- customer auth -------------------------------- */
+
+export interface ServerLeadRecord {
+  id: string;
+  referenceNumber: string;
+  type: 'custom_cleaning' | 'construction_quote' | 'contact' | 'callback' | 'booking';
+  stage: string;
+  name: string;
+  mobile: string;
+  email: string;
+  city: string;
+  formData: Record<string, unknown>;
+  mediaNames: string[];
+  createdAt: string;
+}
+
+export interface CustomerAuthBundle {
+  customer: CustomerProfile;
+  bookings: BookingRecord[];
+  quotes: ServerLeadRecord[];
+  addresses: SavedAddress[];
+  savedServiceIds: string[];
+}
+
+function normaliseBundle(raw: CustomerAuthBundle): CustomerAuthBundle {
+  return {
+    ...raw,
+    bookings: raw.bookings.map(displayStatus),
+  };
+}
+
+export const customerApi = {
+  requestOtp: (email: string, purpose: 'login' | 'signup' | 'reset') =>
+    api.post<{ sent: boolean; message: string }>('/auth/request-otp', { email, purpose }),
+  signup: async (payload: { name: string; mobile: string; email: string; password: string; otp: string }) => {
+    const res = await api.post<{ token: string } & CustomerAuthBundle>('/auth/signup', payload);
+    setCustomerToken(res.token);
+    return normaliseBundle(res);
+  },
+  loginWithPassword: async (identifier: string, password: string) => {
+    const res = await api.post<{ token: string } & CustomerAuthBundle>('/auth/login', { identifier, password });
+    setCustomerToken(res.token);
+    return normaliseBundle(res);
+  },
+  loginWithOtp: async (email: string, otp: string) => {
+    const res = await api.post<{ token: string } & CustomerAuthBundle>('/auth/login', { email, otp });
+    setCustomerToken(res.token);
+    return normaliseBundle(res);
+  },
+  resetPassword: (payload: { email: string; otp: string; newPassword: string }) =>
+    api.post<{ reset: boolean; message: string }>('/auth/reset-password', payload),
+  me: async () => normaliseBundle(await request<CustomerAuthBundle>('/auth/me', { customer: true })),
+  updateMe: async (body: {
+    name?: string;
+    mobile?: string;
+    savedServiceIds?: string[];
+    addAddress?: Omit<SavedAddress, 'id'>;
+    removeAddressId?: string;
+  }) => normaliseBundle(await request<CustomerAuthBundle>('/auth/me', { method: 'PATCH', body, customer: true })),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    request<{ updated: boolean }>('/auth/change-password', {
+      method: 'POST',
+      body: { currentPassword, newPassword },
+      customer: true,
+    }),
+  logout: () => setCustomerToken(null),
 };
 
 /* ------------------------------------ admin ------------------------------------- */

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   User,
@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { ServiceCard } from '../components/ServiceCard';
 import { useApp } from '../context/AppContext';
-import { storefront, formatDate } from '../services/api';
+import { storefront, customerApi, formatDate } from '../services/api';
 import { ALL_SERVICES } from '../data/catalog';
 import { BookingStatus } from '../types';
 import { formatINR, isValidPinCode } from '../utils/marketplace';
@@ -70,6 +70,12 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
   const [profileEmail, setProfileEmail] = useState(user?.email ?? '');
   const [profileMobile, setProfileMobile] = useState(user?.mobile ?? '');
 
+  useEffect(() => {
+    setProfileName(user?.name ?? '');
+    setProfileEmail(user?.email ?? '');
+    setProfileMobile(user?.mobile ?? '');
+  }, [user]);
+
   const [newAddrLabel, setNewAddrLabel] = useState('');
   const [newAddrLine, setNewAddrLine] = useState('');
   const [newAddrLocality, setNewAddrLocality] = useState('');
@@ -79,6 +85,9 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
 
   const [supportSubject, setSupportSubject] = useState('');
   const [supportMessage, setSupportMessage] = useState('');
+  const [curPw, setCurPw] = useState('');
+  const [newPw, setNewPw] = useState('');
+  const [pwSaving, setPwSaving] = useState(false);
 
   const setTab = (next: DashboardTab) => {
     setSearchParams({ tab: next }, { replace: true });
@@ -594,7 +603,8 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
                     type="email"
                     value={profileEmail}
                     onChange={(e) => setProfileEmail(e.target.value)}
-                    className="w-full rounded-xl border border-[#E5EAE3] px-3.5 py-2.5 text-sm"
+                    disabled={Boolean(user?.emailVerified)}
+                    className="w-full rounded-xl border border-[#E5EAE3] px-3.5 py-2.5 text-sm disabled:bg-[#F7F8F4] disabled:text-[#526258]"
                   />
                 </div>
                 <button
@@ -604,6 +614,72 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
                   Save Profile Changes
                 </button>
               </form>
+
+              {user && (
+                <div className="pt-6 border-t border-[#E5EAE3] space-y-4 max-w-lg">
+                  <h3 className="font-display text-lg font-bold text-[#17231C]">
+                    {user.hasPassword ? 'Change Password' : 'Set Account Password'}
+                  </h3>
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      if (newPw.length < 8) {
+                        addToast('Password too short', 'Minimum 8 characters required.', 'error');
+                        return;
+                      }
+                      setPwSaving(true);
+                      try {
+                        await customerApi.changePassword(curPw, newPw);
+                        setCurPw('');
+                        setNewPw('');
+                        addToast('Password updated', 'Use your new password on your next sign-in.', 'success');
+                      } catch (err) {
+                        addToast('Could not update password', err instanceof Error ? err.message : undefined, 'error');
+                      } finally {
+                        setPwSaving(false);
+                      }
+                    }}
+                    className="space-y-3"
+                  >
+                    {user.hasPassword && (
+                      <div>
+                        <label htmlFor="cust-cur-pw" className="block text-xs font-semibold text-[#17231C] mb-1.5">
+                          Current Password
+                        </label>
+                        <input
+                          id="cust-cur-pw"
+                          type="password"
+                          value={curPw}
+                          onChange={(e) => setCurPw(e.target.value)}
+                          className="w-full rounded-xl border border-[#E5EAE3] px-3.5 py-2.5 text-sm"
+                          required
+                        />
+                      </div>
+                    )}
+                    <div>
+                      <label htmlFor="cust-new-pw" className="block text-xs font-semibold text-[#17231C] mb-1.5">
+                        New Password (minimum 8 characters)
+                      </label>
+                      <input
+                        id="cust-new-pw"
+                        type="password"
+                        value={newPw}
+                        onChange={(e) => setNewPw(e.target.value)}
+                        className="w-full rounded-xl border border-[#E5EAE3] px-3.5 py-2.5 text-sm"
+                        minLength={8}
+                        required
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={pwSaving}
+                      className="px-5 py-2.5 rounded-xl border border-[#153F2D] text-[#153F2D] text-sm font-semibold hover:bg-[#EAF2E9] disabled:opacity-60"
+                    >
+                      {pwSaving ? 'Saving…' : user.hasPassword ? 'Update Password' : 'Set Password'}
+                    </button>
+                  </form>
+                </div>
+              )}
             </section>
           )}
 

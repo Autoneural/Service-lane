@@ -66,6 +66,7 @@ function Storefront() {
           <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/login" element={<LoginPage mode="login" />} />
           <Route path="/signup" element={<LoginPage mode="signup" />} />
+          <Route path="/forgot-password" element={<LoginPage mode="forgot" />} />
           <Route path="/account" element={<AccountDashboardPage defaultTab="profile" />} />
           <Route path="/my-bookings" element={<AccountDashboardPage defaultTab="bookings" />} />
           <Route path="/contact" element={<ContactPage />} />
