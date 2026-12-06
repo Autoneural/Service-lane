@@ -76,7 +76,6 @@ function postgres(): pg.Pool {
   return pool;
 }
 
-/** SQLite and libSQL use positional `?`; Postgres numbers them $1..$n. */
 function placeholders(sql: string): string {
   let index = 0;
   return sql.replace(/\?/g, () => {
@@ -85,7 +84,6 @@ function placeholders(sql: string): string {
   });
 }
 
-/** Postgres reports aggregates and bigints as strings; keep numeric columns numeric. */
 function normalise(value: Row): Row {
   const out: Row = {};
   for (const [key, raw] of Object.entries(value)) {
@@ -94,7 +92,6 @@ function normalise(value: Row): Row {
   return out;
 }
 
-/** Runs a statement that returns no rows. */
 export async function run(sql: string, args: (string | number | null)[] = []): Promise<{ changes: number; lastInsertRowid: number }> {
   const mode = driver();
   if (mode === 'sqlite') {
@@ -109,7 +106,6 @@ export async function run(sql: string, args: (string | number | null)[] = []): P
   return { changes: Number(result.rowCount ?? 0), lastInsertRowid: 0 };
 }
 
-/** Returns the first matching row, or undefined. */
 export async function get<T = Row>(sql: string, args: (string | number | null)[] = []): Promise<T | undefined> {
   const mode = driver();
   if (mode === 'sqlite') return sqlite().prepare(sql).get(...args) as T | undefined;
@@ -121,7 +117,6 @@ export async function get<T = Row>(sql: string, args: (string | number | null)[]
   return result.rows[0] === undefined ? undefined : (normalise(result.rows[0]) as T);
 }
 
-/** Returns every matching row. */
 export async function all<T = Row>(sql: string, args: (string | number | null)[] = []): Promise<T[]> {
   const mode = driver();
   if (mode === 'sqlite') return sqlite().prepare(sql).all(...args) as T[];
@@ -133,7 +128,6 @@ export async function all<T = Row>(sql: string, args: (string | number | null)[]
   return result.rows.map((row) => normalise(row)) as T[];
 }
 
-/** Creates the schema on a managed instance. Local SQLite creates it inline. */
 export async function ensureSchema(): Promise<void> {
   const mode = driver();
   if (mode === 'postgres') {
@@ -153,7 +147,6 @@ export async function ensureSchema(): Promise<void> {
   }
 }
 
-/** Closes pooled connections so a serverless instance can exit cleanly. */
 export async function closeDb(): Promise<void> {
   if (pool) await pool.end();
   pool = null;
@@ -161,7 +154,6 @@ export async function closeDb(): Promise<void> {
   libsqlClient = null;
 }
 
-/** Parses a JSON text column, falling back when it is null or malformed. */
 export function parseJson<T>(value: unknown, fallback: T): T {
   if (typeof value !== 'string' || value === '') return fallback;
   try {

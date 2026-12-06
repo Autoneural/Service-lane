@@ -1,9 +1,3 @@
-/**
- * Loads checkout.js on demand and wraps the modal in a promise.
- * Used only when real Razorpay keys are configured; the storefront
- * falls back to a local test payment otherwise.
- */
-
 interface CheckoutSuccess {
   razorpay_order_id: string;
   razorpay_payment_id: string;

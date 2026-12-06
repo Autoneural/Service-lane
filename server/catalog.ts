@@ -4,14 +4,7 @@ import type { ServiceCategory, ServiceItem } from '../src/types';
 import { all } from './db';
 import { toPaise } from './util';
 
-/**
- * The public catalogue is defined in src/data/catalog.ts (typed, reviewed copy).
- * The API layers admin-managed price overrides on top so pricing can be tuned
- * from the admin panel without a redeploy.
- */
-
 export interface EffectiveService extends ServiceItem {
-  /** Price in paise after overrides; undefined when the service is quote-only. */
   effectivePricePaise: number | null;
   isActive: boolean;
   overridden: boolean;
@@ -27,7 +20,6 @@ interface OverrideRow {
 const cachedOverrides = new Map<string, OverrideRow>();
 let cacheStamp = 0;
 
-/** Price overrides are read on nearly every catalogue request but written rarely. */
 export async function loadServiceOverrides(): Promise<void> {
   const rows = await all<OverrideRow>('SELECT slug, demo_price, price_label, is_active FROM service_overrides');
   cachedOverrides.clear();
@@ -35,7 +27,6 @@ export async function loadServiceOverrides(): Promise<void> {
   cacheStamp = Date.now();
 }
 
-/** Drops the cached overrides. Called after an admin edits a price. */
 export async function invalidateServiceOverrides(): Promise<void> {
   await loadServiceOverrides();
 }
@@ -47,11 +38,23 @@ function overrides(): Map<string, OverrideRow> {
 
 export function toEffective(service: ServiceItem): EffectiveService {
   const override = overrides().get(service.slug);
-  if (override && override.is_active === 0) {
-    return { ...service, effectivePricePaise: null, isActive: false, overridden: true };
-  }
-  if (override && typeof override.demo_price === 'number') {
-    return { ...service, effectivePricePaise: override.demo_price, isActive: true, overridden: true };
+  if (override) {
+    const customLabel = override.price_label?.trim() ? override.price_label.trim() : service.priceLabel;
+    if (override.is_active === 0) {
+      return { ...service, priceLabel: customLabel, effectivePricePaise: null, isActive: false, overridden: true };
+    }
+    if (typeof override.demo_price === 'number') {
+      return { ...service, priceLabel: customLabel, effectivePricePaise: override.demo_price, isActive: true, overridden: true };
+    }
+    if (override.price_label?.trim()) {
+      return {
+        ...service,
+        priceLabel: customLabel,
+        effectivePricePaise: service.demoPrice === undefined ? null : toPaise(service.demoPrice),
+        isActive: true,
+        overridden: true,
+      };
+    }
   }
   return {
     ...service,
@@ -70,7 +73,6 @@ export function findService(slug: string): EffectiveService | undefined {
   return base ? toEffective(base) : undefined;
 }
 
-/** Full catalogue with overrides applied — used by the admin services screen. */
 export function catalogWithOverrides(): ServiceCategory[] {
   return SERVICE_CATEGORIES.map((category) => ({
     ...category,

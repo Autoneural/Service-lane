@@ -50,7 +50,6 @@ export function verifyToken(token: string): AuthUser {
   }
 }
 
-/** Attaches req.user when a valid Bearer token is present. Never rejects. */
 export async function attachUser(req: Request, _res: Response, next: NextFunction): Promise<void> {
   const header = req.headers.authorization;
   if (header && header.startsWith('Bearer ')) {
@@ -72,7 +71,6 @@ export async function attachUser(req: Request, _res: Response, next: NextFunctio
   next();
 }
 
-/** Requires a logged-in staff user. */
 export function requireAuth(req: Request, _res: Response, next: NextFunction): void {
   if (!req.user) {
     next(unauthorized());
@@ -81,7 +79,6 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction): v
   next();
 }
 
-/** Requires a staff user whose role rank is at least minRole. */
 export function requireRole(minRole: Role) {
   return (req: Request, _res: Response, next: NextFunction): void => {
     if (!req.user) {

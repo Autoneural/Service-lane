@@ -32,6 +32,7 @@ export const AdminOrderDetailPage: React.FC = () => {
   const [refundFor, setRefundFor] = useState<PaymentDTO | null>(null);
   const [refundAmount, setRefundAmount] = useState('');
   const [refundReason, setRefundReason] = useState('');
+  const [refundError, setRefundError] = useState('');
   const [reload, setReload] = useState(0);
 
   const load = useCallback(() => {
@@ -81,6 +82,7 @@ export const AdminOrderDetailPage: React.FC = () => {
   const submitRefund = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!refundFor) return;
+    setRefundError('');
     setSaving(true);
     try {
       await adminApi.post(`/admin/payments/${refundFor.id}/refund`, {
@@ -92,7 +94,7 @@ export const AdminOrderDetailPage: React.FC = () => {
       setRefundReason('');
       setReload((n) => n + 1);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Refund failed');
+      setRefundError(err instanceof Error ? err.message : 'Refund failed');
     } finally {
       setSaving(false);
     }
@@ -322,7 +324,7 @@ export const AdminOrderDetailPage: React.FC = () => {
                   {LEAD_TYPE_LABELS[lead.type] ?? lead.type} · stage {lead.stage}
                 </p>
                 <p className="text-xs text-[#526258]">{lead.summary}</p>
-                <Link to="/admin/leads" className="inline-block text-xs font-semibold text-[#153F2D] hover:underline">
+                <Link to={`/admin/leads?q=${encodeURIComponent(lead.referenceNumber)}`} className="inline-block text-xs font-semibold text-[#153F2D] hover:underline">
                   Open in CRM →
                 </Link>
               </div>
@@ -331,31 +333,39 @@ export const AdminOrderDetailPage: React.FC = () => {
         </div>
       </div>
 
-      {refundFor && (
+      {refundFor && (() => {
+        const remainingRupees = Math.max(1, (refundFor.amountPaise - refundFor.refundAmountPaise) / 100);
+        return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-[#17231C]/45" onClick={() => setRefundFor(null)} aria-hidden="true" />
+          <div className="absolute inset-0 bg-[#17231C]/45" onClick={() => { setRefundError(''); setRefundFor(null); }} aria-hidden="true" />
           <form
             onSubmit={submitRefund}
             role="dialog"
             aria-modal="true"
+            aria-labelledby="order-refund-title"
             className="relative bg-white rounded-2xl border border-[#E5EAE3] shadow-2xl w-full max-w-md p-5 space-y-4"
           >
             <div>
-              <h2 className="text-sm font-bold text-[#17231C]">Refund payment</h2>
+              <h2 id="order-refund-title" className="text-sm font-bold text-[#17231C]">Refund payment</h2>
               <p className="text-[11px] text-[#7A8A80] mt-0.5">
                 {refundFor.amountFormatted} captured · {refundFor.razorpayPaymentId ?? refundFor.id}
               </p>
             </div>
+            {refundError && (
+              <p role="alert" className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                {refundError}
+              </p>
+            )}
             <Field label="Refund amount (₹)" htmlFor="refund-amount">
               <input
                 id="refund-amount"
                 type="number"
                 min="1"
-                max={refundFor.amountPaise / 100}
+                max={remainingRupees}
                 step="1"
                 value={refundAmount}
                 onChange={(e) => setRefundAmount(e.target.value)}
-                placeholder={String(refundFor.amountPaise / 100)}
+                placeholder={String(remainingRupees)}
                 className={inputClass}
                 required
               />
@@ -370,7 +380,7 @@ export const AdminOrderDetailPage: React.FC = () => {
               />
             </Field>
             <div className="flex justify-end gap-2">
-              <Button variant="secondary" onClick={() => setRefundFor(null)}>
+              <Button variant="secondary" onClick={() => { setRefundError(''); setRefundFor(null); }}>
                 Cancel
               </Button>
               <Button type="submit" variant="danger" disabled={saving}>
@@ -379,7 +389,8 @@ export const AdminOrderDetailPage: React.FC = () => {
             </div>
           </form>
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 };

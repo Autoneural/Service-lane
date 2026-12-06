@@ -41,11 +41,14 @@ export const AdminSettingsPage: React.FC = () => {
     const form = new FormData(e.currentTarget);
     const body: Record<string, unknown> = {};
     for (const key of data.editableKeys) {
+      if (key === 'onlinePaymentsEnabled' || key === 'codEnabled') {
+        body[key] = form.get(key) !== null;
+        continue;
+      }
       const raw = form.get(key);
       if (raw === null) continue;
       if (key === 'taxPercent') body[key] = Number(raw);
       else if (key === 'serviceableCities') body[key] = String(raw).split(',').map((s) => s.trim()).filter(Boolean);
-      else if (key === 'onlinePaymentsEnabled' || key === 'codEnabled') body[key] = raw === 'on' || raw === '1';
       else body[key] = String(raw);
     }
 

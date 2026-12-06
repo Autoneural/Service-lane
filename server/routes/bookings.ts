@@ -19,7 +19,6 @@ import {
   ok,
   toPaise,
   toRupees,
-  unauthorized,
   uniqueReference,
 } from '../util';
 import { logActivity } from '../activity';

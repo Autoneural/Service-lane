@@ -1,5 +1,5 @@
 import type { AuthUser } from './auth';
-import { all, run } from './db';
+import { all, parseJson, run } from './db';
 import { newId, nowIso } from './util';
 
 export async function logActivity(input: {
@@ -56,7 +56,7 @@ export async function recentActivity(limit = 20): Promise<ActivityDTO[]> {
     entityType: row.entity_type,
     entityId: row.entity_id,
     action: row.action,
-    meta: row.meta_json ? (JSON.parse(row.meta_json) as Record<string, unknown>) : {},
+    meta: row.meta_json ? parseJson<Record<string, unknown>>(row.meta_json, {}) : {},
     createdAt: row.created_at,
   }));
 }

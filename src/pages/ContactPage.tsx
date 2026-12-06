@@ -1,15 +1,35 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Mail, Phone, MapPin, CheckCircle2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { storefront } from '../services/api';
 import { isValidEmail, isValidIndianMobile } from '../utils/marketplace';
 
+const TOPIC_PARAM_MAP: Record<string, string> = {
+  careers: 'Partnership & Careers',
+  cleaning: 'Custom Cleaning Quote',
+  renovation: 'Construction & Renovation',
+  feedback: 'General Feedback',
+  support: 'Booking Support',
+};
+
 export const ContactPage: React.FC = () => {
   const { addToast } = useApp();
+  const [searchParams] = useSearchParams();
   const [name, setName] = useState('');
   const [mobile, setMobile] = useState('');
   const [email, setEmail] = useState('');
-  const [topic, setTopic] = useState('Booking Support');
+  const [topic, setTopic] = useState(() => {
+    const param = searchParams.get('topic')?.toLowerCase() ?? '';
+    return TOPIC_PARAM_MAP[param] ?? 'Booking Support';
+  });
+
+  useEffect(() => {
+    const param = searchParams.get('topic')?.toLowerCase() ?? '';
+    if (param && TOPIC_PARAM_MAP[param]) {
+      setTopic(TOPIC_PARAM_MAP[param]);
+    }
+  }, [searchParams]);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);

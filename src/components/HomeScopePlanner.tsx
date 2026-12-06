@@ -41,11 +41,14 @@ const PLANNER_ADDONS: AddonItemDef[] = [
 function getTomorrowIso(): string {
   const d = new Date();
   d.setDate(d.getDate() + 1);
-  return d.toISOString().split('T')[0];
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
 export const HomeScopePlanner: React.FC = () => {
-  const { addToCart, openCart, location, config } = useApp();
+  const { addCartBundle, openCart, location, config } = useApp();
   const [homeSize, setHomeSize] = useState<HomeSizeKey>('2bhk');
   const [includeFullHomeClean, setIncludeFullHomeClean] = useState(true);
   const [quantities, setQuantities] = useState<Record<string, number>>({
@@ -86,31 +89,29 @@ export const HomeScopePlanner: React.FC = () => {
   const handleAddBundleToCart = () => {
     if (selectedLines.length === 0) return;
     const preferredDate = getTomorrowIso();
-    for (const line of selectedLines) {
-      const item: CartItem = {
-        cartItemId: `cart-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        serviceId: line.service.id,
-        serviceSlug: line.service.slug,
-        serviceName: line.service.name,
-        categorySlug: line.service.categorySlug,
-        subcategoryName: line.service.subcategoryName,
-        bookingModel: line.service.bookingModel,
-        quantity: line.qty,
-        demoPrice: line.service.demoPrice,
-        priceLabel: line.service.priceLabel,
-        preferredDate,
-        preferredSlot: '10:00 AM – 12:00 PM',
-        location: {
-          city: location.city,
-          locality: location.locality,
-          pinCode: location.pinCode,
-        },
-        packageVariant: line.service.bookingModel === 'fixed' ? 'Standard Scope' : undefined,
-        issueType: line.service.bookingModel === 'diagnostic' ? 'General check-up or consultation' : undefined,
-        issueDescription: line.service.bookingModel === 'diagnostic' ? 'Scheduled as part of multi-service home visit' : undefined,
-      };
-      addToCart(item);
-    }
+    const bundleItems: CartItem[] = selectedLines.map((line) => ({
+      cartItemId: `cart-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      serviceId: line.service.id,
+      serviceSlug: line.service.slug,
+      serviceName: line.service.name,
+      categorySlug: line.service.categorySlug,
+      subcategoryName: line.service.subcategoryName,
+      bookingModel: line.service.bookingModel,
+      quantity: line.qty,
+      demoPrice: line.service.demoPrice,
+      priceLabel: line.service.priceLabel,
+      preferredDate,
+      preferredSlot: '10:00 AM – 12:00 PM',
+      location: {
+        city: location.city,
+        locality: location.locality,
+        pinCode: location.pinCode,
+      },
+      packageVariant: line.service.bookingModel === 'fixed' ? 'Standard Scope' : undefined,
+      issueType: line.service.bookingModel === 'diagnostic' ? 'General check-up or consultation' : undefined,
+      issueDescription: line.service.bookingModel === 'diagnostic' ? 'Scheduled as part of multi-service home visit' : undefined,
+    }));
+    addCartBundle(bundleItems, `${bundleItems.length} service${bundleItems.length === 1 ? '' : 's'} added for ${preferredDate}`);
     openCart();
   };
 

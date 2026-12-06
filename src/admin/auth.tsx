@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { adminApi, getAdminToken } from '../services/api';
+import { ApiError, adminApi, getAdminToken } from '../services/api';
 import type { AdminUser } from './adminTypes';
 
 interface AdminAuthValue {
@@ -26,9 +26,11 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       .then((result) => {
         if (!cancelled) setUser(result.user);
       })
-      .catch(() => {
-        adminApi.logout();
-        if (!cancelled) setUser(null);
+      .catch((err) => {
+        if (err instanceof ApiError && err.status === 401) {
+          adminApi.logout();
+          if (!cancelled) setUser(null);
+        }
       })
       .finally(() => {
         if (!cancelled) setReady(true);

@@ -30,7 +30,6 @@ export interface ServiceItem {
   subcategoryName: string;
   shortDescription: string;
   bookingModel: BookingModel;
-  /** Editable demonstration base price in INR; undefined when price is confirmed on inspection or quote */
   demoPrice?: number;
   priceLabel: string;
   durationEstimate?: string;

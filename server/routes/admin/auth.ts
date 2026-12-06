@@ -152,7 +152,11 @@ adminAuthRouter.post('/reset-password', async (req, res, next) => {
 
 adminAuthRouter.get('/team', requireAuth, async (_req, res, next) => {
   try {
-    const rows = await all<UserRow>('SELECT id, email, name, role, is_active, created_at, last_login_at FROM users WHERE is_active = 1 ORDER BY role DESC, name ASC');
+    const rows = await all<UserRow>(
+      `SELECT id, email, name, role, is_active, created_at, last_login_at
+       FROM users WHERE is_active = 1
+       ORDER BY CASE role WHEN 'owner' THEN 1 WHEN 'admin' THEN 2 WHEN 'manager' THEN 3 ELSE 4 END, name ASC`,
+    );
     ok(res, { team: rows.map((r) => ({ id: r.id, name: r.name, email: r.email, role: r.role })) });
   } catch (error) {
     next(error);

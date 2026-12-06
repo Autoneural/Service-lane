@@ -126,7 +126,7 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
         }
       }
       const bundle = await customerApi.me();
-      applyCustomerSession(bundle);
+      applyCustomerSession(bundle, null);
       addToast('Payment received', `Booking ${bk.referenceNumber} is now confirmed.`, 'success');
     } catch (err) {
       addToast('Payment failed', err instanceof Error ? err.message : undefined, 'error');
@@ -296,7 +296,9 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
                       </div>
 
                       <ul className="space-y-2">
-                        {bk.items.map((item) => (
+                        {bk.items.map((item) => {
+                          const mult = item.bookingModel === 'subscription' && item.visitsCount ? item.visitsCount : 1;
+                          return (
                           <li
                             key={item.cartItemId}
                             className="flex flex-wrap items-center justify-between gap-2 text-sm"
@@ -305,13 +307,15 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
                               <span className="font-semibold text-[#17231C]">{item.serviceName}</span>
                               <span className="text-xs text-[#526258] block">
                                 {item.preferredDate} · {item.preferredSlot} · Qty {item.quantity}
+                                {mult > 1 ? ` · ${mult} visits` : ''}
                               </span>
                             </div>
                             <span className="font-semibold text-[#17231C] tabular-nums">
-                              {item.demoPrice ? formatINR(item.demoPrice * item.quantity) : 'TBD'}
+                              {item.demoPrice ? formatINR(item.demoPrice * item.quantity * mult) : 'TBD'}
                             </span>
                           </li>
-                        ))}
+                          );
+                        })}
                       </ul>
 
                       <div className="pt-3 border-t border-[#E5EAE3] flex flex-wrap items-center justify-between gap-3">

@@ -318,13 +318,21 @@ test('booking auth requirement, detailed address validation, payment verificatio
   const paymentId = 'pay_stress_001';
   const sig = simulateCheckoutSignature(orderId, paymentId);
 
+  const unauthVerify = await req('/api/payments/verify', {
+    method: 'POST',
+    body: JSON.stringify({ bookingId: created.body.booking.id, razorpay_order_id: orderId, razorpay_payment_id: paymentId, razorpay_signature: sig }),
+  });
+  assert.equal(unauthVerify.status, 401);
+
   const [v1, v2] = await Promise.all([
     req('/api/payments/verify', {
       method: 'POST',
+      headers: ayanHeader,
       body: JSON.stringify({ bookingId: created.body.booking.id, razorpay_order_id: orderId, razorpay_payment_id: paymentId, razorpay_signature: sig }),
     }),
     req('/api/payments/verify', {
       method: 'POST',
+      headers: ayanHeader,
       body: JSON.stringify({ bookingId: created.body.booking.id, razorpay_order_id: orderId, razorpay_payment_id: paymentId, razorpay_signature: sig }),
     }),
   ]);
@@ -523,8 +531,16 @@ test('quotes, quote tracking, payment failures, refunds, CRM notesCount, and RBA
     }),
   });
   assert.equal(bookingForFail.status, 201);
+  const otherFailResp = await req('/api/payments/failed', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${riyacustomerToken}` },
+    body: JSON.stringify({ razorpay_order_id: bookingForFail.body.order.id, reason: 'Cross-customer tampering' }),
+  });
+  assert.equal(otherFailResp.status, 403);
+
   const failedResp = await req('/api/payments/failed', {
     method: 'POST',
+    headers: { authorization: `Bearer ${ayanCustomerToken}` },
     body: JSON.stringify({ razorpay_order_id: bookingForFail.body.order.id, reason: 'Bank declined' }),
   });
   assert.equal(failedResp.status, 200);

@@ -300,6 +300,7 @@ export const AdminLeadsPage: React.FC = () => {
 
               <Field label="Estimated value (₹)" htmlFor="lead-value" hint={selected.valueEstimateFormatted ?? 'No value set'}>
                 <input
+                  key={`val-${selected.id}`}
                   id="lead-value"
                   type="number"
                   min="0"
@@ -316,6 +317,7 @@ export const AdminLeadsPage: React.FC = () => {
               {selected.stage === 'lost' && (
                 <Field label="Lost reason" htmlFor="lead-lost">
                   <input
+                    key={`lost-${selected.id}`}
                     id="lead-lost"
                     defaultValue={selected.lostReason ?? ''}
                     disabled={saving}

@@ -78,7 +78,6 @@ adminPaymentsRouter.get('/:id', requireAuth, async (req, res, next) => {
   }
 });
 
-/** Full or partial refund. Managers and above only. */
 adminPaymentsRouter.post('/:id/refund', requireAuth, requireRole('manager'), async (req, res, next) => {
   try {
     const payment = await get<PaymentRow>('SELECT * FROM payments WHERE id = ?', [req.params.id]);

@@ -109,8 +109,8 @@ adminCrmRouter.patch('/leads/:id', requireAuth, async (req, res, next) => {
         meta.stage = `${lead.stage} → ${stage}`;
       }
     }
-    if (typeof req.body?.assignedTo === 'string') {
-      const assignee = req.body.assignedTo || null;
+    if (req.body?.assignedTo === null || typeof req.body?.assignedTo === 'string') {
+      const assignee = typeof req.body.assignedTo === 'string' ? req.body.assignedTo.trim() || null : null;
       if (assignee) {
         const user = await get('SELECT id FROM users WHERE id = ?', [assignee]);
         if (!user) throw badRequest('Assignee not found');
@@ -271,9 +271,9 @@ adminCrmRouter.patch('/tasks/:id', requireAuth, async (req, res, next) => {
       updates.push('priority = ?');
       values.push(req.body.priority);
     }
-    if (typeof req.body?.assignedTo === 'string') {
+    if (req.body?.assignedTo === null || typeof req.body?.assignedTo === 'string') {
       updates.push('assigned_to = ?');
-      values.push(req.body.assignedTo || null);
+      values.push(typeof req.body.assignedTo === 'string' ? req.body.assignedTo.trim() || null : null);
     }
 
     if (!updates.length) throw badRequest('Nothing to update');

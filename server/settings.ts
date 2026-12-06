@@ -22,10 +22,6 @@ const DEFAULTS: Record<string, string> = {
 
 const cache = new Map<string, string>();
 
-/**
- * Reads every stored setting into memory. Settings are read on nearly every
- * request but written rarely, so one warm-up query keeps the read path sync.
- */
 export async function loadSettings(): Promise<void> {
   const rows = await all<SettingRow>('SELECT key, value FROM settings');
   cache.clear();
@@ -67,7 +63,6 @@ export function codEnabled(): boolean {
   return getSetting('codEnabled', '1') !== '0';
 }
 
-/** Public configuration payload consumed by the storefront. */
 export function publicConfig() {
   const mode = paymentMode();
   return {

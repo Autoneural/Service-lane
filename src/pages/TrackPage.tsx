@@ -1,18 +1,8 @@
 import React, { useState } from 'react';
 import { Search, MapPin, XCircle } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { storefront, formatDate, formatINR } from '../services/api';
+import { storefront, formatDate, formatINR, type TrackedPayment } from '../services/api';
 import type { BookingRecord } from '../types';
-
-interface TrackedPayment {
-  id: string;
-  status: string;
-  amountPaise: number;
-  amountFormatted: string;
-  razorpayPaymentId: string | null;
-  method: string;
-  createdAt: string;
-}
 
 const STATUS_STEPS = ['Request Submitted', 'Confirmed', 'In Progress', 'Completed'];
 
@@ -56,7 +46,7 @@ export const TrackPage: React.FC = () => {
     try {
       const result = await storefront.trackBooking(reference.trim(), mobile.trim());
       setBooking(result.booking);
-      setPayments((result.payments as unknown as TrackedPayment[]) ?? []);
+      setPayments(result.payments ?? []);
     } catch (err) {
       setBooking(null);
       setError(err instanceof Error ? err.message : 'No booking found for those details.');
@@ -166,8 +156,8 @@ export const TrackPage: React.FC = () => {
               </p>
               <p className="text-xs font-semibold text-[#7A8A80] uppercase tracking-wide pt-2">Services</p>
               <ul className="space-y-1.5">
-                {booking.items.map((item) => (
-                  <li key={item.serviceSlug} className="flex justify-between gap-3 text-[#526258]">
+                {booking.items.map((item, idx) => (
+                  <li key={`${item.cartItemId ?? item.serviceSlug}-${idx}`} className="flex justify-between gap-3 text-[#526258]">
                     <span>
                       {item.serviceName}
                       {item.quantity > 1 ? ` × ${item.quantity}` : ''}
@@ -180,7 +170,9 @@ export const TrackPage: React.FC = () => {
             <div className="space-y-3">
               <p className="text-xs font-semibold text-[#7A8A80] uppercase tracking-wide">Payment</p>
               <p className="text-[#17231C]">
-                {payments.length > 0 ? formatINR(payments[0].amountPaise) : formatINR(booking.demoSubtotal)}
+                {payments.length > 0
+                  ? formatINR(payments[0].amountPaise)
+                  : formatINR(booking.totalPaise ?? Math.round(booking.demoSubtotal * 100))}
                 <span className="text-xs text-[#526258] ml-2">
                   {PAYMENT_LABEL[booking.paymentStatus ?? 'unpaid']}
                 </span>

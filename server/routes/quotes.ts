@@ -19,6 +19,15 @@ function nonEmpty(value: unknown): string | null {
   return s ? s : null;
 }
 
+function validOptionalEmail(raw: unknown): string | undefined {
+  const s = String(raw ?? '').trim().toLowerCase();
+  if (!s) return undefined;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s)) {
+    throw badRequest('Please enter a valid email address');
+  }
+  return s;
+}
+
 async function upsertCustomer(input: { name: string; mobile: string; email?: string; city?: string; locality?: string; pinCode?: string }): Promise<CustomerRow> {
   const mobile = normaliseMobile(input.mobile);
   if (mobile.length !== 10) throw badRequest('A valid 10-digit mobile number is required');
@@ -55,7 +64,6 @@ async function upsertCustomer(input: { name: string; mobile: string; email?: str
   return (await get<CustomerRow>('SELECT * FROM customers WHERE id = ?', [id])) as CustomerRow;
 }
 
-/** Every enquiry becomes a CRM lead in stage "new". */
 async function createLead(input: {
   type: LeadType;
   name: string;
@@ -122,14 +130,16 @@ async function handleLeadCreation(
 quotesRouter.post('/custom-cleaning', async (req, res, next) => {
   try {
     const data = req.body?.data as CustomCleaningFormData | undefined;
-    if (!data?.fullName || !data?.mobile) {
+    const fullName = String(data?.fullName ?? '').trim();
+    if (!fullName || !data?.mobile) {
       res.status(400).json({ error: 'Name and mobile number are required' });
       return;
     }
+    const email = validOptionalEmail(data.email);
     await handleLeadCreation('custom_cleaning', res, {
-      name: data.fullName,
+      name: fullName,
       mobile: data.mobile,
-      email: data.email,
+      email,
       city: data.city,
       locality: data.locality,
       pinCode: data.pinCode,
@@ -161,14 +171,16 @@ quotesRouter.post('/custom-cleaning', async (req, res, next) => {
 quotesRouter.post('/construction', async (req, res, next) => {
   try {
     const data = req.body?.data as ConstructionQuoteFormData | undefined;
-    if (!data?.fullName || !data?.mobile) {
+    const fullName = String(data?.fullName ?? '').trim();
+    if (!fullName || !data?.mobile) {
       res.status(400).json({ error: 'Name and mobile number are required' });
       return;
     }
+    const email = validOptionalEmail(data.email);
     await handleLeadCreation('construction_quote', res, {
-      name: data.fullName,
+      name: fullName,
       mobile: data.mobile,
-      email: data.email,
+      email,
       city: data.projectLocation,
       formData: {
         projectLocation: data.projectLocation,
@@ -203,7 +215,7 @@ quotesRouter.post('/contact', async (req, res, next) => {
     await handleLeadCreation('contact', res, {
       name,
       mobile,
-      email: body.email ? String(body.email) : undefined,
+      email: validOptionalEmail(body.email),
       formData: { subject: body.subject ?? 'General enquiry', message: body.message ?? '' },
     });
   } catch (error) {
@@ -230,7 +242,6 @@ quotesRouter.post('/callback', async (req, res, next) => {
   }
 });
 
-/** Customer-facing lead tracking. */
 quotesRouter.get('/track', async (req, res, next) => {
   try {
     const ref = String(req.query.reference ?? '').trim().toUpperCase();

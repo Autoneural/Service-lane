@@ -10,7 +10,8 @@ import {
 } from '../paymentService';
 import { fetchPayment, paymentMode, verifyCheckoutSignature, verifyWebhookSignature } from '../razorpay';
 import { RAZORPAY_WEBHOOK_SECRET } from '../env';
-import { badRequest, newId, ok, unauthorized } from '../util';
+import { badRequest, forbidden, newId, ok, unauthorized } from '../util';
+import { requireCustomer } from './customerAuth';
 
 export const paymentsRouter = Router();
 
@@ -21,13 +22,9 @@ interface VerifyBody {
   razorpay_signature?: string;
 }
 
-/**
- * Checkout callback verification.
- * Live mode: HMAC(order_id|payment_id) is checked against the key secret.
- * Simulation mode: the payment id is minted locally and marked as simulated.
- */
 paymentsRouter.post('/verify', async (req, res, next) => {
   try {
+    const customer = await requireCustomer(req);
     const body = req.body as VerifyBody;
     const orderId = String(body.razorpay_order_id ?? '');
     const paymentId = String(body.razorpay_payment_id ?? '');
@@ -37,6 +34,7 @@ paymentsRouter.post('/verify', async (req, res, next) => {
 
     const booking = await getBookingByRazorpayOrder(orderId);
     if (!booking) throw badRequest('No booking matches that Razorpay order');
+    if (booking.customer_id !== customer.id) throw forbidden('You do not have access to this payment session');
 
     const existing = await findPaymentByOrder(orderId);
     if (!existing) throw badRequest('Payment session not found for this order');
@@ -60,7 +58,7 @@ paymentsRouter.post('/verify', async (req, res, next) => {
         const payment = await fetchPayment(paymentId);
         if (payment) method = payment.method ?? 'razorpay';
       } catch {
-        // Signature HMAC has already proved authenticity; method enrichment is best-effort.
+        // Method enrichment is best-effort once HMAC signature succeeds.
       }
     } else {
       verified = true;
@@ -80,11 +78,14 @@ paymentsRouter.post('/verify', async (req, res, next) => {
   }
 });
 
-/** Checkout dismissed / failed by the customer. */
 paymentsRouter.post('/failed', async (req, res, next) => {
   try {
+    const customer = await requireCustomer(req);
     const orderId = String(req.body?.razorpay_order_id ?? '');
     const reason = String(req.body?.reason ?? 'Payment cancelled by customer');
+    const booking = await getBookingByRazorpayOrder(orderId);
+    if (!booking) throw badRequest('Payment session not found');
+    if (booking.customer_id !== customer.id) throw forbidden('You do not have access to this payment session');
     const payment = await findPaymentByOrder(orderId);
     if (!payment) throw badRequest('Payment session not found');
     await markFailed(payment, reason, 'checkout');

@@ -3,12 +3,6 @@ import { get, parseJson } from './db';
 import { formatINR, toRupees } from './util';
 import { catalogWithOverrides, findService } from './catalog';
 
-/**
- * Translation layer between SQLite rows and the shapes the frontend already
- * understands (src/types/index.ts). Booking status is returned as the human
- * label the storefront already displays.
- */
-
 export const BOOKING_STATUS_LABELS: Record<string, string> = {
   request_submitted: 'Request Submitted',
   pending_review: 'Pending Review',

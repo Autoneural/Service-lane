@@ -8,10 +8,6 @@ import type {
   SavedAddress,
 } from '../types';
 
-/**
- * Thin fetch wrapper shared by the storefront, customer auth, and the admin panel.
- */
-
 const BASE = '/api';
 const ADMIN_TOKEN_KEY = 'servicelane_admin_token';
 const CUSTOMER_TOKEN_KEY = 'servicelane_customer_token';
@@ -37,7 +33,7 @@ export function setAdminToken(token: string | null): void {
     if (token) window.localStorage.setItem(ADMIN_TOKEN_KEY, token);
     else window.localStorage.removeItem(ADMIN_TOKEN_KEY);
   } catch {
-    // storage unavailable — session simply won't persist
+    // Storage access may be restricted in private browsing.
   }
 }
 
@@ -54,7 +50,7 @@ export function setCustomerToken(token: string | null): void {
     if (token) window.localStorage.setItem(CUSTOMER_TOKEN_KEY, token);
     else window.localStorage.removeItem(CUSTOMER_TOKEN_KEY);
   } catch {
-    // storage unavailable — session simply won't persist
+    // Storage access may be restricted in private browsing.
   }
 }
 
@@ -97,12 +93,8 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 
 export const api = {
   get: <T>(path: string) => request<T>(path),
-  post: <T>(path: string, body?: unknown, admin = false) => request<T>(path, { method: 'POST', body, admin }),
-  patch: <T>(path: string, body?: unknown, admin = true) => request<T>(path, { method: 'PATCH', body, admin }),
-  del: <T>(path: string, admin = true) => request<T>(path, { method: 'DELETE', admin }),
+  post: <T>(path: string, body?: unknown) => request<T>(path, { method: 'POST', body }),
 };
-
-/* ---------------------------------- storefront ---------------------------------- */
 
 export interface StorefrontConfig {
   storeName: string;
@@ -114,6 +106,17 @@ export interface StorefrontConfig {
   razorpayKeyId: string;
   onlinePaymentsEnabled: boolean;
   codEnabled: boolean;
+  serviceableCities: string[];
+}
+
+export interface TrackedPayment {
+  id: string;
+  status: string;
+  amountPaise: number;
+  amountFormatted: string;
+  method: string | null;
+  razorpayPaymentId: string | null;
+  createdAt: string;
 }
 
 export interface CreateBookingPayload {
@@ -163,7 +166,6 @@ export interface PaymentVerifyResult {
   booking: BookingRecord | null;
 }
 
-/** The API stores machine status codes and returns the display label alongside. */
 function displayStatus<T extends { status: string; statusLabel?: string }>(booking: T): T {
   if (booking.statusLabel) booking.status = booking.statusLabel;
   return booking;
@@ -199,13 +201,21 @@ export const storefront = {
     razorpay_payment_id: string;
     razorpay_signature: string;
   }): Promise<PaymentVerifyResult> => {
-    const result = await api.post<PaymentVerifyResult>('/payments/verify', payload);
+    const result = await request<PaymentVerifyResult>('/payments/verify', {
+      method: 'POST',
+      body: payload,
+      customer: true,
+    });
     return { ...result, booking: result.booking ? displayStatus(result.booking) : null };
   },
   reportPaymentFailure: (payload: { razorpay_order_id: string; reason: string }) =>
-    api.post<{ status: string }>('/payments/failed', payload),
+    request<{ status: string }>('/payments/failed', {
+      method: 'POST',
+      body: payload,
+      customer: true,
+    }),
   trackBooking: async (reference: string, mobile: string) => {
-    const result = await api.get<{ booking: BookingRecord; payments: unknown[] }>(
+    const result = await api.get<{ booking: BookingRecord; payments: TrackedPayment[] }>(
       `/bookings/track?reference=${encodeURIComponent(reference)}&mobile=${encodeURIComponent(mobile)}`,
     );
     return { ...result, booking: displayStatus(result.booking) };

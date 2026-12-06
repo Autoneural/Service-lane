@@ -7,7 +7,6 @@ import { syncBookingsToSheet, syncLeadsToSheet, sheetsConfigured } from '../../g
 
 export const adminSheetsRouter = Router();
 
-/** Tells the console whether the sheet bridge is configured and how many records exist. */
 adminSheetsRouter.get('/', requireAuth, async (_req, res, next) => {
   try {
     const [bookings, leads] = await Promise.all([
@@ -24,7 +23,6 @@ adminSheetsRouter.get('/', requireAuth, async (_req, res, next) => {
   }
 });
 
-/** Pushes every booking and lead to the sheet so a new sheet can be backfilled. */
 adminSheetsRouter.post('/sync', requireAuth, requireRole('manager'), async (req, res, next) => {
   try {
     if (!sheetsConfigured()) throw badRequest('Google Sheets sync is not configured on this deployment');

@@ -69,7 +69,7 @@ export const CheckoutPage: React.FC = () => {
   const payableNow = paymentMethod !== 'cash_after_service' && payableTotalPaise > 0 && totals.unpricedItemsCount === 0;
 
   const refreshCustomerSession = () => {
-    customerApi.me().then((bundle) => applyCustomerSession(bundle)).catch(() => undefined);
+    customerApi.me().then((bundle) => applyCustomerSession(bundle, null)).catch(() => undefined);
   };
 
   const runRazorpayModal = async (params: {
@@ -359,7 +359,7 @@ export const CheckoutPage: React.FC = () => {
               </span>
               <span className="font-semibold text-[#17231C] tabular-nums">
                 {confirmedBooking.totalPaise !== undefined
-                  ? formatINR(confirmedBooking.totalPaise / 100)
+                  ? formatPaiseINR(confirmedBooking.totalPaise)
                   : confirmedBooking.demoSubtotal > 0
                     ? formatINR(confirmedBooking.demoSubtotal)
                     : 'To be confirmed'}
@@ -734,10 +734,12 @@ export const CheckoutPage: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {[
-                { id: 'upi' as const, label: 'UPI', desc: 'GPay, PhonePe, BHIM', icon: Smartphone },
-                { id: 'card' as const, label: 'Credit / Debit Card', desc: 'Visa, Mastercard, RuPay', icon: CreditCard },
-                { id: 'cash_after_service' as const, label: 'Cash After Service', desc: 'Pay upon completion', icon: Wallet },
-              ].map(({ id, label, desc, icon: Icon }) => {
+                { id: 'upi' as const, label: 'UPI', desc: 'GPay, PhonePe, BHIM', icon: Smartphone, enabled: config?.onlinePaymentsEnabled !== false },
+                { id: 'card' as const, label: 'Credit / Debit Card', desc: 'Visa, Mastercard, RuPay', icon: CreditCard, enabled: config?.onlinePaymentsEnabled !== false },
+                { id: 'cash_after_service' as const, label: 'Cash After Service', desc: 'Pay upon completion', icon: Wallet, enabled: config?.codEnabled !== false },
+              ]
+                .filter((opt) => opt.enabled)
+                .map(({ id, label, desc, icon: Icon }) => {
                 const selected = paymentMethod === id;
                 return (
                   <button

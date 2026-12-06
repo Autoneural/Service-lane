@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { X, Trash2, Minus, Plus, ShoppingCart, ArrowRight } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -7,6 +7,15 @@ import { calculateCartTotals, formatINR } from '../utils/marketplace';
 export const CartDrawer: React.FC = () => {
   const { cart, isCartOpen, closeCart, removeFromCart, updateCartQuantity } = useApp();
   const totals = calculateCartTotals(cart);
+
+  useEffect(() => {
+    if (!isCartOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeCart();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isCartOpen, closeCart]);
 
   if (!isCartOpen) return null;
 

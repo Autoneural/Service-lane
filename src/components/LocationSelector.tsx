@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { MapPin, X, Check, Home } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { SERVICEABLE_CITIES } from '../data/storefrontData';
@@ -10,17 +10,41 @@ interface LocationSelectorProps {
 }
 
 export const LocationSelector: React.FC<LocationSelectorProps> = ({ isOpen, onClose }) => {
-  const { location, setLocation, savedAddresses } = useApp();
+  const { location, setLocation, savedAddresses, config } = useApp();
   const [city, setCity] = useState(location.city);
   const [locality, setLocality] = useState(location.locality);
   const [pinCode, setPinCode] = useState(location.pinCode);
   const [error, setError] = useState('');
 
-  const selectedCityInfo = SERVICEABLE_CITIES.find((c) => c.city === city);
+  const availableCities = useMemo(() => {
+    const configured = config?.serviceableCities;
+    if (!configured || configured.length === 0) return SERVICEABLE_CITIES;
+    const filtered = SERVICEABLE_CITIES.filter((c) => configured.includes(c.city));
+    return filtered.length > 0 ? filtered : SERVICEABLE_CITIES;
+  }, [config?.serviceableCities]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setCity(location.city);
+    setLocality(location.locality);
+    setPinCode(location.pinCode);
+    setError('');
+  }, [isOpen, location.city, location.locality, location.pinCode]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
+
+  const selectedCityInfo = availableCities.find((c) => c.city === city);
 
   const handleCityChange = (nextCity: string) => {
     setCity(nextCity);
-    const match = SERVICEABLE_CITIES.find((c) => c.city === nextCity);
+    const match = availableCities.find((c) => c.city === nextCity);
     if (match) {
       setLocality(match.localities[0]);
       setPinCode(match.defaultPin);
@@ -143,7 +167,7 @@ export const LocationSelector: React.FC<LocationSelectorProps> = ({ isOpen, onCl
                 onChange={(e) => handleCityChange(e.target.value)}
                 className="w-full rounded-xl border border-[#E5EAE3] bg-white px-3.5 py-2.5 text-sm text-[#17231C] focus:border-[#153F2D] focus:outline-none"
               >
-                {SERVICEABLE_CITIES.map((c) => (
+                {availableCities.map((c) => (
                   <option key={c.city} value={c.city}>
                     {c.city}
                   </option>

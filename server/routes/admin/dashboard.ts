@@ -2,7 +2,7 @@ import { Router } from 'express';
 import type { Request, Response } from 'express';
 import { all, get } from '../../db';
 import type { BookingRow, LeadRow, NoteRow, TaskRow } from '../../dto';
-import { bookingDTO, leadDTO, taskDTO, BOOKING_SELECT, BOOKING_STATUS_LABELS } from '../../dto';
+import { bookingDTO, leadDTO, noteDTO, taskDTO, BOOKING_SELECT, BOOKING_STATUS_LABELS } from '../../dto';
 import { recentActivity } from '../../activity';
 import { ok, startOfDay, daysAgo } from '../../util';
 import { requireAuth } from '../../auth';
@@ -96,7 +96,6 @@ async function dashboardHandler(_req: Request, res: Response): Promise<void> {
 adminDashboardRouter.get('/', requireAuth, dashboardHandler);
 adminDashboardRouter.get('/dashboard', requireAuth, dashboardHandler);
 
-/** Notes attached to an entity (used by the order/lead side panels). */
 adminDashboardRouter.get('/notes', requireAuth, async (req: Request, res: Response, next) => {
   try {
     const entityType = String(req.query.entityType ?? '');
@@ -106,7 +105,7 @@ adminDashboardRouter.get('/notes', requireAuth, async (req: Request, res: Respon
       return;
     }
     const rows = await all<NoteRow>('SELECT * FROM notes WHERE entity_type = ? AND entity_id = ? ORDER BY created_at DESC', [entityType, entityId]);
-    ok(res, { notes: rows });
+    ok(res, { notes: rows.map(noteDTO) });
   } catch (error) {
     next(error);
   }

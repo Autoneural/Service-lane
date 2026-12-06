@@ -24,7 +24,6 @@ adminServicesRouter.get('/', requireAuth, (_req, res) => {
   ok(res, { services: adminServices() });
 });
 
-/** Upsert a price/label override for a catalogue service. */
 adminServicesRouter.patch('/:slug', requireAuth, requireRole('manager'), async (req, res, next) => {
   try {
     const { slug } = req.params;
@@ -79,7 +78,6 @@ adminServicesRouter.patch('/:slug', requireAuth, requireRole('manager'), async (
   }
 });
 
-/** Remove the override so the service falls back to catalogue pricing. */
 adminServicesRouter.delete('/:slug/override', requireAuth, requireRole('manager'), async (req, res, next) => {
   try {
     await run('DELETE FROM service_overrides WHERE slug = ?', [req.params.slug]);

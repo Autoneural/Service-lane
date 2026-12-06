@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { localStore } from '../services/localStore';
 import {
+  ApiError,
   customerApi,
   getCustomerToken,
   storefront,
@@ -25,7 +26,8 @@ interface AppContextValue {
   isCartOpen: boolean;
   openCart: () => void;
   closeCart: () => void;
-  addToCart: (item: CartItem) => void;
+  addToCart: (item: CartItem, options?: { silent?: boolean }) => void;
+  addCartBundle: (items: CartItem[], summary?: string) => void;
   removeFromCart: (cartItemId: string) => void;
   updateCartQuantity: (cartItemId: string, quantity: number) => void;
   clearCart: () => void;
@@ -50,8 +52,10 @@ interface AppContextValue {
   toggleSavedService: (serviceId: string, serviceName?: string) => void;
 
   user: CustomerProfile | null;
-  applyCustomerSession: (bundle: CustomerAuthBundle, notice?: { title: string; description?: string }) => void;
-  loginCustomer: (profile: Omit<CustomerProfile, 'id'>) => void;
+  applyCustomerSession: (
+    bundle: CustomerAuthBundle,
+    notice?: { title: string; description?: string } | null,
+  ) => void;
   updateUserProfile: (updates: Partial<Pick<CustomerProfile, 'name' | 'email' | 'mobile'>>) => void;
   logoutCustomer: () => void;
 
@@ -181,11 +185,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             bundle.quotes.filter((q) => q.type === 'construction_quote').map(toConstructionRequest),
           );
         })
-        .catch(() => {
-          customerApi.logout();
-          if (active) {
-            setUser(null);
-            localStore.saveUserProfile(null);
+        .catch((err) => {
+          if (err instanceof ApiError && err.status === 401) {
+            customerApi.logout();
+            if (active) {
+              setUser(null);
+              localStore.saveUserProfile(null);
+            }
           }
         });
     }
@@ -213,9 +219,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const closeCart = useCallback(() => setIsCartOpen(false), []);
 
   const addToCart = useCallback(
-    (item: CartItem) => {
+    (item: CartItem, options?: { silent?: boolean }) => {
       setCart((prev) => [...prev, item]);
-      addToast('Added to booking cart', `${item.serviceName} (${item.preferredDate})`, 'success');
+      if (!options?.silent) {
+        addToast('Added to booking cart', `${item.serviceName} (${item.preferredDate})`, 'success');
+      }
+    },
+    [addToast],
+  );
+
+  const addCartBundle = useCallback(
+    (items: CartItem[], summary?: string) => {
+      if (items.length === 0) return;
+      setCart((prev) => [...prev, ...items]);
+      addToast(
+        'Added selection to booking cart',
+        summary ?? `${items.length} service${items.length === 1 ? '' : 's'} ready for checkout`,
+        'success',
+      );
     },
     [addToast],
   );
@@ -312,13 +333,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const updateBookingStatus = useCallback(
     async (bookingId: string, status: BookingStatus) => {
       const booking = bookings.find((b) => b.id === bookingId);
-      if (status === 'Cancelled' && booking?.referenceNumber.startsWith('SL-BK')) {
+      if (getCustomerToken() && booking?.referenceNumber.startsWith('SL-BK')) {
+        if (status !== 'Cancelled') return;
         try {
-          await storefront.cancelBooking(booking.referenceNumber, booking.mobile);
+          const res = await storefront.cancelBooking(booking.referenceNumber, booking.mobile);
+          setBookings((prev) => prev.map((b) => (b.id === bookingId ? res.booking : b)));
+          addToast('Booking cancelled', `${booking.referenceNumber} has been cancelled.`, 'info');
         } catch (err) {
           addToast('Could not cancel booking', err instanceof Error ? err.message : undefined, 'error');
-          return;
         }
+        return;
       }
       const next = localStore.updateBookingStatus(bookingId, status);
       setBookings(next);
@@ -366,7 +390,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const applyCustomerSession = useCallback(
-    (bundle: CustomerAuthBundle, notice?: { title: string; description?: string }) => {
+    (bundle: CustomerAuthBundle, notice?: { title: string; description?: string } | null) => {
       setUser(bundle.customer);
       localStore.saveUserProfile(bundle.customer);
       setBookings(bundle.bookings);
@@ -378,24 +402,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setConstructionRequests(
         bundle.quotes.filter((q) => q.type === 'construction_quote').map(toConstructionRequest),
       );
-      addToast(
-        notice?.title ?? `Welcome, ${bundle.customer.name}`,
-        notice?.description ?? 'Signed in to your ServiceLane account.',
-        'success',
-      );
-    },
-    [addToast],
-  );
-
-  const loginCustomer = useCallback(
-    (profile: Omit<CustomerProfile, 'id'>) => {
-      const nextUser: CustomerProfile = {
-        ...profile,
-        id: `usr-${Date.now()}`,
-      };
-      setUser(nextUser);
-      localStore.saveUserProfile(nextUser);
-      addToast(`Welcome, ${nextUser.name}`, 'Signed in to your ServiceLane account.', 'success');
+      if (notice !== null) {
+        addToast(
+          notice?.title ?? `Welcome, ${bundle.customer.name}`,
+          notice?.description ?? 'Signed in to your ServiceLane account.',
+          'success',
+        );
+      }
     },
     [addToast],
   );
@@ -451,6 +464,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         openCart,
         closeCart,
         addToCart,
+        addCartBundle,
         removeFromCart,
         updateCartQuantity,
         clearCart,
@@ -470,7 +484,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         toggleSavedService,
         user,
         applyCustomerSession,
-        loginCustomer,
         updateUserProfile,
         logoutCustomer,
         toasts,

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { UploadCloud, X, Film, Plus, AlertCircle } from 'lucide-react';
 import { UploadedMediaFile } from '../types';
 import { formatFileSize, validateMediaUpload } from '../utils/marketplace';
@@ -23,8 +23,18 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
   maxFiles = 12,
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
+  const filesRef = useRef(files);
+  filesRef.current = files;
   const [isDragging, setIsDragging] = useState(false);
   const [uploadErrors, setUploadErrors] = useState<string[]>([]);
+
+  useEffect(() => {
+    return () => {
+      for (const f of filesRef.current) {
+        if (f.previewUrl.startsWith('blob:')) URL.revokeObjectURL(f.previewUrl);
+      }
+    };
+  }, []);
 
   const processFileList = (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
@@ -63,10 +73,11 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
       const combined = [...files, ...incoming];
       onChange(combined);
 
+      const addedIds = new Set(incoming.map((inc) => inc.id));
       window.setTimeout(() => {
         onChange(
-          combined.map((item) =>
-            incoming.some((inc) => inc.id === item.id) ? { ...item, progress: 100 } : item,
+          filesRef.current.map((item) =>
+            addedIds.has(item.id) ? { ...item, progress: 100 } : item,
           ),
         );
       }, 280);

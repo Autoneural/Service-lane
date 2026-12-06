@@ -14,7 +14,6 @@ publicRouter.get('/config', (_req, res) => {
   ok(res, publicConfig());
 });
 
-/** Full storefront catalogue with admin price overrides applied. */
 publicRouter.get('/catalog', (_req, res) => {
   res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
   ok(res, { categories: catalogWithOverrides(), cities: SERVICEABLE_CITIES, serviceCount: listServices().length });

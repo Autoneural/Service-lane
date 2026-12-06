@@ -8,7 +8,7 @@ import { HomeScopePlanner } from '../components/HomeScopePlanner';
 import { ServiceVisual } from '../components/SafeImage';
 import { ServiceCard } from '../components/ServiceCard';
 import { TestimonialSection } from '../components/TestimonialSection';
-import { POPULAR_SERVICES, SERVICE_CATEGORIES } from '../data/catalog';
+import { ALL_SERVICES, POPULAR_SERVICES, SERVICE_CATEGORIES } from '../data/catalog';
 import { HOME_FAQS } from '../data/storefrontData';
 
 const HOW_IT_WORKS = [
@@ -148,7 +148,7 @@ export const HomePage: React.FC = () => {
               to="/services"
               className="group inline-flex items-center gap-1.5 pl-2 text-xs font-semibold text-[#153F2D] hover:text-[#245B40] whitespace-nowrap"
             >
-              <span>All 341</span>
+              <span>All {ALL_SERVICES.length}</span>
               <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
             </Link>
           </div>

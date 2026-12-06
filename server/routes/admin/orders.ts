@@ -19,7 +19,6 @@ import { syncBookingToSheet } from '../../googleSheets';
 
 export const adminOrdersRouter = Router();
 
-/** Admin routes are reached with either the internal id or the customer-facing reference. */
 async function findBooking(idOrReference: string): Promise<BookingRow | undefined> {
   const key = String(idOrReference ?? '').trim();
   const direct = await get<BookingRow>(
@@ -115,6 +114,11 @@ adminOrdersRouter.get('/:id', requireAuth, async (req, res, next) => {
     if (!booking) throw notFound('Booking not found');
 
     const customer = await get<CustomerRow>('SELECT * FROM customers WHERE id = ?', [booking.customer_id]);
+    const customerStats = await get<{ count: number; lifetime: number | null }>(
+      `SELECT COUNT(*) AS count, SUM(CASE WHEN payment_status IN ('paid','partially_refunded') THEN total ELSE 0 END) AS lifetime
+       FROM bookings WHERE customer_id = ?`,
+      [booking.customer_id],
+    );
     const notes = await all<NoteRow>("SELECT * FROM notes WHERE entity_type = 'booking' AND entity_id = ? ORDER BY created_at DESC", [booking.id]);
     const leads = await all<LeadRow>('SELECT * FROM leads WHERE won_booking_id = ?', [booking.id]);
     const lead = leads[0];
@@ -123,7 +127,12 @@ adminOrdersRouter.get('/:id', requireAuth, async (req, res, next) => {
 
     ok(res, {
       booking: bookingDTO(booking),
-      customer: customer ? customerDTO(customer) : null,
+      customer: customer
+        ? customerDTO(customer, {
+            bookingsCount: Number(customerStats?.count ?? 0),
+            lifetimeValuePaise: Number(customerStats?.lifetime ?? 0),
+          })
+        : null,
       payments: paymentRows.map(paymentDTO),
       notes: notes.map(noteDTO),
       lead: lead ? leadDTO(lead) : null,
@@ -176,8 +185,8 @@ adminOrdersRouter.patch('/:id', requireAuth, async (req, res, next) => {
       }
     }
 
-    if (typeof req.body?.assignedTo === 'string') {
-      const assignee = req.body.assignedTo || null;
+    if (req.body?.assignedTo === null || typeof req.body?.assignedTo === 'string') {
+      const assignee = typeof req.body.assignedTo === 'string' ? req.body.assignedTo.trim() || null : null;
       if (assignee) {
         const user = await get('SELECT id FROM users WHERE id = ?', [assignee]);
         if (!user) throw badRequest('Assignee not found');

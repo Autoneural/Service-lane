@@ -1,7 +1,4 @@
-/**
- * SQLite schema for ServiceLane CRM + admin panel.
- * All money values are stored as integers in paise (1 INR = 100 paise).
- */
+/** Shared DDL for SQLite, libSQL, and PostgreSQL. Monetary columns store integer paise. */
 export const SCHEMA_SQL = /* sql */ `
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
