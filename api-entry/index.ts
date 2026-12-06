@@ -8,6 +8,7 @@ import { paymentsRouter } from '../server/routes/payments';
 import { publicRouter } from '../server/routes/public';
 import { quotesRouter } from '../server/routes/quotes';
 import { adminRouter } from '../server/routes/admin';
+import { seoRouter } from '../server/seo';
 import { HttpError } from '../server/util';
 import { ensureSchema, isRemote } from '../server/db';
 import { loadSettings } from '../server/settings';
@@ -36,6 +37,7 @@ app.use('/api/bookings', bookingsRouter);
 app.use('/api/quotes', quotesRouter);
 app.use('/api/payments', paymentsRouter);
 app.use('/api/admin', adminRouter);
+app.use(seoRouter);
 
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'Endpoint not found' });

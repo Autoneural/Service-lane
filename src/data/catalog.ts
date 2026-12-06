@@ -100,7 +100,6 @@ function buildSubcategory(
 }
 
 export const SERVICE_CATEGORIES: ServiceCategory[] = [
-  // --- AC & HOME APPLIANCE REPAIR ---
   {
     slug: 'appliance-repair',
     name: 'AC & Appliance Repair',
@@ -308,7 +307,6 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     ],
   },
 
-  // --- HOME CLEANING & PEST CONTROL ---
   {
     slug: 'cleaning-pest',
     name: 'Home Cleaning & Pest Control',
@@ -515,7 +513,6 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     ],
   },
 
-  // --- ON-DEMAND DOMESTIC HELP ---
   {
     slug: 'instant-help',
     name: 'On-Demand Domestic Help',
@@ -594,7 +591,6 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     ],
   },
 
-  // --- ELECTRICAL SERVICES ---
   {
     slug: 'electrician',
     name: 'Electrical Services',
@@ -749,7 +745,6 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     ],
   },
 
-  // --- PLUMBING SERVICES ---
   {
     slug: 'plumber',
     name: 'Plumbing Services',
@@ -876,7 +871,6 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     ],
   },
 
-  // --- CARPENTRY & FURNITURE SERVICES ---
   {
     slug: 'carpenter',
     name: 'Carpentry & Furniture',
@@ -999,7 +993,6 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     ],
   },
 
-  // --- PAINTING & WALL UPGRADES ---
   {
     slug: 'painting-walls',
     name: 'Painting & Wall Upgrades',
@@ -1126,7 +1119,6 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     ],
   },
 
-  // --- CONSTRUCTION & RENOVATION (PROJECT-BASED QUOTATION MARKETPLACE) ---
   {
     slug: 'construction-renovation',
     name: 'Construction & Renovation',
