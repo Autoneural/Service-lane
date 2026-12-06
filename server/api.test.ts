@@ -297,7 +297,7 @@ test('booking auth requirement, detailed address validation, payment verificatio
   });
   assert.equal(created.status, 201);
   assert.equal(created.body.requiresPayment, true);
-  assert.equal(created.body.order.amountPaise, 70682);
+  assert.equal(created.body.order.amountPaise, 58882);
 
   const meAfterBooking = await req('/api/auth/me', { headers: ayanHeader });
   assert.equal(meAfterBooking.status, 200);
@@ -321,8 +321,8 @@ test('booking auth requirement, detailed address validation, payment verificatio
     }),
   });
   assert.equal(intensivePkg.status, 201);
-  assert.equal(intensivePkg.body.booking.subtotalPaise, 80900);
-  assert.equal(intensivePkg.body.booking.totalPaise, 95462);
+  assert.equal(intensivePkg.body.booking.subtotalPaise, 67400);
+  assert.equal(intensivePkg.body.booking.totalPaise, 79532);
 
   const monthlyPlan = await req('/api/bookings', {
     method: 'POST',
@@ -342,7 +342,7 @@ test('booking auth requirement, detailed address validation, payment verificatio
     }),
   });
   assert.equal(monthlyPlan.status, 201);
-  assert.equal(monthlyPlan.body.booking.subtotalPaise, 349900);
+  assert.equal(monthlyPlan.body.booking.subtotalPaise, 329900);
 
   const orderId = created.body.order.id as string;
   const paymentId = 'pay_stress_001';
@@ -373,7 +373,7 @@ test('booking auth requirement, detailed address validation, payment verificatio
 
   const webhookPayload = JSON.stringify({
     event: 'payment.captured',
-    payload: { payment: { entity: { id: paymentId, order_id: orderId, amount: 70682, method: 'upi' } } },
+    payload: { payment: { entity: { id: paymentId, order_id: orderId, amount: 58882, method: 'upi' } } },
   });
   const badWebhook = await req('/api/payments/webhook', {
     method: 'POST',
@@ -728,10 +728,15 @@ test('SEO, AEO, and GEO crawler endpoints return robots.txt, dynamic sitemap.xml
   assert.match(homeHtml.headers.get('link') ?? '', /rel="alternate"/);
   const rawHtml = await homeHtml.text();
   assert.match(rawHtml, /<h1>Your Home Deserves Professional Care\.<\/h1>/);
-  assert.match(rawHtml, /href="\/about#terms"/);
+  assert.match(rawHtml, /href="\/terms"/);
+  assert.match(rawHtml, /href="\/privacy"/);
+  assert.match(rawHtml, /href="\/refund-policy"/);
   assert.match(rawHtml, /mailto:info@servicelane\.in/);
   assert.match(rawHtml, /"PostalAddress"/);
   assert.match(rawHtml, /"FAQPage"/);
+
+  const termsRes = await fetch(`${baseUrl}/terms`);
+  assert.equal(termsRes.status, 200);
 
   const homeMd = await fetch(`${baseUrl}/`, { headers: { accept: 'text/markdown' } });
   assert.equal(homeMd.status, 200);

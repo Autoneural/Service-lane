@@ -417,6 +417,9 @@ seoRouter.get('/sitemap.xml', (_req, res) => {
     { loc: `${SITE_URL}/custom-cleaning`, changefreq: 'weekly', priority: '0.85' },
     { loc: `${SITE_URL}/request-quote`, changefreq: 'weekly', priority: '0.85' },
     { loc: `${SITE_URL}/about`, changefreq: 'monthly', priority: '0.7' },
+    { loc: `${SITE_URL}/terms`, changefreq: 'monthly', priority: '0.6' },
+    { loc: `${SITE_URL}/privacy`, changefreq: 'monthly', priority: '0.6' },
+    { loc: `${SITE_URL}/refund-policy`, changefreq: 'monthly', priority: '0.6' },
     { loc: `${SITE_URL}/contact`, changefreq: 'monthly', priority: '0.7' },
     { loc: `${SITE_URL}/track`, changefreq: 'monthly', priority: '0.6' },
   ];
@@ -532,7 +535,7 @@ function baseLocalBusinessSchema(): Record<string, unknown> {
     image: `${SITE_URL}/assets/servicelane-logo.jpg`,
     email: 'info@servicelane.in',
     telephone: '+91-74391-19231',
-    priceRange: '₹89 - ₹4,599+',
+    priceRange: '₹89 - ₹4,199+',
     sameAs: SAME_AS_URLS,
     address: {
       '@type': 'PostalAddress',
@@ -562,7 +565,7 @@ function baseWebsiteSchema(): Record<string, unknown> {
 }
 
 function wrapSemanticDocumentHtml(snap: PageSnapshot): string {
-  return `<header><nav aria-label="Primary navigation"><a href="/">ServiceLane</a> · <a href="/services">All Services</a> · <a href="/services/cleaning-pest">Cleaning</a> · <a href="/services/appliance-repair">AC &amp; Repairs</a> · <a href="/custom-cleaning">Custom Cleaning Quote</a> · <a href="/services/construction-renovation">Construction &amp; Renovation</a> · <a href="/track">Track Booking</a> · <a href="/about">About</a> · <a href="/contact">Contact</a></nav></header><main><h1>${escapeHtml(snap.h1)}</h1><p>${escapeHtml(snap.leadText)}</p>${snap.bodyHtml}</main><footer><p>ServiceLane · Operated by AutoNeural Solutions Private Limited (GST: 19ABGCA8396M1ZR)</p><p>Salt Lake, Kolkata 700064 · <a href="tel:+917439119231">+91 74391 19231</a> · <a href="mailto:info@servicelane.in">info@servicelane.in</a> · <a href="mailto:official.servicelane15@gmail.com">official.servicelane15@gmail.com</a></p><nav aria-label="Footer and legal links"><a href="/about">About ServiceLane</a> · <a href="/contact">Contact Us</a> · <a href="/about#privacy">Privacy Policy</a> · <a href="/about#terms">Terms &amp; Conditions</a> · <a href="/about#refund">Cancellation &amp; Refund Policy</a> · <a href="/llms.txt">llms.txt</a></nav></footer>`;
+  return `<header><nav aria-label="Primary navigation"><a href="/">ServiceLane</a> · <a href="/services">All Services</a> · <a href="/services/cleaning-pest">Cleaning</a> · <a href="/services/appliance-repair">AC &amp; Repairs</a> · <a href="/custom-cleaning">Custom Cleaning Quote</a> · <a href="/services/construction-renovation">Construction &amp; Renovation</a> · <a href="/track">Track Booking</a> · <a href="/about">About</a> · <a href="/contact">Contact</a></nav></header><main><h1>${escapeHtml(snap.h1)}</h1><p>${escapeHtml(snap.leadText)}</p>${snap.bodyHtml}</main><footer><p>ServiceLane · Operated by AutoNeural Solutions Private Limited (GST: 19ABGCA8396M1ZR)</p><p>Salt Lake, Kolkata 700064 · <a href="tel:+917439119231">+91 74391 19231</a> · <a href="mailto:info@servicelane.in">info@servicelane.in</a> · <a href="mailto:official.servicelane15@gmail.com">official.servicelane15@gmail.com</a></p><nav aria-label="Footer and legal links"><a href="/about">About ServiceLane</a> · <a href="/contact">Contact Us</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms &amp; Conditions</a> · <a href="/refund-policy">Refund Policy</a> · <a href="/llms.txt">llms.txt</a></nav></footer>`;
 }
 
 const KNOWN_STATIC_ROUTES: Record<
@@ -598,7 +601,7 @@ const KNOWN_STATIC_ROUTES: Record<
       '## Contact & Legal',
       '- Phone: [+91 74391 19231](tel:+917439119231)',
       '- Email: [info@servicelane.in](mailto:info@servicelane.in), [official.servicelane15@gmail.com](mailto:official.servicelane15@gmail.com)',
-      `- Pages: [About](${SITE_URL}/about) · [Contact](${SITE_URL}/contact) · [Terms](${SITE_URL}/about#terms) · [Privacy](${SITE_URL}/about#privacy)`,
+      `- Pages: [About](${SITE_URL}/about) · [Contact](${SITE_URL}/contact) · [Terms](${SITE_URL}/terms) · [Privacy](${SITE_URL}/privacy) · [Refund Policy](${SITE_URL}/refund-policy)`,
     ].join('\n');
 
     return {
@@ -717,12 +720,48 @@ const KNOWN_STATIC_ROUTES: Record<
     h1: 'About ServiceLane — Your Home. Our Responsibility.',
     leadText: 'ServiceLane is operated by AutoNeural Solutions Private Limited (GST: 19ABGCA8396M1ZR), connecting Indian households with vetted maintenance technicians and renovation specialists.',
     bodyHtml: '<section id="privacy"><h2>Privacy Policy</h2><p>Customer contact and address information is used exclusively to coordinate requested home visits.</p></section><section id="terms"><h2>Terms &amp; Conditions</h2><p>Diagnostic repairs, custom cleaning plans, and renovations start only after explicit quotation approval.</p></section><section id="refund"><h2>Cancellation &amp; Refund Policy</h2><p>Eligible cancellations are processed via My Bookings up to 6 hours prior to scheduled arrival.</p></section>',
-    markdown: `# About ServiceLane\n\nOperated by AutoNeural Solutions Private Limited (GST: 19ABGCA8396M1ZR).\n\n- Privacy, Terms & Refund policies available at ${SITE_URL}/about.`,
+    markdown: `# About ServiceLane\n\nOperated by AutoNeural Solutions Private Limited (GST: 19ABGCA8396M1ZR).\n\n- Privacy Policy: ${SITE_URL}/privacy\n- Terms & Conditions: ${SITE_URL}/terms\n- Refund Policy: ${SITE_URL}/refund-policy`,
     schemaGraph: [
       baseOrganizationSchema(),
       baseLocalBusinessSchema(),
       { '@type': 'AboutPage', name: 'About ServiceLane', url: `${SITE_URL}/about`, mainEntity: { '@id': `${SITE_URL}/#organization` } },
     ],
+  }),
+
+  '/terms': () => ({
+    noIndex: false,
+    title: 'Terms & Conditions | ServiceLane',
+    description: 'ServiceLane Terms & Conditions for bookings, diagnostic inspections, custom cleaning quotes, and residential renovation services.',
+    canonicalPath: '/terms',
+    h1: 'Terms & Conditions',
+    leadText: 'Listed prices include applicable GST where indicated. Diagnostic repairs, painting scopes, custom cleaning plans, and renovations proceed only upon explicit customer approval of the written quotation.',
+    bodyHtml: '<p>Operated by AutoNeural Solutions Private Limited (GST: 19ABGCA8396M1ZR). Contact <a href="mailto:info@servicelane.in">info@servicelane.in</a> for support.</p>',
+    markdown: `# Terms & Conditions\n\nDiagnostic repairs, painting surveys, custom cleaning plans, and renovation work begin only after explicit customer quotation approval.`,
+    schemaGraph: [baseOrganizationSchema(), { '@type': 'WebPage', name: 'Terms & Conditions', url: `${SITE_URL}/terms` }],
+  }),
+
+  '/privacy': () => ({
+    noIndex: false,
+    title: 'Privacy Policy | ServiceLane',
+    description: 'How ServiceLane collects, stores, and protects customer contact details, addresses, and uploaded property media.',
+    canonicalPath: '/privacy',
+    h1: 'Privacy Policy',
+    leadText: 'Details shared on ServiceLane—name, mobile, email, service address, and property photos—are used strictly to coordinate requested services. ServiceLane does not sell customer data.',
+    bodyHtml: '<p>To request account or record deletion, contact <a href="mailto:info@servicelane.in">info@servicelane.in</a> or <a href="mailto:official.servicelane15@gmail.com">official.servicelane15@gmail.com</a>.</p>',
+    markdown: `# Privacy Policy\n\nServiceLane uses customer details exclusively to deliver scheduled home services and quotes. Data deletion requests: info@servicelane.in.`,
+    schemaGraph: [baseOrganizationSchema(), { '@type': 'WebPage', name: 'Privacy Policy', url: `${SITE_URL}/privacy` }],
+  }),
+
+  '/refund-policy': () => ({
+    noIndex: false,
+    title: 'Cancellation & Refund Policy | ServiceLane',
+    description: 'Cancellation notice period and refund timelines for online Razorpay payments on ServiceLane.',
+    canonicalPath: '/refund-policy',
+    h1: 'Cancellation & Refund Policy',
+    leadText: 'Standard bookings may be cancelled or rescheduled from My Bookings up to 6 hours before the scheduled slot. Captured online payments refund within 5–7 working days to the original payment method.',
+    bodyHtml: '<p>Partial refunds may apply if technicians have already started work on-site.</p>',
+    markdown: `# Cancellation & Refund Policy\n\nCancel up to 6 hours prior to arrival from My Bookings. Captured Razorpay payments refund in 5–7 working days.`,
+    schemaGraph: [baseOrganizationSchema(), { '@type': 'WebPage', name: 'Cancellation & Refund Policy', url: `${SITE_URL}/refund-policy` }],
   }),
 
   '/contact': () => ({

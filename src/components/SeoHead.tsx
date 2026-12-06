@@ -99,7 +99,7 @@ export function buildLocalBusinessSchema(): Record<string, unknown> {
     image: DEFAULT_IMAGE,
     telephone: '+91-74391-19231',
     email: 'info@servicelane.in',
-    priceRange: '₹89 - ₹4,599+',
+    priceRange: '₹89 - ₹4,199+',
     sameAs: [
       'https://www.autoneural.in',
       'https://github.com/warriorbiswas-tech/servicelance',

@@ -130,9 +130,9 @@ export const Footer: React.FC = () => {
           <div>
             <h3 className="text-sm font-semibold text-white tracking-wide mb-4">Legal</h3>
             <ul className="space-y-2.5 text-sm text-[#EAF2E9]/80">
-              <li><Link to="/about#privacy" className="hover:text-[#F5C542] transition-colors">Privacy Policy</Link></li>
-              <li><Link to="/about#terms" className="hover:text-[#F5C542] transition-colors">Terms & Conditions</Link></li>
-              <li><Link to="/about#refund" className="hover:text-[#F5C542] transition-colors">Refund Policy</Link></li>
+              <li><Link to="/privacy" className="hover:text-[#F5C542] transition-colors">Privacy Policy</Link></li>
+              <li><Link to="/terms" className="hover:text-[#F5C542] transition-colors">Terms &amp; Conditions</Link></li>
+              <li><Link to="/refund-policy" className="hover:text-[#F5C542] transition-colors">Refund Policy</Link></li>
             </ul>
           </div>
         </div>

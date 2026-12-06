@@ -1,25 +1,66 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { ServiceVisual } from '../components/SafeImage';
 import { SeoHead, buildBreadcrumbSchema, buildLocalBusinessSchema } from '../components/SeoHead';
 
-export const AboutPage: React.FC = () => {
+interface AboutPageProps {
+  focusSection?: 'privacy' | 'terms' | 'refund';
+}
+
+const META_BY_FOCUS = {
+  privacy: {
+    title: 'Privacy Policy | ServiceLane',
+    description: 'How ServiceLane collects, protects, and uses customer contact, address, and project upload data.',
+    canonicalPath: '/privacy',
+    breadcrumb: 'Privacy Policy',
+  },
+  terms: {
+    title: 'Terms & Conditions | ServiceLane',
+    description: 'ServiceLane Terms & Conditions for bookings, diagnostic inspections, custom cleaning quotes, and residential renovation work.',
+    canonicalPath: '/terms',
+    breadcrumb: 'Terms & Conditions',
+  },
+  refund: {
+    title: 'Cancellation & Refund Policy | ServiceLane',
+    description: 'Cancellation timelines and Razorpay / original-method refund rules for ServiceLane home services.',
+    canonicalPath: '/refund-policy',
+    breadcrumb: 'Refund Policy',
+  },
+};
+
+export const AboutPage: React.FC<AboutPageProps> = ({ focusSection }) => {
+  useEffect(() => {
+    if (!focusSection) return;
+    const el = document.getElementById(focusSection);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [focusSection]);
+
+  const meta = focusSection
+    ? META_BY_FOCUS[focusSection]
+    : {
+        title: 'About ServiceLane — Policies, Quality Assurance & Company Info',
+        description:
+          'Learn how ServiceLane (operated by AutoNeural Solutions Private Limited) structures transparent home repairs, cleaning, domestic help, and residential renovation across India.',
+        canonicalPath: '/about',
+        breadcrumb: 'About',
+      };
+
   return (
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-16">
       <SeoHead
-        title="About ServiceLane — Policies, Quality Assurance & Company Info"
-        description="Learn how ServiceLane (operated by AutoNeural Solutions Private Limited) structures transparent home repairs, cleaning, domestic help, and residential renovation across India."
-        canonicalPath="/about"
+        title={meta.title}
+        description={meta.description}
+        canonicalPath={meta.canonicalPath}
         schemaGraph={[
           buildBreadcrumbSchema([
             { name: 'Home', path: '/' },
-            { name: 'About', path: '/about' },
+            { name: meta.breadcrumb, path: meta.canonicalPath },
           ]),
           {
             '@type': 'AboutPage',
-            name: 'About ServiceLane',
-            url: 'https://servicelane.in/about',
+            name: meta.breadcrumb,
+            url: `https://servicelane.in${meta.canonicalPath}`,
             mainEntity: buildLocalBusinessSchema(),
           },
         ]}

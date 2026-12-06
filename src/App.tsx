@@ -1,4 +1,4 @@
-import { Component, Suspense, lazy, type ErrorInfo, type ReactNode } from 'react';
+import { Component, Suspense, lazy, useEffect, type ErrorInfo, type ReactNode } from 'react';
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import { CartDrawer } from './components/CartDrawer';
 import { Footer } from './components/Footer';
@@ -8,6 +8,7 @@ import { ScrollToTop } from './components/ScrollToTop';
 import { SeoHead } from './components/SeoHead';
 import { AppProvider } from './context/AppContext';
 import { HomePage } from './pages/HomePage';
+import { registerWebMcpTools } from './utils/webmcp';
 
 const AllServicesPage = lazy(() =>
   import('./pages/AllServicesPage').then((m) => ({ default: m.AllServicesPage })),
@@ -161,6 +162,9 @@ function Storefront() {
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/track" element={<TrackPage />} />
               <Route path="/about" element={<AboutPage />} />
+              <Route path="/terms" element={<AboutPage focusSection="terms" />} />
+              <Route path="/privacy" element={<AboutPage focusSection="privacy" />} />
+              <Route path="/refund-policy" element={<AboutPage focusSection="refund" />} />
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
@@ -173,6 +177,10 @@ function Storefront() {
 }
 
 export function App() {
+  useEffect(() => {
+    registerWebMcpTools();
+  }, []);
+
   return (
     <BrowserRouter>
       <AppProvider>

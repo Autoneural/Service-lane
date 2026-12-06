@@ -69,7 +69,7 @@ test('searchCatalog finds key examples accurately', () => {
     (s) => s.slug === 'instant-help-subscription-plans-monthly-housekeeping',
   );
   assert.ok(monthly);
-  assert.equal(monthly.demoPrice, 3499);
+  assert.equal(monthly.demoPrice, 3299);
   assert.equal(monthly.bookingModel, 'fixed');
 
   const empty = searchCatalog('zzzz-nonexistent-service-xyz');

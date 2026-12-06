@@ -6,10 +6,10 @@ import { SearchBar } from './SearchBar';
 import { ServiceVisual } from './SafeImage';
 
 const QUICK_BOOK_LINKS = [
-  { label: 'Foam-jet AC · ₹599', to: '/service/appliance-repair-air-conditioner-foam-jet-ac-servicing' },
-  { label: 'Monthly Housekeeping · ₹3,499', to: '/service/instant-help-subscription-plans-monthly-housekeeping' },
-  { label: '1 BHK Deep Clean · ₹2,899', to: '/service/cleaning-pest-full-home-cleaning-1-bhk-cleaning' },
-  { label: 'Sofa Shampooing · ₹599', to: '/service/cleaning-pest-sofa-seating-fabric-sofa-shampooing' },
+  { label: 'Foam-jet AC · ₹499', to: '/service/appliance-repair-air-conditioner-foam-jet-ac-servicing' },
+  { label: 'Monthly Housekeeping · ₹3,299', to: '/service/instant-help-subscription-plans-monthly-housekeeping' },
+  { label: '1 BHK Deep Clean · ₹2,699', to: '/service/cleaning-pest-full-home-cleaning-1-bhk-cleaning' },
+  { label: 'Sofa Shampooing · ₹499', to: '/service/cleaning-pest-sofa-seating-fabric-sofa-shampooing' },
 ];
 
 export const HeroCarousel: React.FC = () => {

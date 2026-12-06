@@ -76,7 +76,13 @@ export const SearchBar: React.FC<SearchBarProps> = ({
 
   return (
     <div ref={wrapperRef} className="relative w-full">
-      <form onSubmit={handleSubmit} role="search" className="relative flex items-center">
+      <form
+        onSubmit={handleSubmit}
+        role="search"
+        toolname="search_services"
+        tooldescription="Search ServiceLane home-care, repair, deep cleaning, housekeeping, painting, and renovation services."
+        className="relative flex items-center"
+      >
         <Search
           className="w-4 h-4 text-[#526258] absolute left-3.5 pointer-events-none"
           aria-hidden="true"
