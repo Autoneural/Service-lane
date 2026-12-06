@@ -72,9 +72,9 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({ service }) => {
         </p>
       </div>
 
-      <div className="mt-5 pt-3.5 border-t border-[#17231C]/6 flex items-end justify-between gap-3">
+      <div className="mt-5 pt-3.5 border-t border-[#17231C]/6 flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-[15px] font-bold text-[#17231C] tabular-nums">{service.priceLabel}</p>
+          <p className="text-[15px] font-bold text-[#17231C] tabular-nums whitespace-nowrap truncate">{service.priceLabel}</p>
           {service.durationEstimate && (
             <p className="text-xs text-[#526258] mt-0.5">{service.durationEstimate}</p>
           )}

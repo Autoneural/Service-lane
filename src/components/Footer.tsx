@@ -24,11 +24,16 @@ export const Footer: React.FC = () => {
                 <Phone className="w-3.5 h-3.5 text-[#F5C542] shrink-0" aria-hidden="true" />
                 <a href="tel:+917439119231" className="hover:text-[#F5C542] transition-colors">+91 74391 19231</a>
               </p>
-              <p className="flex items-center gap-2">
-                <Mail className="w-3.5 h-3.5 text-[#F5C542] shrink-0" aria-hidden="true" />
-                <a href="mailto:official.servicelane15@gmail.com" className="hover:text-[#F5C542] transition-colors">
-                  official.servicelane15@gmail.com
-                </a>
+              <p className="flex items-start gap-2">
+                <Mail className="w-3.5 h-3.5 text-[#F5C542] shrink-0 mt-0.5" aria-hidden="true" />
+                <span className="flex flex-col gap-0.5">
+                  <a href="mailto:info@servicelane.in" className="hover:text-[#F5C542] transition-colors">
+                    info@servicelane.in
+                  </a>
+                  <a href="mailto:official.servicelane15@gmail.com" className="hover:text-[#F5C542] transition-colors">
+                    official.servicelane15@gmail.com
+                  </a>
+                </span>
               </p>
               <p className="flex items-start gap-2">
                 <MapPin className="w-3.5 h-3.5 text-[#F5C542] shrink-0 mt-0.5" aria-hidden="true" />

@@ -77,7 +77,8 @@ export const ContactPage: React.FC = () => {
                 <Mail className="w-5 h-5 text-[#F5C542] shrink-0 mt-0.5" />
                 <span>
                   <strong className="block text-white">Email Support</strong>
-                  <a href="mailto:official.servicelane15@gmail.com" className="hover:text-[#F5C542] transition-colors">official.servicelane15@gmail.com</a>
+                  <a href="mailto:info@servicelane.in" className="block hover:text-[#F5C542] transition-colors">info@servicelane.in</a>
+                  <a href="mailto:official.servicelane15@gmail.com" className="block text-[#EAF2E9]/85 hover:text-[#F5C542] transition-colors">official.servicelane15@gmail.com</a>
                 </span>
               </p>
               <p className="flex items-start gap-3">

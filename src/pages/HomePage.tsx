@@ -57,23 +57,45 @@ export const HomePage: React.FC = () => {
           transition={{ duration: 0.45, delay: 0.1, ease: EASE_OUT_EXPO }}
           className="max-w-[1400px] mx-auto px-4 sm:px-6 -mt-6 relative z-20"
         >
-          <div className="rounded-2xl bg-white border border-[#17231C]/10 p-3 sm:p-3.5 flex flex-col md:flex-row md:items-center gap-3">
-            <div className="flex-1">
-              <SearchBar placeholder="Search AC repair, bathroom cleaning, sofa shampooing, electrician, kitchen renovation..." />
+          <div className="rounded-2xl bg-white border border-[#17231C]/10 p-3 sm:p-4 space-y-3">
+            <div className="flex flex-col md:flex-row md:items-center gap-3">
+              <div className="flex-1">
+                <SearchBar placeholder="Search AC repair, bathroom cleaning, sofa shampooing, electrician, kitchen renovation..." />
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <Link
+                  to="/custom-cleaning"
+                  className="min-h-[44px] inline-flex items-center px-4 py-2.5 rounded-xl bg-[#EAF2E9] text-[#153F2D] text-xs sm:text-sm font-semibold hover:bg-[#153F2D] hover:text-white transition-colors whitespace-nowrap"
+                >
+                  Custom Cleaning Quote
+                </Link>
+                <Link
+                  to="/services/construction-renovation"
+                  className="min-h-[44px] inline-flex items-center px-4 py-2.5 rounded-xl bg-[#F7F8F4] border border-[#17231C]/10 text-[#17231C] text-xs sm:text-sm font-semibold hover:border-[#153F2D]/40 transition-colors whitespace-nowrap"
+                >
+                  Renovation Quote
+                </Link>
+              </div>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
-              <Link
-                to="/custom-cleaning"
-                className="min-h-[44px] inline-flex items-center px-4 py-2.5 rounded-xl bg-[#EAF2E9] text-[#153F2D] text-xs sm:text-sm font-semibold hover:bg-[#153F2D] hover:text-white transition-colors whitespace-nowrap"
-              >
-                Custom Cleaning Quote
-              </Link>
-              <Link
-                to="/services/construction-renovation"
-                className="min-h-[44px] inline-flex items-center px-4 py-2.5 rounded-xl bg-[#F7F8F4] border border-[#17231C]/10 text-[#17231C] text-xs sm:text-sm font-semibold hover:border-[#153F2D]/40 transition-colors whitespace-nowrap"
-              >
-                Renovation Quote
-              </Link>
+
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#17231C]/6 text-xs">
+              <span className="text-[#526258] font-medium mr-1">Popular right now:</span>
+              {[
+                { label: 'Foam-jet AC · ₹599', to: '/service/appliance-repair-air-conditioner-foam-jet-ac-servicing' },
+                { label: '1 BHK Deep Clean · ₹2,899', to: '/service/cleaning-pest-full-home-cleaning-1-bhk-cleaning' },
+                { label: 'Sofa Shampooing · ₹599', to: '/service/cleaning-pest-sofa-seating-fabric-sofa-shampooing' },
+                { label: 'Instant Help · ₹149', to: '/service/instant-help-daily-household-sweeping' },
+                { label: 'Switch Repair · ₹99', to: '/service/electrician-switches-sockets-switch-installation-and-replacement' },
+                { label: 'Tap Repair · ₹129', to: '/service/plumber-taps-mixers-showers-tap-repair' },
+              ].map((quick) => (
+                <Link
+                  key={quick.to}
+                  to={quick.to}
+                  className="px-3 py-1 rounded-full bg-[#F7F8F4] hover:bg-[#EAF2E9] text-[#17231C] hover:text-[#153F2D] font-medium transition-colors tabular-nums"
+                >
+                  {quick.label}
+                </Link>
+              ))}
             </div>
           </div>
         </motion.div>

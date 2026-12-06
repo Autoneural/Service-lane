@@ -134,7 +134,7 @@ export const HOME_FAQS = [
   {
     question: 'How do I contact ServiceLane support?',
     answer:
-      'Use the Contact Us page or write to official.servicelane15@gmail.com. Our phone number and email are listed in the footer.',
+      'Use the Contact Us page or write to info@servicelane.in or official.servicelane15@gmail.com. Our phone number and emails are listed in the footer.',
   },
 ];
 

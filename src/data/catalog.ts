@@ -35,20 +35,21 @@ function buildSubcategory(
     const raw: RawServiceDef = typeof entry === 'string' ? { name: entry } : entry;
     const model = raw.bookingModel ?? defaultModel;
     const demoPrice = model === 'quote' ? undefined : (raw.demoPrice ?? defaultDemoPrice);
+    const formattedPrice = demoPrice !== undefined ? demoPrice.toLocaleString('en-IN') : '';
     const defaultPriceLabel =
       model === 'quote'
-        ? 'Custom quotation after assessment'
+        ? 'Quote on visit'
         : model === 'diagnostic'
           ? demoPrice
-            ? `Inspection fee ₹${demoPrice} · repair rate confirmed on-site`
-            : 'Inspection fee & rate card confirmed on visit'
+            ? `Inspection ₹${formattedPrice}`
+            : 'Quote on inspection'
           : model === 'subscription'
             ? demoPrice
-              ? `Starting at ₹${demoPrice} / slot`
-              : 'Flexible plan · price to be confirmed'
+              ? `From ₹${formattedPrice} / visit`
+              : 'Flexible plan'
             : demoPrice
-              ? `₹${demoPrice}`
-              : 'Price to be confirmed';
+              ? `₹${formattedPrice}`
+              : 'Price on visit';
 
     const slug = `${slugify(categorySlug)}-${slugify(id)}-${slugify(raw.name)}`;
     return {
