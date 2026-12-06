@@ -17,6 +17,7 @@ interface RawServiceDef {
   popular?: boolean;
   supportsBrandSelection?: boolean;
   shortDescription?: string;
+  inclusions?: string[];
 }
 
 function buildSubcategory(
@@ -69,7 +70,8 @@ function buildSubcategory(
       popular: raw.popular ?? false,
       supportsBrandSelection: raw.supportsBrandSelection ?? supportsBrandSelection,
       inclusions:
-        model === 'diagnostic'
+        raw.inclusions ??
+        (model === 'diagnostic'
           ? [
               'On-site technician inspection and fault diagnosis',
               'Transparent scope and parts estimate shared prior to repair',
@@ -91,7 +93,7 @@ function buildSubcategory(
                   'Standard tools and service preparation for the listed scope',
                   'Clean work-area practices during and after execution',
                   'Scope review with customer before starting',
-                ],
+                ]),
       visual,
     };
   });
@@ -518,10 +520,10 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
     name: 'On-Demand Domestic Help',
     shortName: 'Domestic Help',
     description:
-      'Flexible hourly household help, utensil washing, laundry assistance, and recurring weekly housekeeping bundles.',
+      'Flexible hourly household help, utensil washing, laundry assistance, and recurring weekly or monthly housekeeping plans.',
     heroTitle: 'On-Demand Domestic Help',
     heroSubtitle:
-      'Book 45–60 minute slots, multi-hour home upkeep, laundry assistance, or prepaid recurring housekeeping bundles.',
+      'Book 45–60 minute slots, multi-hour home upkeep, laundry assistance, or prepaid weekly and monthly housekeeping plans.',
     visual: 'photo-domestic',
     processSteps: [
       { title: 'Choose Task or Bundle', detail: 'Select daily chores, laundry assistance, or a multi-visit housekeeping plan.' },
@@ -577,13 +579,29 @@ export const SERVICE_CATEGORIES: ServiceCategory[] = [
         'photo-domestic',
         'subscription-plans',
         'Subscription Plans',
-        'Multi-visit housekeeping bundles, weekly housekeeping, prepaid packages, and recurring slots.',
+        'Multi-visit housekeeping bundles, weekly housekeeping, monthly housekeeping plans, and recurring slots.',
         'subscription',
         899,
         'Flexible schedule',
         [
           { name: 'Multi-visit housekeeping bundles', demoPrice: 1149 },
           { name: 'Weekly housekeeping', demoPrice: 899 },
+          {
+            name: 'Monthly housekeeping',
+            bookingModel: 'fixed',
+            demoPrice: 3499,
+            priceLabel: '₹3,499 / month',
+            durationEstimate: '26 visits / month · 60 mins daily',
+            popular: true,
+            shortDescription:
+              'Dedicated 26-day monthly home sweeping, wet mopping, dusting, and daily tidy-up plan at a predictable monthly rate with backup replacement support.',
+            inclusions: [
+              '26 scheduled 60-minute visits across the month (1 weekly off)',
+              'Daily sweeping, wet mopping, surface dusting, bed-making, and trash clearing',
+              'Dedicated helper continuity with replacement coverage during planned leaves',
+              'Upgradeable to Intensive / Deep Scope for daily utensil & kitchen counter upkeep',
+            ],
+          },
           { name: 'Prepaid domestic-help packages', demoPrice: 1599 },
           { name: 'Recurring weekly slots', demoPrice: 799 },
         ],

@@ -324,6 +324,26 @@ test('booking auth requirement, detailed address validation, payment verificatio
   assert.equal(intensivePkg.body.booking.subtotalPaise, 80900);
   assert.equal(intensivePkg.body.booking.totalPaise, 95462);
 
+  const monthlyPlan = await req('/api/bookings', {
+    method: 'POST',
+    headers: ayanHeader,
+    body: JSON.stringify({
+      customer: {
+        name: 'Ayan Roy',
+        mobile: '9123456789',
+        email: 'ayan@example.com',
+        city: 'Kolkata',
+        locality: 'Salt Lake',
+        pinCode: '700064',
+        addressLine: 'Flat 4B, Block CN, Sector 5',
+      },
+      items: [{ serviceSlug: 'instant-help-subscription-plans-monthly-housekeeping', quantity: 1 }],
+      paymentMethod: 'cash_after_service',
+    }),
+  });
+  assert.equal(monthlyPlan.status, 201);
+  assert.equal(monthlyPlan.body.booking.subtotalPaise, 349900);
+
   const orderId = created.body.order.id as string;
   const paymentId = 'pay_stress_001';
   const sig = simulateCheckoutSignature(orderId, paymentId);
@@ -690,6 +710,7 @@ test('SEO, AEO, and GEO crawler endpoints return robots.txt, dynamic sitemap.xml
   assert.match(xml, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
   assert.match(xml, /\/services\/appliance-repair<\/loc>/);
   assert.match(xml, /\/service\/appliance-repair-air-conditioner-foam-jet-ac-servicing<\/loc>/);
+  assert.match(xml, /\/service\/instant-help-subscription-plans-monthly-housekeeping<\/loc>/);
 
   const llms = await fetch(`${baseUrl}/llms.txt`);
   assert.equal(llms.status, 200);

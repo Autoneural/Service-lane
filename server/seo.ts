@@ -93,7 +93,7 @@ const ROBOTS_TXT = [
 const MCP_TOOLS = [
   {
     name: 'search_services',
-    description: 'Search ServiceLane home-care services by keyword or category across 341 services in India.',
+    description: `Search ServiceLane home-care services by keyword or category across ${ALL_SERVICES.length} services in India.`,
     inputSchema: {
       type: 'object',
       properties: {

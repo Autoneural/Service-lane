@@ -7,9 +7,9 @@ import { ServiceVisual } from './SafeImage';
 
 const QUICK_BOOK_LINKS = [
   { label: 'Foam-jet AC · ₹599', to: '/service/appliance-repair-air-conditioner-foam-jet-ac-servicing' },
+  { label: 'Monthly Housekeeping · ₹3,499', to: '/service/instant-help-subscription-plans-monthly-housekeeping' },
   { label: '1 BHK Deep Clean · ₹2,899', to: '/service/cleaning-pest-full-home-cleaning-1-bhk-cleaning' },
   { label: 'Sofa Shampooing · ₹599', to: '/service/cleaning-pest-sofa-seating-fabric-sofa-shampooing' },
-  { label: 'Instant Help · ₹149', to: '/service/instant-help-daily-household-sweeping' },
 ];
 
 export const HeroCarousel: React.FC = () => {

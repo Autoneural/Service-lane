@@ -72,6 +72,11 @@ const POPULAR_FILTER_TABS = [
     label: 'Painting',
     match: (cat: string) => cat === 'painting-walls',
   },
+  {
+    key: 'housekeeping',
+    label: 'Housekeeping',
+    match: (cat: string) => cat === 'instant-help',
+  },
 ];
 
 export const HomePage: React.FC = () => {

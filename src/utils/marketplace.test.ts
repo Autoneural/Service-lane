@@ -36,13 +36,13 @@ test('catalog includes all 8 categories and complete service inventory', () => {
 
   assert.equal(counts['appliance-repair'], 65);
   assert.equal(counts['cleaning-pest'], 78);
-  assert.equal(counts['instant-help'], 15);
+  assert.equal(counts['instant-help'], 16);
   assert.equal(counts['electrician'], 48);
   assert.equal(counts['plumber'], 37);
   assert.equal(counts['carpenter'], 45);
   assert.equal(counts['painting-walls'], 39);
   assert.equal(counts['construction-renovation'], 14);
-  assert.equal(ALL_SERVICES.length, 341);
+  assert.equal(ALL_SERVICES.length, 342);
 
   const uniqueSlugs = new Set(ALL_SERVICES.map((s) => s.slug));
   assert.equal(uniqueSlugs.size, ALL_SERVICES.length);
@@ -58,12 +58,19 @@ test('searchCatalog finds key examples accurately', () => {
     'Plumber',
     'Home renovation',
     'Bungalow deep cleaning',
+    'Monthly housekeeping',
   ];
 
   for (const q of queries) {
     const res = searchCatalog(q);
     assert.ok(res.services.length > 0, `Expected results for query "${q}"`);
   }
+  const monthly = searchCatalog('Monthly housekeeping').services.find(
+    (s) => s.slug === 'instant-help-subscription-plans-monthly-housekeeping',
+  );
+  assert.ok(monthly);
+  assert.equal(monthly.demoPrice, 3499);
+  assert.equal(monthly.bookingModel, 'fixed');
 
   const empty = searchCatalog('zzzz-nonexistent-service-xyz');
   assert.equal(empty.services.length, 0);
