@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Search, MapPin, XCircle } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { SeoHead, buildBreadcrumbSchema } from '../components/SeoHead';
 import { storefront, formatDate, formatINR, type TrackedPayment } from '../services/api';
 import type { BookingRecord } from '../types';
 
@@ -75,6 +76,17 @@ export const TrackPage: React.FC = () => {
 
   return (
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-10">
+      <SeoHead
+        title="Track Your ServiceLane Booking"
+        description="Check live visit status, schedule updates, and payment confirmation for your ServiceLane booking using your reference number and registered mobile number."
+        canonicalPath="/track"
+        schemaGraph={[
+          buildBreadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: 'Track Booking', path: '/track' },
+          ]),
+        ]}
+      />
       <div className="max-w-2xl space-y-2">
         <p className="text-xs font-semibold text-[#245B40]">Order Tracking</p>
         <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#17231C]">

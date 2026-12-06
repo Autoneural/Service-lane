@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Mail, Phone, MapPin, CheckCircle2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { SeoHead, buildBreadcrumbSchema, buildLocalBusinessSchema } from '../components/SeoHead';
 import { storefront } from '../services/api';
 import { isValidEmail, isValidIndianMobile } from '../utils/marketplace';
 
@@ -71,6 +72,23 @@ export const ContactPage: React.FC = () => {
 
   return (
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-12">
+      <SeoHead
+        title="Contact ServiceLane — Booking Support, Quotes & Careers"
+        description="Reach ServiceLane customer support at info@servicelane.in, official.servicelane15@gmail.com, or +91 74391 19231 for booking help, villa cleaning quotes, and home renovation enquiries."
+        canonicalPath="/contact"
+        schemaGraph={[
+          buildBreadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: 'Contact', path: '/contact' },
+          ]),
+          {
+            '@type': 'ContactPage',
+            name: 'Contact ServiceLane',
+            url: 'https://servicelane.in/contact',
+            mainEntity: buildLocalBusinessSchema(),
+          },
+        ]}
+      />
       <div className="max-w-2xl space-y-2">
         <p className="text-xs font-semibold text-[#245B40]">Help Centre & Inquiries</p>
         <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#17231C]">

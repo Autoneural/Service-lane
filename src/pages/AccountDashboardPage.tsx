@@ -14,6 +14,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { ServiceCard } from '../components/ServiceCard';
+import { SeoHead } from '../components/SeoHead';
 import { useApp } from '../context/AppContext';
 import { storefront, customerApi, formatDate } from '../services/api';
 import { openRazorpayCheckout } from '../services/razorpay';
@@ -195,6 +196,12 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
 
   return (
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
+      <SeoHead
+        title={activeTab === 'bookings' ? 'My Bookings' : 'My Account'}
+        description="Manage your ServiceLane bookings, custom quotes, saved addresses, and account profile."
+        canonicalPath={activeTab === 'bookings' ? '/my-bookings' : '/account'}
+        noIndex
+      />
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E5EAE3] pb-6">
         <div>
           <p className="text-xs font-semibold text-[#245B40]">Customer Dashboard</p>

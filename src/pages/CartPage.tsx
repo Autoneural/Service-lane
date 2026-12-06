@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Trash2, Minus, Plus, ArrowRight, ShoppingCart, Calendar, Clock, MapPin } from 'lucide-react';
 import { BookingSummary } from '../components/BookingSummary';
+import { SeoHead } from '../components/SeoHead';
 import { useApp } from '../context/AppContext';
 import { formatINR } from '../utils/marketplace';
 
@@ -10,6 +11,12 @@ export const CartPage: React.FC = () => {
 
   return (
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
+      <SeoHead
+        title="Booking Cart"
+        description="Review your selected ServiceLane home services before scheduling and checkout."
+        canonicalPath="/cart"
+        noIndex
+      />
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E5EAE3] pb-6">
         <div>
           <p className="text-xs font-semibold text-[#245B40]">ServiceLane Cart</p>

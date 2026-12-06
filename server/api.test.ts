@@ -60,6 +60,7 @@ test.before(async () => {
     { quotesRouter },
     { paymentsRouter },
     { adminRouter },
+    { seoRouter },
     razorpay,
     util,
   ] = await Promise.all([
@@ -75,6 +76,7 @@ test.before(async () => {
     import('./routes/quotes'),
     import('./routes/payments'),
     import('./routes/admin'),
+    import('./seo'),
     import('./razorpay'),
     import('./util'),
   ]);
@@ -103,6 +105,7 @@ test.before(async () => {
   app.use('/api/quotes', quotesRouter);
   app.use('/api/payments', paymentsRouter);
   app.use('/api/admin', adminRouter);
+  app.use(seoRouter);
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (err instanceof util.HttpError) {
       res.status(err.status).json({ error: err.message });
@@ -643,4 +646,31 @@ test('quotes, quote tracking, payment failures, refunds, CRM notesCount, and RBA
     body: JSON.stringify({ company_name: 'Hacked' }),
   });
   assert.equal(supportSettingsBlocked.status, 403);
+});
+
+test('SEO, AEO, and GEO crawler endpoints return robots.txt, dynamic sitemap.xml, and llms.txt', async () => {
+  const robots = await fetch(`${baseUrl}/robots.txt`);
+  assert.equal(robots.status, 200);
+  const robotsText = await robots.text();
+  assert.match(robotsText, /Sitemap: .*\/sitemap\.xml/);
+  assert.match(robotsText, /PerplexityBot/);
+
+  const sitemap = await fetch(`${baseUrl}/sitemap.xml`);
+  assert.equal(sitemap.status, 200);
+  assert.match(sitemap.headers.get('content-type') ?? '', /xml/);
+  const xml = await sitemap.text();
+  assert.match(xml, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
+  assert.match(xml, /\/services\/appliance-repair<\/loc>/);
+  assert.match(xml, /\/service\/appliance-repair-air-conditioner-foam-jet-ac-servicing<\/loc>/);
+
+  const llms = await fetch(`${baseUrl}/llms.txt`);
+  assert.equal(llms.status, 200);
+  const llmsText = await llms.text();
+  assert.match(llmsText, /# ServiceLane/);
+  assert.match(llmsText, /info@servicelane\.in/);
+
+  const llmsFull = await fetch(`${baseUrl}/llms-full.txt`);
+  assert.equal(llmsFull.status, 200);
+  const fullText = await llmsFull.text();
+  assert.match(fullText, /Foam-jet AC servicing/);
 });

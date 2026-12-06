@@ -13,6 +13,7 @@ import { paymentsRouter } from './routes/payments';
 import { publicRouter } from './routes/public';
 import { quotesRouter } from './routes/quotes';
 import { adminRouter } from './routes/admin';
+import { seoRouter } from './seo';
 import { seedIfEmpty } from './seed';
 import { HttpError } from './util';
 
@@ -77,6 +78,8 @@ app.use('/api/admin', adminRouter);
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'Endpoint not found' });
 });
+
+app.use(seoRouter);
 
 const distDir = path.join(ROOT_DIR, 'dist');
 if (fs.existsSync(distDir)) {

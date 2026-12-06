@@ -1,3 +1,39 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /api
+Disallow: /checkout
+Disallow: /cart
+Disallow: /account
+Disallow: /my-bookings
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot-password
+
+User-agent: GPTBot
+Allow: /
+Disallow: /admin
+Disallow: /api
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+Disallow: /api
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /api
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin
+Disallow: /api
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://servicelane.in/sitemap.xml

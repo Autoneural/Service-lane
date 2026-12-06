@@ -2,12 +2,24 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Sparkles, HardHat, Paintbrush } from 'lucide-react';
 import { QuoteRequestForm } from '../components/QuoteRequestForm';
+import { SeoHead, buildBreadcrumbSchema } from '../components/SeoHead';
 
 export const RequestQuotePage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'construction' | 'painting'>('construction');
 
   return (
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-12">
+      <SeoHead
+        title="Request a Custom Project Quote — Cleaning, Painting & Renovation"
+        description="Choose a tailored assessment flow for villa & multi-floor deep cleaning, full home painting & waterproofing, or residential construction & renovation."
+        canonicalPath="/request-quote"
+        schemaGraph={[
+          buildBreadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: 'Request Quote', path: '/request-quote' },
+          ]),
+        ]}
+      />
       <div className="rounded-3xl bg-[#153F2D] text-white p-8 sm:p-12 space-y-4">
         <p className="text-xs font-semibold text-[#F5C542]">Tailored Project Quotations</p>
         <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">

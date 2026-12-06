@@ -14,6 +14,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { BookingSummary } from '../components/BookingSummary';
+import { SeoHead } from '../components/SeoHead';
 import { useApp } from '../context/AppContext';
 import { BookingRecord, PaymentMethod } from '../types';
 import { customerApi, storefront } from '../services/api';
@@ -293,6 +294,7 @@ export const CheckoutPage: React.FC = () => {
   if (confirmedBooking) {
     return (
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <SeoHead title="Booking Confirmed" description="ServiceLane booking summary and confirmation details." canonicalPath="/checkout" noIndex />
         <div
           className="rounded-3xl bg-white border border-[#153F2D]/25 p-6 sm:p-10 space-y-8 shadow-sm"
           data-testid="checkout-confirmation"
@@ -419,6 +421,7 @@ export const CheckoutPage: React.FC = () => {
   if (cart.length === 0) {
     return (
       <div className="max-w-xl mx-auto px-4 sm:px-6 py-16 text-center space-y-4">
+        <SeoHead title="Secure Checkout" description="ServiceLane checkout and Razorpay payment." canonicalPath="/checkout" noIndex />
         <h1 className="font-display text-2xl font-bold text-[#17231C]">No items ready for checkout</h1>
         <p className="text-sm text-[#526258]">Add one or more services to your cart before proceeding to checkout.</p>
         <Link
@@ -435,6 +438,7 @@ export const CheckoutPage: React.FC = () => {
   if (!user) {
     return (
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
+        <SeoHead title="Sign In for Checkout" description="Sign in or create your ServiceLane account to place an order." canonicalPath="/checkout" noIndex />
         <div>
           <p className="text-xs font-semibold text-[#245B40]">Account Required</p>
           <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#17231C] mt-1">
@@ -483,6 +487,7 @@ export const CheckoutPage: React.FC = () => {
 
   return (
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
+      <SeoHead title="Secure Checkout" description="Schedule and pay securely for your ServiceLane booking." canonicalPath="/checkout" noIndex />
       <div>
         <p className="text-xs font-semibold text-[#245B40]">Secure Checkout</p>
         <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#17231C] mt-1">

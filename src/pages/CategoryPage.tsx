@@ -4,9 +4,16 @@ import { ArrowRight, Info, Paintbrush, Sparkles } from 'lucide-react';
 import { CategoryCard } from '../components/CategoryCard';
 import { FAQSection } from '../components/FAQSection';
 import { ServiceVisual } from '../components/SafeImage';
+import {
+  SeoHead,
+  buildBreadcrumbSchema,
+  buildFaqSchema,
+  buildHowToSchema,
+  buildLocalBusinessSchema,
+} from '../components/SeoHead';
 import { ServiceGrid } from '../components/ServiceGrid';
 import { getCategoryBySlug, SERVICE_CATEGORIES } from '../data/catalog';
-import { PAINT_BRANDS } from '../data/storefrontData';
+import { PAINT_BRANDS, SERVICEABLE_CITIES } from '../data/storefrontData';
 import { BookingModel } from '../types';
 
 interface CategoryPageProps {
@@ -64,9 +71,51 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug }) => {
 
   const totalCount = category.subcategories.reduce((acc, s) => acc + s.services.length, 0);
   const relatedCategories = SERVICE_CATEGORIES.filter((c) => c.slug !== category.slug).slice(0, 4);
+  const featuredOffers = category.subcategories
+    .flatMap((sub) => sub.services)
+    .slice(0, 12)
+    .map((svc) => ({
+      '@type': 'Offer',
+      name: svc.name,
+      url: `https://servicelane.in/service/${svc.slug}`,
+      priceCurrency: 'INR',
+      ...(typeof svc.demoPrice === 'number' ? { price: String(svc.demoPrice) } : {}),
+    }));
 
   return (
     <div className="pb-20 space-y-14">
+      <SeoHead
+        title={`${category.name} (${totalCount} Services)`}
+        description={`${category.description} Explore ${totalCount} specialised services in ${category.name} across Bengaluru, Mumbai, Delhi NCR, Hyderabad, Pune, Chennai, and Kolkata.`}
+        canonicalPath={`/services/${category.slug}`}
+        keywords={`${category.name}, ${category.shortName}, ${category.subcategories.map((s) => s.name).join(', ')}, ServiceLane`}
+        schemaGraph={[
+          buildBreadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: 'Services', path: '/services' },
+            { name: category.name, path: `/services/${category.slug}` },
+          ]),
+          {
+            '@type': 'Service',
+            name: category.name,
+            serviceType: category.name,
+            description: category.description,
+            url: `https://servicelane.in/services/${category.slug}`,
+            provider: buildLocalBusinessSchema(),
+            areaServed: SERVICEABLE_CITIES.map((c) => ({ '@type': 'City', name: c.city })),
+            hasOfferCatalog: {
+              '@type': 'OfferCatalog',
+              name: `${category.name} Catalogue`,
+              itemListElement: featuredOffers,
+            },
+          },
+          buildFaqSchema(category.faqs),
+          buildHowToSchema(
+            `How ${category.shortName} Works on ServiceLane`,
+            category.processSteps.map((s) => ({ name: s.title, text: s.detail })),
+          ),
+        ]}
+      />
       <section className="relative bg-[#153F2D] text-white overflow-hidden">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-4">

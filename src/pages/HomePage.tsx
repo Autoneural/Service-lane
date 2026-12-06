@@ -5,6 +5,12 @@ import { CategoryCard } from '../components/CategoryCard';
 import { FAQSection } from '../components/FAQSection';
 import { HeroCarousel } from '../components/HeroCarousel';
 import { HomeScopePlanner } from '../components/HomeScopePlanner';
+import {
+  SeoHead,
+  buildFaqSchema,
+  buildHowToSchema,
+  buildLocalBusinessSchema,
+} from '../components/SeoHead';
 import { ServiceVisual } from '../components/SafeImage';
 import { ServiceCard } from '../components/ServiceCard';
 import { TestimonialSection } from '../components/TestimonialSection';
@@ -78,6 +84,20 @@ export const HomePage: React.FC = () => {
 
   return (
     <div className="space-y-20 sm:space-y-24 pb-24">
+      <SeoHead
+        title="ServiceLane — Home Deep Cleaning, AC Repair, Repairs & Renovation in India"
+        description="Book trusted home services in India with transparent pricing: AC servicing & appliance repair, deep cleaning, pest control, domestic help, electrical, plumbing, carpentry, wall painting, and turnkey residential renovation."
+        canonicalPath="/"
+        keywords="home services India, AC servicing, home deep cleaning, sofa shampooing, electrician, plumber, carpenter, house painting, renovation, Kolkata, Bengaluru, Mumbai, Delhi NCR, ServiceLane"
+        schemaGraph={[
+          buildLocalBusinessSchema(),
+          buildFaqSchema(HOME_FAQS),
+          buildHowToSchema(
+            'How to Book Home Services or Request a Renovation Quote on ServiceLane',
+            HOW_IT_WORKS.map((item) => ({ name: item.title, text: item.description })),
+          ),
+        ]}
+      />
       <HeroCarousel />
 
       <section className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-8">

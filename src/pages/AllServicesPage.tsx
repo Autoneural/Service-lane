@@ -1,9 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { X, ArrowRight } from 'lucide-react';
 import { SearchBar } from '../components/SearchBar';
+import { SeoHead, buildBreadcrumbSchema } from '../components/SeoHead';
 import { ServiceGrid } from '../components/ServiceGrid';
-import { SERVICE_CATEGORIES } from '../data/catalog';
+import { ALL_SERVICES, SERVICE_CATEGORIES } from '../data/catalog';
 import { BookingModel, CategorySlug } from '../types';
 import { searchCatalog } from '../utils/marketplace';
 
@@ -15,6 +16,11 @@ export const AllServicesPage: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<CategorySlug | 'all'>('all');
   const [selectedModel, setSelectedModel] = useState<BookingModel | 'all'>('all');
   const [sortBy, setSortBy] = useState<'default' | 'price_asc' | 'price_desc'>('default');
+
+  useEffect(() => {
+    const paramQ = searchParams.get('q') ?? '';
+    setQuery(paramQ);
+  }, [searchParams]);
 
   const handleQueryChange = (nextQ: string) => {
     setQuery(nextQ);
@@ -50,6 +56,33 @@ export const AllServicesPage: React.FC = () => {
 
   return (
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-10">
+      <SeoHead
+        title={`Explore All ${ALL_SERVICES.length} Home Services — Directory & Transparent Rates`}
+        description={`Browse and filter ${ALL_SERVICES.length} verified ServiceLane home services across 8 categories: AC repair, deep cleaning, pest control, domestic help, electrical, plumbing, carpentry, painting, and renovation.`}
+        canonicalPath="/services"
+        keywords="all home services, AC service cost, home cleaning price list, electrician rate card, plumbing services India"
+        schemaGraph={[
+          buildBreadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: 'All Services', path: '/services' },
+          ]),
+          {
+            '@type': 'CollectionPage',
+            name: 'ServiceLane Full Home Services Directory',
+            url: 'https://servicelane.in/services',
+            mainEntity: {
+              '@type': 'ItemList',
+              numberOfItems: SERVICE_CATEGORIES.length,
+              itemListElement: SERVICE_CATEGORIES.map((cat, idx) => ({
+                '@type': 'ListItem',
+                position: idx + 1,
+                name: cat.name,
+                url: `https://servicelane.in/services/${cat.slug}`,
+              })),
+            },
+          },
+        ]}
+      />
       <div className="rounded-3xl bg-[#153F2D] text-white p-7 sm:p-10 space-y-6">
         <div className="max-w-3xl space-y-2">
           <p className="text-xs font-semibold text-[#F5C542]">Complete ServiceLane Directory</p>

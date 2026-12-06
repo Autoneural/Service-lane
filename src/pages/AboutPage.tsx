@@ -2,10 +2,28 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { ServiceVisual } from '../components/SafeImage';
+import { SeoHead, buildBreadcrumbSchema, buildLocalBusinessSchema } from '../components/SeoHead';
 
 export const AboutPage: React.FC = () => {
   return (
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-16">
+      <SeoHead
+        title="About ServiceLane — Policies, Quality Assurance & Company Info"
+        description="Learn how ServiceLane (operated by AutoNeural Solutions Private Limited) structures transparent home repairs, cleaning, domestic help, and residential renovation across India."
+        canonicalPath="/about"
+        schemaGraph={[
+          buildBreadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: 'About', path: '/about' },
+          ]),
+          {
+            '@type': 'AboutPage',
+            name: 'About ServiceLane',
+            url: 'https://servicelane.in/about',
+            mainEntity: buildLocalBusinessSchema(),
+          },
+        ]}
+      />
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
         <div className="lg:col-span-6 space-y-5">
           <p className="text-xs font-semibold text-[#245B40]">About ServiceLane</p>

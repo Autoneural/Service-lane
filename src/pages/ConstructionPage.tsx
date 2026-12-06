@@ -3,6 +3,12 @@ import { ArrowRight, CheckCircle2, ClipboardCheck, HardHat } from 'lucide-react'
 import { FAQSection } from '../components/FAQSection';
 import { QuoteRequestForm } from '../components/QuoteRequestForm';
 import { ServiceVisual } from '../components/SafeImage';
+import {
+  SeoHead,
+  buildBreadcrumbSchema,
+  buildFaqSchema,
+  buildLocalBusinessSchema,
+} from '../components/SeoHead';
 import { getCategoryBySlug } from '../data/catalog';
 import { RENOVATION_CAPABILITIES } from '../data/storefrontData';
 
@@ -24,6 +30,27 @@ export const ConstructionPage: React.FC = () => {
 
   return (
     <div className="pb-20 space-y-16">
+      <SeoHead
+        title="Residential Construction & Home Renovation Quotations"
+        description="Request site inspections and structured quotations for complete home renovations, modular kitchen remodels, bathroom upgrades, civil repairs, waterproofing, and new home builds in India."
+        canonicalPath="/services/construction-renovation"
+        keywords="home renovation India, kitchen remodel, bathroom renovation, waterproofing, civil construction quote, ServiceLane"
+        schemaGraph={[
+          buildBreadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: 'Services', path: '/services' },
+            { name: 'Construction & Renovation', path: '/services/construction-renovation' },
+          ]),
+          {
+            '@type': 'Service',
+            name: category.name,
+            description: category.description,
+            url: 'https://servicelane.in/services/construction-renovation',
+            provider: buildLocalBusinessSchema(),
+          },
+          buildFaqSchema(category.faqs),
+        ]}
+      />
       <section className="relative bg-[#153F2D] text-white overflow-hidden">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 space-y-5">

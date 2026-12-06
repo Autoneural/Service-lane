@@ -2,6 +2,12 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2, Check } from 'lucide-react';
 import { ImageUploader } from '../components/ImageUploader';
+import {
+  SeoHead,
+  buildBreadcrumbSchema,
+  buildHowToSchema,
+  buildLocalBusinessSchema,
+} from '../components/SeoHead';
 import { ServiceVisual } from '../components/SafeImage';
 import { useApp } from '../context/AppContext';
 import { storefront } from '../services/api';
@@ -170,6 +176,29 @@ export const CustomCleaningPage: React.FC = () => {
 
   return (
     <div className="pb-20 space-y-16">
+      <SeoHead
+        title="Custom Cleaning Quote — Villas, Bungalows & Independent Houses"
+        description="Get a photo-backed custom cleaning quotation for independent houses, multi-floor bungalows, villas, and post-construction move-ins across India."
+        canonicalPath="/custom-cleaning"
+        keywords="villa deep cleaning, independent house cleaning quote, post construction cleaning India, bungalow deep clean, ServiceLane"
+        schemaGraph={[
+          buildBreadcrumbSchema([
+            { name: 'Home', path: '/' },
+            { name: 'Custom Cleaning Quote', path: '/custom-cleaning' },
+          ]),
+          {
+            '@type': 'Service',
+            name: 'Custom Large-Property Deep Cleaning',
+            description: 'Custom photo-backed cleaning quotation for independent houses, villas, bungalows, and post-construction residences.',
+            url: 'https://servicelane.in/custom-cleaning',
+            provider: buildLocalBusinessSchema(),
+          },
+          buildHowToSchema(
+            'How to Request a Custom Villa or Independent House Cleaning Quotation',
+            WIZARD_STEPS.map((w) => ({ name: w.label, text: `Complete ${w.label} for your property scope.` })),
+          ),
+        ]}
+      />
       <section className="bg-[#153F2D] text-white">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-6 space-y-5">

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, KeyRound, Loader2, Mail, PackageSearch } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { SeoHead } from '../components/SeoHead';
 import { BRAND_LOGO_URL } from '../data/media';
 import { customerApi } from '../services/api';
 import { isValidEmail, isValidIndianMobile } from '../utils/marketplace';
@@ -213,6 +214,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ mode = 'login' }) => {
 
   return (
     <div className="max-w-lg mx-auto px-4 sm:px-6 py-12 sm:py-16">
+      <SeoHead
+        title={view === 'signup' ? 'Create Account' : view === 'forgot' ? 'Reset Password' : 'Sign In'}
+        description="Sign in or create a ServiceLane customer account to manage bookings, saved addresses, and custom project quotes."
+        canonicalPath={view === 'signup' ? '/signup' : view === 'forgot' ? '/forgot-password' : '/login'}
+        noIndex
+      />
       <div className="rounded-3xl bg-white border border-[#E5EAE3] p-6 sm:p-8 space-y-6 shadow-sm">
         <div className="text-center space-y-2">
           <img src={BRAND_LOGO_URL} alt="ServiceLane" className="h-10 mx-auto object-contain" />
