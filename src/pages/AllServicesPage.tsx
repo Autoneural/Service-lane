@@ -14,6 +14,7 @@ export const AllServicesPage: React.FC = () => {
   const [query, setQuery] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState<CategorySlug | 'all'>('all');
   const [selectedModel, setSelectedModel] = useState<BookingModel | 'all'>('all');
+  const [sortBy, setSortBy] = useState<'default' | 'price_asc' | 'price_desc'>('default');
 
   const handleQueryChange = (nextQ: string) => {
     setQuery(nextQ);
@@ -24,19 +25,25 @@ export const AllServicesPage: React.FC = () => {
     }
   };
 
-  const results = useMemo(
-    () =>
-      searchCatalog(query, {
-        categorySlug: selectedCategory,
-        bookingModel: selectedModel,
-      }),
-    [query, selectedCategory, selectedModel],
-  );
+  const results = useMemo(() => {
+    const base = searchCatalog(query, {
+      categorySlug: selectedCategory,
+      bookingModel: selectedModel,
+    });
+    if (sortBy === 'default') return base;
+    const sorted = [...base.services].sort((a, b) => {
+      const pa = a.demoPrice ?? Number.MAX_SAFE_INTEGER;
+      const pb = b.demoPrice ?? Number.MAX_SAFE_INTEGER;
+      return sortBy === 'price_asc' ? pa - pb : pb - pa;
+    });
+    return { ...base, services: sorted };
+  }, [query, selectedCategory, selectedModel, sortBy]);
 
   const resetAll = () => {
     handleQueryChange('');
     setSelectedCategory('all');
     setSelectedModel('all');
+    setSortBy('default');
   };
 
   const hasFilters = Boolean(query.trim()) || selectedCategory !== 'all' || selectedModel !== 'all';
@@ -117,7 +124,17 @@ export const AllServicesPage: React.FC = () => {
             ))}
           </div>
 
-          <div className="flex items-center gap-3 text-xs text-[#526258] tabular-nums">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-[#526258] tabular-nums">
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as 'default' | 'price_asc' | 'price_desc')}
+              aria-label="Sort services"
+              className="rounded-xl border border-[#17231C]/12 bg-white px-3 py-1.5 text-xs font-medium text-[#17231C]"
+            >
+              <option value="default">Sort: Recommended</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+            </select>
             <span>
               Showing <strong className="text-[#17231C]">{results.services.length}</strong> services
             </span>

@@ -5,6 +5,7 @@ import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { CategoryCard } from '../components/CategoryCard';
 import { FAQSection } from '../components/FAQSection';
 import { HeroCarousel } from '../components/HeroCarousel';
+import { HomeScopePlanner } from '../components/HomeScopePlanner';
 import { EASE_OUT_EXPO, Reveal, StaggerGrid, StaggerItem } from '../components/MotionPrimitives';
 import { ServiceVisual } from '../components/SafeImage';
 import { SearchBar } from '../components/SearchBar';
@@ -164,6 +165,8 @@ export const HomePage: React.FC = () => {
           ))}
         </StaggerGrid>
       </section>
+
+      <HomeScopePlanner />
 
       <Reveal className="max-w-[1400px] mx-auto px-4 sm:px-6">
         <div className="group rounded-3xl bg-[#153F2D] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-sm">

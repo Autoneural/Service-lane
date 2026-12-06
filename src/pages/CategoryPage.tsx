@@ -21,12 +21,13 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug }) => {
   const [activeSubcategory, setActiveSubcategory] = useState<string>('all');
   const [modelFilter, setModelFilter] = useState<BookingModel | 'all'>('all');
   const [searchFilter, setSearchFilter] = useState('');
+  const [sortBy, setSortBy] = useState<'default' | 'price_asc' | 'price_desc'>('default');
 
-  // Reset filters when category changes
   React.useEffect(() => {
     setActiveSubcategory('all');
     setModelFilter('all');
     setSearchFilter('');
+    setSortBy('default');
   }, [slug]);
 
   const filteredSubcategories = useMemo(() => {
@@ -34,9 +35,8 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug }) => {
     const q = searchFilter.trim().toLowerCase();
     return category.subcategories
       .filter((sub) => activeSubcategory === 'all' || sub.id === activeSubcategory)
-      .map((sub) => ({
-        ...sub,
-        services: sub.services.filter((svc) => {
+      .map((sub) => {
+        const list = sub.services.filter((svc) => {
           const matchesModel = modelFilter === 'all' || svc.bookingModel === modelFilter;
           const matchesText =
             !q ||
@@ -44,10 +44,19 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug }) => {
             svc.shortDescription.toLowerCase().includes(q) ||
             sub.name.toLowerCase().includes(q);
           return matchesModel && matchesText;
-        }),
-      }))
+        });
+        const sorted =
+          sortBy === 'default'
+            ? list
+            : [...list].sort((a, b) => {
+                const pa = a.demoPrice ?? Number.MAX_SAFE_INTEGER;
+                const pb = b.demoPrice ?? Number.MAX_SAFE_INTEGER;
+                return sortBy === 'price_asc' ? pa - pb : pb - pa;
+              });
+        return { ...sub, services: sorted };
+      })
       .filter((sub) => sub.services.length > 0);
-  }, [category, activeSubcategory, modelFilter, searchFilter]);
+  }, [category, activeSubcategory, modelFilter, searchFilter, sortBy]);
 
   if (!category) {
     return <Navigate to="/services" replace />;
@@ -211,13 +220,23 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ forcedSlug }) => {
                 value={modelFilter}
                 onChange={(e) => setModelFilter(e.target.value as BookingModel | 'all')}
                 aria-label="Filter by booking model"
-                className="rounded-xl border border-[#E5EAE3] bg-white px-3 py-2 text-sm text-[#17231C]"
+                className="rounded-xl border border-[#17231C]/12 bg-white px-3 py-2 text-sm text-[#17231C]"
               >
                 <option value="all">All Booking Types</option>
                 <option value="fixed">Instant Booking</option>
                 <option value="diagnostic">Diagnostic Visit</option>
                 <option value="subscription">Flexible Plans</option>
                 <option value="quote">Custom Quote</option>
+              </select>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as 'default' | 'price_asc' | 'price_desc')}
+                aria-label="Sort category services"
+                className="rounded-xl border border-[#17231C]/12 bg-white px-3 py-2 text-sm text-[#17231C]"
+              >
+                <option value="default">Sort: Recommended</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
               </select>
             </div>
           </div>
