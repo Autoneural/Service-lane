@@ -1,10 +1,11 @@
 import { Component, Suspense, lazy, type ErrorInfo, type ReactNode } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import { CartDrawer } from './components/CartDrawer';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { NotificationToast } from './components/NotificationToast';
 import { ScrollToTop } from './components/ScrollToTop';
+import { SeoHead } from './components/SeoHead';
 import { AppProvider } from './context/AppContext';
 import { HomePage } from './pages/HomePage';
 
@@ -92,6 +93,40 @@ class RouteErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundar
   }
 }
 
+function NotFoundPage() {
+  return (
+    <div className="max-w-2xl mx-auto px-4 sm:px-6 py-20 text-center space-y-5">
+      <SeoHead
+        title="Page Not Found"
+        description="The requested page could not be found on ServiceLane."
+        canonicalPath="/404"
+        noIndex
+      />
+      <p className="text-xs font-semibold text-[#245B40]">404 · Not Found</p>
+      <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#17231C]">
+        Page Not Found
+      </h1>
+      <p className="text-sm sm:text-base text-[#526258] leading-relaxed">
+        The URL you opened does not exist on ServiceLane. Return home or browse all available home services.
+      </p>
+      <div className="flex flex-wrap justify-center gap-3 pt-2">
+        <Link
+          to="/"
+          className="px-6 py-3 rounded-full bg-[#153F2D] text-white text-sm font-semibold hover:bg-[#245B40]"
+        >
+          Go to Home
+        </Link>
+        <Link
+          to="/services"
+          className="px-6 py-3 rounded-full bg-white ring-1 ring-[#17231C]/15 text-[#17231C] text-sm font-semibold hover:bg-[#F7F8F4]"
+        >
+          Browse All Services
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 function Storefront() {
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F8F4] text-[#17231C]">
@@ -126,7 +161,7 @@ function Storefront() {
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/track" element={<TrackPage />} />
               <Route path="/about" element={<AboutPage />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
         </RouteErrorBoundary>

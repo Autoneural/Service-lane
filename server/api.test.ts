@@ -106,6 +106,13 @@ test.before(async () => {
   app.use('/api/payments', paymentsRouter);
   app.use('/api/admin', adminRouter);
   app.use(seoRouter);
+  const { handleDocumentRequest } = await import('./seo');
+  const distIndex = path.join(process.cwd(), 'index.html');
+  if (fs.existsSync(distIndex)) {
+    app.get('*', (r, res) => {
+      handleDocumentRequest(r, res, distIndex);
+    });
+  }
   app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
     if (err instanceof util.HttpError) {
       res.status(err.status).json({ error: err.message });
@@ -653,7 +660,28 @@ test('SEO, AEO, and GEO crawler endpoints return robots.txt, dynamic sitemap.xml
   assert.equal(robots.status, 200);
   const robotsText = await robots.text();
   assert.match(robotsText, /Sitemap: .*\/sitemap\.xml/);
+  assert.match(robotsText, /Content-Signal: search=yes, ai-input=yes, ai-train=no/);
   assert.match(robotsText, /PerplexityBot/);
+
+  const mcpCard = await fetch(`${baseUrl}/.well-known/mcp/server-card.json`);
+  assert.equal(mcpCard.status, 200);
+  assert.match(mcpCard.headers.get('content-type') ?? '', /application\/json/);
+  const mcpJson = (await mcpCard.json()) as { name: string; endpoint: string; capabilities: { tools?: unknown } };
+  assert.equal(mcpJson.name, 'servicelane-home-services');
+  assert.ok(mcpJson.endpoint.endsWith('/mcp'));
+  assert.ok(mcpJson.capabilities.tools);
+
+  const mcpInit = await req('/mcp', {
+    method: 'POST',
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize' }),
+  });
+  assert.equal(mcpInit.status, 200);
+
+  const mcpSearch = await req('/mcp', {
+    method: 'POST',
+    body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'search_services', arguments: { query: 'Foam-jet AC' } } }),
+  });
+  assert.equal(mcpSearch.status, 200);
 
   const sitemap = await fetch(`${baseUrl}/sitemap.xml`);
   assert.equal(sitemap.status, 200);
@@ -673,4 +701,23 @@ test('SEO, AEO, and GEO crawler endpoints return robots.txt, dynamic sitemap.xml
   assert.equal(llmsFull.status, 200);
   const fullText = await llmsFull.text();
   assert.match(fullText, /Foam-jet AC servicing/);
+
+  const homeHtml = await fetch(`${baseUrl}/`, { headers: { accept: 'text/html' } });
+  assert.equal(homeHtml.status, 200);
+  assert.match(homeHtml.headers.get('link') ?? '', /rel="alternate"/);
+  const rawHtml = await homeHtml.text();
+  assert.match(rawHtml, /<h1>Your Home Deserves Professional Care\.<\/h1>/);
+  assert.match(rawHtml, /href="\/about#terms"/);
+  assert.match(rawHtml, /mailto:info@servicelane\.in/);
+  assert.match(rawHtml, /"PostalAddress"/);
+  assert.match(rawHtml, /"FAQPage"/);
+
+  const homeMd = await fetch(`${baseUrl}/`, { headers: { accept: 'text/markdown' } });
+  assert.equal(homeMd.status, 200);
+  assert.match(homeMd.headers.get('content-type') ?? '', /text\/markdown/);
+  const mdText = await homeMd.text();
+  assert.match(mdText, /# ServiceLane/);
+
+  const missing = await fetch(`${baseUrl}/this-page-definitely-does-not-exist`);
+  assert.equal(missing.status, 404);
 });

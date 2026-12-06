@@ -13,7 +13,7 @@ import { paymentsRouter } from './routes/payments';
 import { publicRouter } from './routes/public';
 import { quotesRouter } from './routes/quotes';
 import { adminRouter } from './routes/admin';
-import { seoRouter } from './seo';
+import { seoRouter, handleDocumentRequest } from './seo';
 import { seedIfEmpty } from './seed';
 import { HttpError } from './util';
 
@@ -83,6 +83,7 @@ app.use(seoRouter);
 
 const distDir = path.join(ROOT_DIR, 'dist');
 if (fs.existsSync(distDir)) {
+  const indexHtmlPath = path.join(distDir, 'index.html');
   app.use(
     express.static(distDir, {
       maxAge: '1d',
@@ -96,9 +97,8 @@ if (fs.existsSync(distDir)) {
       },
     }),
   );
-  app.get('*', (_req, res) => {
-    res.setHeader('Cache-Control', 'no-cache');
-    res.sendFile(path.join(distDir, 'index.html'));
+  app.get('*', (req, res) => {
+    handleDocumentRequest(req, res, indexHtmlPath);
   });
 }
 

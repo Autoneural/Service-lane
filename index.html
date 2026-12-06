@@ -34,6 +34,7 @@
     />
     <meta name="twitter:image" content="https://servicelane.in/assets/servicelane-logo.jpg" />
     <link rel="alternate" type="text/plain" title="LLM Context" href="https://servicelane.in/llms.txt" />
+    <link rel="mcp-server-card" type="application/json" href="https://servicelane.in/.well-known/mcp/server-card.json" />
     <script type="application/ld+json" data-sl-base-schema="true">
       {
         "@context": "https://schema.org",
@@ -47,7 +48,28 @@
             "logo": "https://servicelane.in/assets/servicelane-logo.jpg",
             "email": "info@servicelane.in",
             "telephone": "+91-74391-19231",
-            "sameAs": ["https://www.autoneural.in"]
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "Salt Lake, Sector V & 86 Golaghata Road, Dakshindari",
+              "addressLocality": "Kolkata",
+              "addressRegion": "West Bengal",
+              "postalCode": "700064",
+              "addressCountry": "IN"
+            },
+            "sameAs": [
+              "https://www.autoneural.in",
+              "https://github.com/warriorbiswas-tech/servicelance"
+            ],
+            "contactPoint": [
+              {
+                "@type": "ContactPoint",
+                "contactType": "customer support",
+                "telephone": "+91-74391-19231",
+                "email": "info@servicelane.in",
+                "areaServed": "IN",
+                "availableLanguage": ["English", "Hindi", "Bengali"]
+              }
+            ]
           },
           {
             "@type": "WebSite",

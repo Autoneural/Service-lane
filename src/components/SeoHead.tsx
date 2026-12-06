@@ -100,6 +100,10 @@ export function buildLocalBusinessSchema(): Record<string, unknown> {
     telephone: '+91-74391-19231',
     email: 'info@servicelane.in',
     priceRange: '₹89 - ₹4,599+',
+    sameAs: [
+      'https://www.autoneural.in',
+      'https://github.com/warriorbiswas-tech/servicelance',
+    ],
     address: {
       '@type': 'PostalAddress',
       streetAddress: 'Salt Lake, Sector V & Golaghata Road, Dakshindari',
