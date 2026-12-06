@@ -222,7 +222,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({ mode = 'login' }) => {
       />
       <div className="rounded-3xl bg-white border border-[#E5EAE3] p-6 sm:p-8 space-y-6 shadow-sm">
         <div className="text-center space-y-2">
-          <img src={BRAND_LOGO_URL} alt="ServiceLane" className="h-10 mx-auto object-contain" />
+          <Link
+            to="/"
+            aria-label="ServiceLane Home"
+            className="inline-flex justify-center mx-auto rounded-xl p-1.5 hover:bg-[#F7F8F4] active:scale-[0.98] transition-all"
+          >
+            <img src={BRAND_LOGO_URL} alt="ServiceLane" className="h-10 object-contain" />
+          </Link>
           <h1 className="font-display text-2xl font-bold text-[#17231C]">
             {view === 'login' && 'Sign In to ServiceLane'}
             {view === 'signup' && 'Create Your Account'}

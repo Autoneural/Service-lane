@@ -24,6 +24,7 @@ function hydrateEnv(): void {
   const candidates = [
     path.join(ROOT_DIR, '.env'),
     path.resolve(ROOT_DIR, '../../config/.env'),
+    path.resolve(ROOT_DIR, '../../../config/.env'),
   ];
   for (const file of candidates) {
     if (!fs.existsSync(file)) continue;

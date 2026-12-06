@@ -34,7 +34,6 @@ export const HeroCarousel: React.FC = () => {
     return () => window.clearInterval(timer);
   }, [isPaused, goToNext]);
 
-  // Preload only the upcoming adjacent slide after initial paint instead of all 9 photos.
   useEffect(() => {
     const nextPhoto = MEDIA_PHOTOS[nextSlide.visual as keyof typeof MEDIA_PHOTOS];
     if (!nextPhoto) return;
@@ -52,7 +51,6 @@ export const HeroCarousel: React.FC = () => {
       data-testid="hero-carousel"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-        {/* Left: Editorial Value Prop + Embedded Search + Direct Actions */}
         <div className="lg:col-span-6 space-y-6">
           <div key={currentSlide.id} className="animate-sl-fade-up space-y-4">
             <span className="inline-flex items-center gap-2 rounded-full bg-[#EAF2E9] px-3.5 py-1 text-xs font-semibold text-[#153F2D]">
@@ -72,7 +70,6 @@ export const HeroCarousel: React.FC = () => {
             </p>
           </div>
 
-          {/* Embedded Instant Search Dock */}
           <div className="rounded-2xl bg-white p-2.5 ring-1 ring-[#17231C]/10 shadow-[0_12px_36px_-18px_rgba(21,63,45,0.22)]">
             <SearchBar placeholder="Search AC repair, deep cleaning, electrician, sofa shampooing..." />
           </div>
@@ -106,7 +103,6 @@ export const HeroCarousel: React.FC = () => {
           </div>
         </div>
 
-        {/* Right: Framed Architectural Photo Stage (only mounts active image for fast LCP) */}
         <div className="lg:col-span-6">
           <div className="relative rounded-[28px] overflow-hidden bg-[#153F2D] aspect-[4/3] lg:aspect-[16/12] shadow-[0_24px_60px_-20px_rgba(21,63,45,0.28)] ring-1 ring-[#17231C]/10">
             <ServiceVisual
@@ -115,11 +111,10 @@ export const HeroCarousel: React.FC = () => {
               alt={currentSlide.themeLabel}
               loading="eager"
               fetchPriority={activeIndex === 0 ? 'high' : 'auto'}
-              className="w-full h-full object-cover animate-sl-fade-up"
+              className="w-full h-full object-cover animate-sl-ken-burns"
             />
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0D1E16]/75 via-[#0D1E16]/25 to-transparent" />
 
-            {/* Minimal Floating Selector Strip */}
             <div className="absolute inset-x-3 bottom-3 sm:inset-x-4 sm:bottom-4 flex items-center justify-between gap-2 rounded-2xl bg-[#0D1E16]/72 backdrop-blur-md border border-white/15 px-3 py-2">
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                 {HERO_SLIDES.map((slide, idx) => {

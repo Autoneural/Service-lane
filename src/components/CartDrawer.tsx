@@ -10,11 +10,16 @@ export const CartDrawer: React.FC = () => {
 
   useEffect(() => {
     if (!isCartOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') closeCart();
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [isCartOpen, closeCart]);
 
   if (!isCartOpen) return null;
@@ -27,7 +32,7 @@ export const CartDrawer: React.FC = () => {
       aria-label="Booking cart"
     >
       <div
-        className="fixed inset-0 bg-[#0D1E16]/45 backdrop-blur-[2px]"
+        className="animate-sl-backdrop fixed inset-0 bg-[#0D1E16]/45 backdrop-blur-[2px]"
         onClick={closeCart}
         aria-hidden="true"
       />

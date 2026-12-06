@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Calendar, Clock, MapPin, Minus, Plus, Info, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -18,7 +18,10 @@ interface BookingFormProps {
 function getTomorrowIso(): string {
   const d = new Date();
   d.setDate(d.getDate() + 1);
-  return d.toISOString().split('T')[0];
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 
 export const BookingForm: React.FC<BookingFormProps> = ({ service }) => {
@@ -32,6 +35,12 @@ export const BookingForm: React.FC<BookingFormProps> = ({ service }) => {
   const [locality, setLocality] = useState(location.locality);
   const [city, setCity] = useState(location.city);
   const [pinCode, setPinCode] = useState(location.pinCode);
+
+  useEffect(() => {
+    setLocality(location.locality);
+    setCity(location.city);
+    setPinCode(location.pinCode);
+  }, [location.locality, location.city, location.pinCode]);
 
   const [issueType, setIssueType] = useState('Not working / No power');
   const [issueDescription, setIssueDescription] = useState('');

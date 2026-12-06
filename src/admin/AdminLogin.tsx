@@ -88,15 +88,19 @@ export const AdminLogin: React.FC = () => {
     <div className="min-h-screen bg-[#F7F8F4] flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-md space-y-5">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-[#153F2D] flex items-center justify-center text-[#F5C542]">
+          <Link
+            to="/"
+            aria-label="Back to ServiceLane Home"
+            className="flex items-center gap-2.5 group rounded-xl p-1 -ml-1 hover:bg-white/70 transition-colors"
+          >
+            <div className="w-10 h-10 rounded-xl bg-[#153F2D] flex items-center justify-center text-[#F5C542] group-hover:scale-[1.03] transition-transform">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div className="leading-tight">
-              <p className="font-bold text-[#17231C]">ServiceLane</p>
+              <p className="font-bold text-[#17231C] group-hover:text-[#153F2D] transition-colors">ServiceLane</p>
               <p className="text-xs text-[#526258]">Operations & Admin Portal</p>
             </div>
-          </div>
+          </Link>
           <Link to="/" className="inline-flex items-center gap-1 text-xs font-medium text-[#526258] hover:text-[#153F2D]">
             <ArrowLeft className="w-3.5 h-3.5" />
             Storefront

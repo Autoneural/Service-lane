@@ -197,7 +197,7 @@ export const ServiceDetailPage: React.FC = () => {
         </div>
 
         <div className="lg:col-span-5 lg:sticky lg:top-24">
-          <BookingForm service={service} />
+          <BookingForm key={service.slug} service={service} />
         </div>
       </div>
 

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Link, Outlet, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   ClipboardList,
@@ -13,6 +13,7 @@ import {
   Store,
   Menu,
   X,
+  ExternalLink,
 } from 'lucide-react';
 import { useAdminAuth } from './auth';
 import { ROLE_LABELS } from './adminTypes';
@@ -45,12 +46,12 @@ export const AdminLayout: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#F7F8F4] flex flex-col lg:flex-row">
       <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-[#153F2D] text-white border-b border-white/10">
-        <div className="flex items-center gap-2">
+        <Link to="/" aria-label="ServiceLane Home" className="flex items-center gap-2 hover:opacity-90 transition-opacity">
           <div className="w-7 h-7 rounded-lg bg-[#F5C542] flex items-center justify-center text-[#153F2D]">
             <Store className="w-4 h-4" />
           </div>
           <span className="text-sm font-bold">ServiceLane Admin</span>
-        </div>
+        </Link>
         <button
           type="button"
           onClick={() => setSidebarOpen((v) => !v)}
@@ -75,15 +76,15 @@ export const AdminLayout: React.FC = () => {
         }`}
       >
         <div className="px-5 py-5 border-b border-white/10">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#F5C542] flex items-center justify-center text-[#153F2D]">
+          <Link to="/" aria-label="ServiceLane Home" className="flex items-center gap-2.5 group">
+            <div className="w-8 h-8 rounded-lg bg-[#F5C542] flex items-center justify-center text-[#153F2D] group-hover:scale-105 transition-transform">
               <Store className="w-4 h-4" />
             </div>
             <div className="leading-tight">
               <p className="text-sm font-bold">ServiceLane</p>
               <p className="text-[10px] text-[#9FBBA9]">Admin Console</p>
             </div>
-          </div>
+          </Link>
         </div>
 
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
@@ -115,6 +116,13 @@ export const AdminLayout: React.FC = () => {
               <p className="text-[10px] text-[#9FBBA9]">{user ? ROLE_LABELS[user.role] : ''}</p>
             </div>
           </div>
+          <Link
+            to="/"
+            className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-[13px] font-medium text-[#B9CFC2] hover:bg-white/10 hover:text-white transition-colors"
+          >
+            <ExternalLink className="w-4 h-4" />
+            View storefront
+          </Link>
           <button
             type="button"
             onClick={handleLogout}

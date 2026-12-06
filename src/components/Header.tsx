@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import {
   MapPin,
@@ -36,13 +36,34 @@ export const Header: React.FC = () => {
 
   const totals = calculateCartTotals(cart);
 
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isMobileMenuOpen]);
+
+  const handleLogoClick = () => {
+    setIsMobileMenuOpen(false);
+    setIsSearchOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <>
       <header className="sticky top-0 z-40 bg-[#F7F8F4]/90 backdrop-blur-md border-b border-[#17231C]/8">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 h-16 lg:h-[72px] flex items-center justify-between gap-4">
           <Link
             to="/"
-            className="flex items-center shrink-0 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#17231C]/7 hover:ring-[#153F2D]/20 transition-all"
+            onClick={handleLogoClick}
+            className="flex items-center shrink-0 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#17231C]/7 hover:ring-[#153F2D]/25 hover:scale-[1.01] active:scale-[0.98] transition-all"
             aria-label="ServiceLane Home"
           >
             <img
@@ -160,13 +181,20 @@ export const Header: React.FC = () => {
       {isMobileMenuOpen && (
         <div className="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" aria-label="Mobile menu">
           <div
-            className="fixed inset-0 bg-[#0D1E16]/45 backdrop-blur-[2px]"
+            className="animate-sl-backdrop fixed inset-0 bg-[#0D1E16]/45 backdrop-blur-[2px]"
             onClick={() => setIsMobileMenuOpen(false)}
             aria-hidden="true"
           />
           <div className="animate-sl-slide-left fixed inset-y-0 right-0 w-full max-w-xs bg-white shadow-2xl flex flex-col">
             <div className="flex items-center justify-between px-5 py-4 border-b border-[#E5EAE3]">
-              <img src={BRAND_LOGO_URL} alt="ServiceLane" className="h-8 w-auto" />
+              <Link
+                to="/"
+                onClick={handleLogoClick}
+                aria-label="ServiceLane Home"
+                className="inline-flex items-center rounded-lg p-1 -ml-1 hover:bg-[#F7F8F4] active:scale-[0.98] transition-all"
+              >
+                <img src={BRAND_LOGO_URL} alt="ServiceLane" className="h-8 w-auto" />
+              </Link>
               <button
                 type="button"
                 onClick={() => setIsMobileMenuOpen(false)}

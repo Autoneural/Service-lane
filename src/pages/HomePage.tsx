@@ -5,6 +5,7 @@ import { CategoryCard } from '../components/CategoryCard';
 import { FAQSection } from '../components/FAQSection';
 import { HeroCarousel } from '../components/HeroCarousel';
 import { HomeScopePlanner } from '../components/HomeScopePlanner';
+import { Reveal } from '../components/Reveal';
 import {
   SeoHead,
   buildFaqSchema,
@@ -133,8 +134,10 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {SERVICE_CATEGORIES.map((category) => (
-            <CategoryCard key={category.slug} category={category} />
+          {SERVICE_CATEGORIES.map((category, idx) => (
+            <Reveal key={category.slug} delayMs={(idx % 4) * 55}>
+              <CategoryCard category={category} />
+            </Reveal>
           ))}
         </div>
       </section>
@@ -179,16 +182,18 @@ export const HomePage: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div key={popularFilter} className="animate-sl-fade-up grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {visiblePopularServices.map((service) => (
             <ServiceCard key={service.id} service={service} />
           ))}
         </div>
       </section>
 
-      <HomeScopePlanner />
+      <Reveal>
+        <HomeScopePlanner />
+      </Reveal>
 
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+      <Reveal className="max-w-[1400px] mx-auto px-4 sm:px-6">
         <div className="group rounded-[28px] bg-[#153F2D] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-[0_24px_60px_-24px_rgba(21,63,45,0.4)]">
           <div className="lg:col-span-6 p-8 sm:p-12 lg:p-14 flex flex-col justify-center space-y-5">
             <p className="text-xs font-semibold text-[#F5C542]">
@@ -233,9 +238,9 @@ export const HomePage: React.FC = () => {
             />
           </div>
         </div>
-      </div>
+      </Reveal>
 
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+      <Reveal className="max-w-[1400px] mx-auto px-4 sm:px-6">
         <div className="group rounded-[28px] bg-white ring-1 ring-[#17231C]/8 overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
           <div className="lg:col-span-6 min-h-[280px] lg:min-h-full order-2 lg:order-1 overflow-hidden">
             <ServiceVisual
@@ -282,7 +287,7 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
         </div>
-      </div>
+      </Reveal>
 
       <section id="how-it-works" className="bg-[#F0F3EC] border-y border-[#17231C]/8 py-16 sm:py-20">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-12">
@@ -326,15 +331,15 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+      <Reveal className="max-w-[1400px] mx-auto px-4 sm:px-6">
         <TestimonialSection />
-      </div>
+      </Reveal>
 
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+      <Reveal className="max-w-[1400px] mx-auto px-4 sm:px-6">
         <FAQSection id="faqs" faqs={HOME_FAQS} />
-      </div>
+      </Reveal>
 
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+      <Reveal className="max-w-[1400px] mx-auto px-4 sm:px-6">
         <div className="rounded-[28px] bg-[#153F2D] px-8 py-14 sm:px-14 sm:py-16 text-center space-y-6 shadow-[0_24px_60px_-24px_rgba(21,63,45,0.4)]">
           <p className="text-xs font-semibold text-[#F5C542]">
             Every Home Service, One Trusted Lane.
@@ -361,7 +366,7 @@ export const HomePage: React.FC = () => {
             </Link>
           </div>
         </div>
-      </div>
+      </Reveal>
     </div>
   );
 };

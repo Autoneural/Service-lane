@@ -97,16 +97,36 @@
   }
 }
 
+@keyframes sl-ken-burns {
+  from {
+    opacity: 0.72;
+    transform: scale(1.045);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes sl-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 .animate-sl-fade-up {
-  animation: sl-fade-up 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: sl-fade-up 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-sl-slide-left {
-  animation: sl-slide-left 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: sl-slide-left 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-sl-scale-in {
-  animation: sl-scale-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: sl-scale-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-sl-progress {
@@ -114,7 +134,33 @@
   animation: sl-progress 5s linear both;
 }
 
+.animate-sl-ken-burns {
+  animation: sl-ken-burns 5.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-sl-backdrop {
+  animation: sl-backdrop-in 0.2s ease-out both;
+}
+
+.sl-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.sl-reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .sl-reveal {
+    opacity: 1;
+    transform: none;
+  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

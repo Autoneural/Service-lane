@@ -9,7 +9,12 @@ export const Footer: React.FC = () => {
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 pt-16 pb-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-white/15">
           <div className="lg:col-span-1 space-y-4">
-            <Link to="/" className="inline-block bg-white rounded-xl px-3 py-2">
+            <Link
+              to="/"
+              aria-label="ServiceLane Home"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="inline-block bg-white rounded-xl px-3 py-2 ring-1 ring-white/15 hover:scale-[1.02] active:scale-[0.98] transition-transform"
+            >
               <img
                 src={BRAND_LOGO_URL}
                 alt="ServiceLane — Your Home. Our Responsibility."
