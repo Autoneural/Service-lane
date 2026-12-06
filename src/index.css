@@ -7,6 +7,7 @@
   --color-brand-green-secondary: #245B40;
   --color-brand-surface: #EAF2E9;
   --color-brand-bg: #F7F8F4;
+  --color-brand-bg-subtle: #F0F3EC;
   --color-brand-ink: #17231C;
   --color-brand-muted: #526258;
   --color-brand-border: #E5EAE3;
@@ -22,10 +23,13 @@
     color: var(--color-brand-ink);
     background-color: var(--color-brand-bg);
     scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
+    letter-spacing: -0.02em;
     text-wrap: balance;
   }
 

@@ -173,16 +173,16 @@ export const BookingForm: React.FC<BookingFormProps> = ({ service }) => {
   return (
     <form
       onSubmit={(e) => handleSubmit(e, false)}
-      className="rounded-2xl border border-[#E5EAE3] bg-white p-6 space-y-5"
+      className="rounded-2xl border border-[#17231C]/10 bg-white p-6 space-y-5"
     >
-      <div className="pb-4 border-b border-[#E5EAE3]">
+      <div className="pb-4 border-b border-[#17231C]/8">
         <p className="text-xs font-semibold text-[#245B40]">
           {service.bookingModel === 'fixed' && 'Fixed-price instant booking'}
           {service.bookingModel === 'diagnostic' && 'On-Site Inspection & Rate-Card Repair'}
           {service.bookingModel === 'subscription' && 'Flexible Single & Recurring Plans'}
         </p>
         <div className="mt-1.5 flex items-baseline justify-between gap-2">
-          <h2 className="font-display text-xl font-bold text-[#17231C]">
+          <h2 className="font-display text-2xl sm:text-[26px] font-bold text-[#17231C] tabular-nums">
             {calculatedDemoTotal ? formatINR(calculatedDemoTotal) : 'Price to be confirmed'}
           </h2>
           <span className="text-xs text-[#526258]">{service.durationEstimate}</span>
@@ -200,16 +200,16 @@ export const BookingForm: React.FC<BookingFormProps> = ({ service }) => {
       )}
 
       {service.bookingModel === 'fixed' && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label htmlFor="pkg-variant" className="block text-xs font-semibold text-[#17231C] mb-1.5">
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <label htmlFor="pkg-variant" className="block text-xs font-semibold text-[#17231C]">
               Package / Scope
             </label>
             <select
               id="pkg-variant"
               value={packageVariant}
               onChange={(e) => setPackageVariant(e.target.value)}
-              className="w-full rounded-xl border border-[#E5EAE3] bg-white px-3 py-2.5 text-sm text-[#17231C]"
+              className="w-full min-h-[44px] rounded-xl border border-[#17231C]/12 bg-white px-3.5 py-2.5 text-sm font-medium text-[#17231C]"
             >
               {FIXED_PACKAGE_OPTIONS.map((opt) => {
                 const pkgPrice = resolveConfiguredUnitPrice(service.demoPrice, 'fixed', opt.value);
@@ -221,24 +221,27 @@ export const BookingForm: React.FC<BookingFormProps> = ({ service }) => {
                 );
               })}
             </select>
+            <p className="text-[11.5px] text-[#526258]">
+              {FIXED_PACKAGE_OPTIONS.find((p) => p.value === packageVariant)?.note}
+            </p>
           </div>
-          <div>
-            <span className="block text-xs font-semibold text-[#17231C] mb-1.5">Quantity / Units</span>
-            <div className="flex items-center justify-between rounded-xl border border-[#E5EAE3] px-2 py-1.5">
+          <div className="flex items-center justify-between rounded-xl border border-[#17231C]/10 px-3.5 py-2">
+            <span className="text-xs font-semibold text-[#17231C]">Quantity / Units</span>
+            <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                 aria-label="Decrease quantity"
-                className="p-1.5 rounded-lg text-[#17231C] hover:bg-[#F7F8F4]"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-[#17231C] hover:bg-[#F7F8F4]"
               >
                 <Minus className="w-4 h-4" />
               </button>
-              <span className="text-sm font-semibold tabular-nums">{quantity}</span>
+              <span className="text-sm font-semibold tabular-nums min-w-[20px] text-center">{quantity}</span>
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.min(10, q + 1))}
                 aria-label="Increase quantity"
-                className="p-1.5 rounded-lg text-[#17231C] hover:bg-[#F7F8F4]"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg text-[#17231C] hover:bg-[#F7F8F4]"
               >
                 <Plus className="w-4 h-4" />
               </button>

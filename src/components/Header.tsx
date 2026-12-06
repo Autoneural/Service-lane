@@ -22,15 +22,11 @@ import { LocationSelector } from './LocationSelector';
 import { SearchBar } from './SearchBar';
 
 const NAV_ITEMS = [
-  { label: 'Home', to: '/' },
-  { label: 'All Services', to: '/services' },
+  { label: 'Services', to: '/services' },
   { label: 'Cleaning', to: '/services/cleaning-pest' },
-  { label: 'AC & Appliance', to: '/services/appliance-repair' },
-  { label: 'Electrician', to: '/services/electrician' },
-  { label: 'Plumbing', to: '/services/plumber' },
-  { label: 'Carpentry', to: '/services/carpenter' },
+  { label: 'AC & Repairs', to: '/services/appliance-repair' },
   { label: 'Painting', to: '/services/painting-walls' },
-  { label: 'Construction', to: '/services/construction-renovation' },
+  { label: 'Renovation', to: '/services/construction-renovation' },
 ];
 
 export const Header: React.FC = () => {
@@ -44,8 +40,8 @@ export const Header: React.FC = () => {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E5EAE3]">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 h-16 lg:h-[72px] flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#17231C]/8">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 h-16 lg:h-[70px] flex items-center justify-between gap-4">
           <Link
             to="/"
             className="flex items-center shrink-0 focus-visible:outline-2 rounded-lg"
@@ -54,24 +50,24 @@ export const Header: React.FC = () => {
             <img
               src={BRAND_LOGO_URL}
               alt="ServiceLane — Your Home. Our Responsibility."
-              className="h-10 lg:h-11 w-auto object-contain"
+              className="h-9 lg:h-10 w-auto object-contain"
             />
           </Link>
 
           <nav
             aria-label="Primary navigation"
-            className="hidden xl:flex items-center gap-4 text-[13px] font-medium text-[#17231C]"
+            className="hidden xl:flex items-center gap-7 text-[13.5px] font-medium text-[#17231C]"
           >
             {NAV_ITEMS.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
-                end={item.to === '/' || item.to === '/services'}
+                end={item.to === '/services'}
                 className={({ isActive }) =>
                   `whitespace-nowrap shrink-0 py-1.5 transition-colors border-b-2 ${
                     isActive
                       ? 'text-[#153F2D] font-semibold border-[#F5C542]'
-                      : 'text-[#526258] border-transparent hover:text-[#153F2D] hover:border-[#E5EAE3]'
+                      : 'text-[#526258] border-transparent hover:text-[#17231C]'
                   }`
                 }
               >

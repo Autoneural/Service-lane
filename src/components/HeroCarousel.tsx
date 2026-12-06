@@ -34,7 +34,7 @@ export const HeroCarousel: React.FC = () => {
       aria-label="Featured ServiceLane home services"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="relative w-full h-[520px] sm:h-[580px] lg:h-[620px] overflow-hidden bg-[#153F2D]"
+      className="relative w-full h-[500px] sm:h-[560px] lg:h-[600px] overflow-hidden bg-[#153F2D]"
       data-testid="hero-carousel"
     >
       {HERO_SLIDES.map((slide, idx) => {
@@ -46,11 +46,11 @@ export const HeroCarousel: React.FC = () => {
             initial={false}
             animate={{
               opacity: isActive ? 1 : 0,
-              scale: isActive ? 1.04 : 1,
+              scale: isActive ? 1.035 : 1,
             }}
             transition={{
               opacity: { duration: 0.75, ease: 'easeOut' },
-              scale: { duration: 5.2, ease: 'easeOut' },
+              scale: { duration: 5.5, ease: 'easeOut' },
             }}
             className={`absolute inset-0 ${isActive ? 'z-0' : 'z-0 pointer-events-none'}`}
           >
@@ -60,8 +60,8 @@ export const HeroCarousel: React.FC = () => {
               loading={idx === 0 ? 'eager' : 'lazy'}
               className="w-full h-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#0F2A1E]/92 via-[#153F2D]/68 to-[#153F2D]/25" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0F2A1E]/80 via-transparent to-black/25" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#0B1E15]/88 via-[#10291D]/60 to-[#10291D]/15" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0B1E15]/65 via-transparent to-black/15" />
           </motion.div>
         );
       })}
@@ -77,30 +77,30 @@ export const HeroCarousel: React.FC = () => {
               transition={{ duration: 0.38, ease: EASE_OUT_EXPO }}
               className="max-w-2xl space-y-5"
             >
-              <p className="text-xs sm:text-sm font-medium text-[#F5C542] tracking-wide">
-                ServiceLane · {currentSlide.themeLabel}
+              <p className="text-sm font-medium text-[#F5C542]">
+                {currentSlide.themeLabel}
               </p>
               <h1
-                className="font-display font-bold text-white leading-[1.08] tracking-tight"
-                style={{ fontSize: 'clamp(2.1rem, 4.2vw, 3.65rem)' }}
+                className="font-display font-bold text-white leading-[1.04] tracking-[-0.03em]"
+                style={{ fontSize: 'clamp(2.1rem, 4.3vw, 3.75rem)' }}
               >
                 {currentSlide.headline}
               </h1>
-              <p className="text-base sm:text-lg text-[#EAF2E9]/95 max-w-xl leading-relaxed">
+              <p className="text-base sm:text-lg text-[#EAF2E9]/92 max-w-xl leading-relaxed">
                 {currentSlide.description}
               </p>
 
               <div className="flex flex-wrap items-center gap-3.5 pt-2">
                 <Link
                   to={currentSlide.primaryCtaTo}
-                  className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#F5C542] text-[#17231C] font-semibold text-sm sm:text-base hover:bg-[#E5B32E] active:scale-[0.98] transition-all whitespace-nowrap shadow-sm"
+                  className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#F5C542] text-[#17231C] font-semibold text-sm sm:text-base hover:bg-[#E5B32E] active:scale-[0.98] transition-all whitespace-nowrap"
                 >
                   <span>{currentSlide.primaryCtaLabel}</span>
                   <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
                 </Link>
                 <Link
                   to={currentSlide.secondaryCtaTo}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/15 backdrop-blur-sm border border-white/35 text-white font-semibold text-sm sm:text-base hover:bg-white/25 active:scale-[0.98] transition-all whitespace-nowrap"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/14 border border-white/30 text-white font-semibold text-sm sm:text-base hover:bg-white/22 active:scale-[0.98] transition-all whitespace-nowrap"
                 >
                   <span>{currentSlide.secondaryCtaLabel}</span>
                 </Link>
@@ -109,7 +109,7 @@ export const HeroCarousel: React.FC = () => {
           </AnimatePresence>
         </div>
 
-        <div className="flex items-center justify-between gap-4 pt-6 border-t border-white/15">
+        <div className="flex items-center justify-between gap-4 pt-6 border-t border-white/12">
           <div className="flex items-center gap-3 sm:gap-5 overflow-x-auto no-scrollbar">
             {HERO_SLIDES.map((slide, idx) => {
               const isActive = idx === activeIndex;
@@ -148,24 +148,21 @@ export const HeroCarousel: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <span className="text-xs font-mono tabular-nums text-[#EAF2E9]/85 mr-1 hidden sm:inline">
-              {String(activeIndex + 1).padStart(2, '0')} / {String(slideCount).padStart(2, '0')}
-            </span>
             <button
               type="button"
               onClick={goToPrev}
               aria-label="Previous hero slide"
-              className="w-10 h-10 rounded-xl bg-white/15 border border-white/25 text-white flex items-center justify-center hover:bg-white/25 active:scale-95 transition-all"
+              className="w-10 h-10 rounded-full bg-white/12 border border-white/20 text-white flex items-center justify-center hover:bg-white/22 active:scale-95 transition-all"
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={goToNext}
               aria-label="Next hero slide"
-              className="w-10 h-10 rounded-xl bg-white/15 border border-white/25 text-white flex items-center justify-center hover:bg-white/25 active:scale-95 transition-all"
+              className="w-10 h-10 rounded-full bg-white/12 border border-white/20 text-white flex items-center justify-center hover:bg-white/22 active:scale-95 transition-all"
             >
-              <ChevronRight className="w-5 h-5" />
+              <ChevronRight className="w-4 h-4" />
             </button>
           </div>
         </div>

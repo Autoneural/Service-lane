@@ -15,55 +15,24 @@ import { HOME_FAQS } from '../data/storefrontData';
 
 const HOW_IT_WORKS = [
   {
-    step: '01',
-    title: 'Choose a Service',
+    title: 'Choose a service',
     description:
       'Browse across 8 home-care categories — from everyday AC servicing and deep cleaning to full renovations.',
   },
   {
-    step: '02',
-    title: 'Share Your Requirements',
+    title: 'Share requirements',
     description:
-      'Pick standard packages, describe an appliance fault, or upload photos for large-property custom cleaning and construction.',
+      'Select transparent upfront packages, describe an appliance fault, or upload photos for large-property cleaning and civil work.',
   },
   {
-    step: '03',
-    title: 'Select a Schedule or Request a Quote',
+    title: 'Schedule or get quoted',
     description:
-      'Book an instant arrival slot for standard tasks or request a tailored site visit and quotation for major projects.',
+      'Pick a convenient arrival window for standard jobs or arrange a tailored site visit and written quotation.',
   },
   {
-    step: '04',
-    title: 'Get Your Service Done',
+    title: 'Track to completion',
     description:
-      'Track your submitted requests, bookings, and quotation updates from one organized Customer Dashboard.',
-  },
-];
-
-const WHY_SERVICELANE = [
-  {
-    title: 'Easy Service Discovery',
-    detail: 'Structured categories, instant search, and transparent service scopes help you find the exact task in seconds.',
-  },
-  {
-    title: 'Convenient Booking Models',
-    detail: 'Instant fixed-scope bookings, diagnostic repair visits, and recurring domestic-help plans in one flow.',
-  },
-  {
-    title: 'Multiple Home-Service Categories',
-    detail: 'Every everyday maintenance need plus civil renovation and construction under a single roof.',
-  },
-  {
-    title: 'Custom Quotations for Larger Projects',
-    detail: 'Bungalows, villas, post-construction cleanups, and renovations receive photo-backed custom assessments instead of guesswork pricing.',
-  },
-  {
-    title: 'Transparent Service Requirements',
-    detail: 'Clear notes on when diagnostic inspections, site surveys, or brand material choices apply before work starts.',
-  },
-  {
-    title: 'Convenient Customer Support',
-    detail: 'Manage bookings, saved addresses, and quotation requests effortlessly from your dashboard or support page.',
+      'Follow every visit, digital invoice, and coordinator update from your customer account and My Bookings.',
   },
 ];
 
@@ -71,37 +40,37 @@ const CUSTOM_PROJECT_PIPELINE = [
   'Share Requirements',
   'Upload Photos',
   'Team Review',
-  'Site Visit (if required)',
-  'Quotation',
-  'Customer Approval',
-  'Project Execution',
+  'Site Visit',
+  'Written Quotation',
+  'Your Approval',
+  'Execution',
 ];
 
 export const HomePage: React.FC = () => {
   return (
-    <div className="space-y-20 pb-20">
+    <div className="space-y-24 pb-24">
       <div>
         <HeroCarousel />
         <motion.div
-          initial={{ opacity: 0, y: 14 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.12, ease: EASE_OUT_EXPO }}
+          transition={{ duration: 0.45, delay: 0.1, ease: EASE_OUT_EXPO }}
           className="max-w-[1400px] mx-auto px-4 sm:px-6 -mt-6 relative z-20"
         >
-          <div className="rounded-2xl bg-white border border-[#E5EAE3] shadow-lg shadow-[#153F2D]/6 p-3 sm:p-4 flex flex-col md:flex-row md:items-center gap-3">
+          <div className="rounded-2xl bg-white border border-[#17231C]/10 p-3 sm:p-3.5 flex flex-col md:flex-row md:items-center gap-3">
             <div className="flex-1">
               <SearchBar placeholder="Search AC repair, bathroom cleaning, sofa shampooing, electrician, kitchen renovation..." />
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <Link
                 to="/custom-cleaning"
-                className="px-4 py-3 rounded-xl bg-[#EAF2E9] text-[#153F2D] text-xs sm:text-sm font-semibold hover:bg-[#153F2D] hover:text-white transition-colors whitespace-nowrap"
+                className="min-h-[44px] inline-flex items-center px-4 py-2.5 rounded-xl bg-[#EAF2E9] text-[#153F2D] text-xs sm:text-sm font-semibold hover:bg-[#153F2D] hover:text-white transition-colors whitespace-nowrap"
               >
                 Custom Cleaning Quote
               </Link>
               <Link
                 to="/services/construction-renovation"
-                className="px-4 py-3 rounded-xl bg-[#F7F8F4] border border-[#E5EAE3] text-[#17231C] text-xs sm:text-sm font-semibold hover:border-[#153F2D] transition-colors whitespace-nowrap"
+                className="min-h-[44px] inline-flex items-center px-4 py-2.5 rounded-xl bg-[#F7F8F4] border border-[#17231C]/10 text-[#17231C] text-xs sm:text-sm font-semibold hover:border-[#153F2D]/40 transition-colors whitespace-nowrap"
               >
                 Renovation Quote
               </Link>
@@ -113,12 +82,11 @@ export const HomePage: React.FC = () => {
       <section className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-8">
         <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold text-[#245B40]">ServiceLane Categories</p>
-            <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#17231C] tracking-tight mt-1">
+            <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#17231C] tracking-tight">
               What Service Do You Need Today?
             </h2>
             <p className="text-sm sm:text-base text-[#526258] mt-2 leading-relaxed">
-              From everyday home maintenance to complete home transformation, ServiceLane is here to help.
+              Every everyday home maintenance task and multi-room transformation, structured by scope.
             </p>
           </div>
           <Link
@@ -150,8 +118,7 @@ export const HomePage: React.FC = () => {
       <section className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-8">
         <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="max-w-2xl">
-            <p className="text-xs font-semibold text-[#245B40]">Most Requested</p>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#17231C] tracking-tight mt-1">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#17231C] tracking-tight">
               Popular Home Services
             </h2>
             <p className="text-sm sm:text-base text-[#526258] mt-2">
@@ -270,83 +237,48 @@ export const HomePage: React.FC = () => {
         </div>
       </Reveal>
 
-      <section id="how-it-works" className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-8">
-        <Reveal className="max-w-2xl">
-          <p className="text-xs font-semibold text-[#245B40]">Simple Process</p>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#17231C] tracking-tight mt-1">
-            How ServiceLane Works
-          </h2>
-        </Reveal>
-
-        <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {HOW_IT_WORKS.map((item) => (
-            <StaggerItem
-              key={item.step}
-              className="rounded-2xl bg-white border border-[#E5EAE3] p-6 space-y-3 hover:-translate-y-0.5 hover:shadow-md hover:border-[#245B40]/35 transition-all duration-300"
-            >
-              <span className="font-mono text-sm font-semibold text-[#153F2D] bg-[#EAF2E9] inline-block px-2.5 py-1 rounded-lg tabular-nums">
-                {item.step}
-              </span>
-              <h3 className="font-display text-lg font-bold text-[#17231C]">{item.title}</h3>
-              <p className="text-sm text-[#526258] leading-relaxed">{item.description}</p>
-            </StaggerItem>
-          ))}
-        </StaggerGrid>
-      </section>
-
-      <section className="bg-[#EAF2E9]/70 border-y border-[#E5EAE3] py-16">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-10">
-          <Reveal className="max-w-2xl">
-            <p className="text-xs font-semibold text-[#245B40]">Your Home. Our Responsibility.</p>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#17231C] tracking-tight mt-1">
-              Why Choose ServiceLane?
-            </h2>
-            <p className="text-sm sm:text-base text-[#526258] mt-2 leading-relaxed">
-              Built around straightforward discovery, honest scope transparency, and flexible booking paths for homes of every size.
-            </p>
+      <section id="how-it-works" className="bg-[#F0F3EC] border-y border-[#17231C]/8 py-16 sm:py-20">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-12">
+          <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#17231C] tracking-tight">
+                How ServiceLane Works
+              </h2>
+              <p className="text-sm sm:text-base text-[#526258] mt-2 leading-relaxed">
+                Straightforward scheduling for everyday services, and a photo-backed quotation workflow for custom properties.
+              </p>
+            </div>
           </Reveal>
 
-          <StaggerGrid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {WHY_SERVICELANE.map((benefit, idx) => (
-              <StaggerItem
-                key={benefit.title}
-                className="rounded-2xl bg-white border border-[#E5EAE3] p-6 space-y-2 hover:-translate-y-0.5 hover:shadow-sm hover:border-[#245B40]/35 transition-all duration-300"
+          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
+            {HOW_IT_WORKS.map((item, idx) => (
+              <li
+                key={item.title}
+                className="space-y-2.5 lg:border-l lg:first:border-l-0 lg:border-[#17231C]/10 lg:first:pl-0 lg:pl-8"
               >
-                <p className="text-xs font-mono text-[#245B40] tabular-nums">
-                  0{idx + 1}.
-                </p>
-                <h3 className="font-display text-base font-bold text-[#17231C]">{benefit.title}</h3>
-                <p className="text-sm text-[#526258] leading-relaxed">{benefit.detail}</p>
-              </StaggerItem>
+                <span className="text-xs font-semibold text-[#245B40] tabular-nums">
+                  {idx + 1}.
+                </span>
+                <h3 className="font-display text-lg font-bold text-[#17231C]">{item.title}</h3>
+                <p className="text-sm text-[#526258] leading-relaxed">{item.description}</p>
+              </li>
             ))}
-          </StaggerGrid>
+          </ol>
+
+          <div className="pt-8 border-t border-[#17231C]/10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <p className="text-xs font-semibold text-[#153F2D] shrink-0">Custom Cleaning &amp; Renovation Workflow</p>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-[#526258]">
+              {CUSTOM_PROJECT_PIPELINE.map((stage, idx) => (
+                <React.Fragment key={stage}>
+                  <span className="font-medium text-[#17231C]">{stage}</span>
+                  {idx < CUSTOM_PROJECT_PIPELINE.length - 1 && (
+                    <ArrowRight className="w-3 h-3 text-[#245B40]/60 shrink-0" aria-hidden="true" />
+                  )}
+                </React.Fragment>
+              ))}
+            </div>
+          </div>
         </div>
-      </section>
-
-      <section className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-8">
-        <Reveal className="max-w-2xl">
-          <p className="text-xs font-semibold text-[#245B40]">Large Cleaning & Renovation Workflow</p>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#17231C] tracking-tight mt-1">
-            How We Handle Custom Projects
-          </h2>
-          <p className="text-sm sm:text-base text-[#526258] mt-2">
-            Every custom cleaning, painting, or civil project follows a disciplined seven-stage workflow before execution begins.
-          </p>
-        </Reveal>
-
-        <StaggerGrid stagger={0.035} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
-          {CUSTOM_PROJECT_PIPELINE.map((stage, idx) => (
-            <StaggerItem
-              key={stage}
-              className="rounded-2xl bg-white border border-[#E5EAE3] p-4 flex flex-col justify-between gap-3 hover:-translate-y-0.5 hover:border-[#245B40]/40 hover:shadow-sm transition-all duration-200"
-            >
-              <span className="font-mono text-xs font-semibold text-[#245B40] tabular-nums">
-                Step {idx + 1}
-              </span>
-              <p className="font-display text-sm font-bold text-[#17231C] leading-snug">{stage}</p>
-            </StaggerItem>
-          ))}
-        </StaggerGrid>
       </section>
 
       <Reveal className="max-w-[1400px] mx-auto px-4 sm:px-6">
