@@ -126,7 +126,7 @@ export const HomeScopePlanner: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-        <div className="lg:col-span-7 rounded-3xl bg-white border border-[#17231C]/8 p-6 sm:p-8 space-y-7">
+        <div className="lg:col-span-7 rounded-[28px] bg-white ring-1 ring-[#17231C]/8 p-6 sm:p-8 space-y-7">
           <div className="space-y-3">
             <p className="text-xs font-semibold text-[#245B40]">1. Select your property size</p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -261,7 +261,7 @@ export const HomeScopePlanner: React.FC = () => {
           </div>
         </div>
 
-        <div className="lg:col-span-5 rounded-3xl bg-[#153F2D] text-white p-6 sm:p-8 space-y-6 lg:sticky lg:top-24">
+        <div className="lg:col-span-5 rounded-[28px] bg-[#153F2D] text-white p-6 sm:p-8 space-y-6 lg:sticky lg:top-24 shadow-[0_24px_60px_-24px_rgba(21,63,45,0.45)]">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-xs font-medium text-[#F5C542]">Live Estimate · {location.locality}, {location.city}</p>
@@ -302,7 +302,7 @@ export const HomeScopePlanner: React.FC = () => {
               type="button"
               disabled={selectedLines.length === 0}
               onClick={handleAddBundleToCart}
-              className="w-full min-h-[48px] px-6 py-3.5 rounded-xl bg-[#F5C542] text-[#17231C] font-bold text-sm hover:bg-[#E5B32E] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full min-h-[48px] px-6 py-3.5 rounded-full bg-[#F5C542] text-[#17231C] font-bold text-sm hover:bg-[#E5B32E] active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               <ShoppingCart className="w-4 h-4" aria-hidden="true" />
               <span>

@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
-import { EASE_OUT_EXPO } from './MotionPrimitives';
 import {
   MapPin,
   Search,
@@ -40,23 +38,24 @@ export const Header: React.FC = () => {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#17231C]/8">
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 h-16 lg:h-[70px] flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-40 bg-[#F7F8F4]/90 backdrop-blur-md border-b border-[#17231C]/8">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 h-16 lg:h-[72px] flex items-center justify-between gap-4">
           <Link
             to="/"
-            className="flex items-center shrink-0 focus-visible:outline-2 rounded-lg"
+            className="flex items-center shrink-0 rounded-xl bg-white px-2.5 py-1.5 ring-1 ring-[#17231C]/7 hover:ring-[#153F2D]/20 transition-all"
             aria-label="ServiceLane Home"
           >
             <img
               src={BRAND_LOGO_URL}
               alt="ServiceLane — Your Home. Our Responsibility."
-              className="h-9 lg:h-10 w-auto object-contain"
+              className="h-8 lg:h-9 w-auto object-contain"
+              decoding="async"
             />
           </Link>
 
           <nav
             aria-label="Primary navigation"
-            className="hidden xl:flex items-center gap-7 text-[13.5px] font-medium text-[#17231C]"
+            className="hidden xl:flex items-center gap-1 rounded-full bg-white/80 p-1 ring-1 ring-[#17231C]/7 text-[13.5px] font-medium"
           >
             {NAV_ITEMS.map((item) => (
               <NavLink
@@ -64,10 +63,10 @@ export const Header: React.FC = () => {
                 to={item.to}
                 end={item.to === '/services'}
                 className={({ isActive }) =>
-                  `whitespace-nowrap shrink-0 py-1.5 transition-colors border-b-2 ${
+                  `whitespace-nowrap shrink-0 px-4 py-1.5 rounded-full transition-colors ${
                     isActive
-                      ? 'text-[#153F2D] font-semibold border-[#F5C542]'
-                      : 'text-[#526258] border-transparent hover:text-[#17231C]'
+                      ? 'bg-[#153F2D] text-white font-semibold'
+                      : 'text-[#526258] hover:text-[#17231C] hover:bg-[#F7F8F4]'
                   }`
                 }
               >
@@ -81,8 +80,9 @@ export const Header: React.FC = () => {
               type="button"
               onClick={() => setIsLocationOpen(true)}
               aria-label={`Change service location, currently ${location.locality}, ${location.city}`}
-              className="hidden sm:flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-[#E5EAE3] bg-[#F7F8F4] hover:border-[#153F2D]/40 text-xs font-medium text-[#17231C] transition-colors whitespace-nowrap max-w-[160px]"
+              className="hidden sm:flex items-center gap-2 px-3 py-2 rounded-full border border-[#17231C]/10 bg-white hover:border-[#153F2D]/30 text-xs font-medium text-[#17231C] transition-colors whitespace-nowrap max-w-[175px]"
             >
+              <span className="w-1.5 h-1.5 rounded-full bg-[#245B40] shrink-0" aria-hidden="true" />
               <MapPin className="w-3.5 h-3.5 text-[#153F2D] shrink-0" aria-hidden="true" />
               <span className="truncate">{location.locality}</span>
             </button>
@@ -92,111 +92,86 @@ export const Header: React.FC = () => {
               onClick={() => setIsSearchOpen((prev) => !prev)}
               aria-label="Toggle service search"
               aria-expanded={isSearchOpen}
-              className="p-2 rounded-xl text-[#17231C] hover:bg-[#F7F8F4] transition-colors"
+              className="w-9 h-9 rounded-full flex items-center justify-center text-[#17231C] hover:bg-white ring-1 ring-transparent hover:ring-[#17231C]/10 transition-all"
             >
               <Search className="w-4 h-4" />
             </button>
 
             <Link
               to="/track"
-              className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium text-[#526258] hover:text-[#153F2D] hover:bg-[#F7F8F4] transition-colors whitespace-nowrap shrink-0"
+              className="hidden lg:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-medium text-[#526258] hover:text-[#153F2D] hover:bg-white transition-colors whitespace-nowrap shrink-0"
             >
               <PackageSearch className="w-4 h-4" aria-hidden="true" />
-              <span>Track Booking</span>
+              <span>Track</span>
             </Link>
 
             <Link
               to="/my-bookings"
-              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium text-[#526258] hover:text-[#153F2D] hover:bg-[#F7F8F4] transition-colors whitespace-nowrap shrink-0"
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-medium text-[#526258] hover:text-[#153F2D] hover:bg-white transition-colors whitespace-nowrap shrink-0"
             >
               <CalendarCheck className="w-4 h-4" aria-hidden="true" />
-              <span>My Bookings</span>
+              <span>Bookings</span>
             </Link>
 
             <Link
               to={user ? '/account' : '/login'}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#153F2D] hover:bg-[#EAF2E9] transition-colors whitespace-nowrap shrink-0"
+              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold text-[#153F2D] bg-[#EAF2E9]/80 hover:bg-[#EAF2E9] transition-colors whitespace-nowrap shrink-0"
             >
-              <User className="w-4 h-4" aria-hidden="true" />
-              <span className="max-w-[96px] truncate">{user ? user.name.split(' ')[0] : 'Login / Sign Up'}</span>
+              <User className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="max-w-[96px] truncate">{user ? user.name.split(' ')[0] : 'Sign In'}</span>
             </Link>
 
             <button
               type="button"
               onClick={openCart}
               aria-label={`Cart ${totals.totalQuantity} — open booking cart`}
-              className="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#153F2D] text-white text-xs font-semibold hover:bg-[#245B40] transition-colors whitespace-nowrap shrink-0"
+              className="relative inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#153F2D] text-white text-xs font-semibold hover:bg-[#245B40] active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
             >
               <ShoppingCart className="w-4 h-4" aria-hidden="true" />
               <span className="hidden sm:inline">Cart</span>
-              <motion.span
-                key={totals.totalQuantity}
-                initial={{ scale: 0.75 }}
-                animate={{ scale: 1 }}
-                transition={{ type: 'spring', stiffness: 500, damping: 25 }}
+              <span
                 data-testid="header-cart-count"
-                className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-md bg-[#F5C542] text-[#17231C] text-[11px] font-bold tabular-nums"
+                className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#F5C542] text-[#17231C] text-[11px] font-bold tabular-nums"
               >
                 {totals.totalQuantity}
-              </motion.span>
+              </span>
             </button>
 
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="xl:hidden p-2 rounded-xl text-[#17231C] hover:bg-[#F7F8F4] transition-colors"
+              className="xl:hidden p-2 rounded-full text-[#17231C] hover:bg-white transition-colors"
             >
               <Menu className="w-5 h-5" />
             </button>
           </div>
         </div>
 
-        <AnimatePresence initial={false}>
-          {isSearchOpen && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-              className="overflow-hidden border-t border-[#E5EAE3] bg-[#F7F8F4]"
-            >
-              <div className="px-4 sm:px-6 py-3">
-                <div className="max-w-3xl mx-auto">
-                  <SearchBar autoFocus onSelectResult={() => setIsSearchOpen(false)} />
-                </div>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {isSearchOpen && (
+          <div className="animate-sl-fade-up border-t border-[#17231C]/8 bg-white/95 px-4 sm:px-6 py-3">
+            <div className="max-w-3xl mx-auto">
+              <SearchBar autoFocus onSelectResult={() => setIsSearchOpen(false)} />
+            </div>
+          </div>
+        )}
       </header>
 
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <div className="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" aria-label="Mobile menu">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="fixed inset-0 bg-black/50 backdrop-blur-[2px]"
-              onClick={() => setIsMobileMenuOpen(false)}
-              aria-hidden="true"
-            />
-            <motion.div
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'spring', stiffness: 360, damping: 34 }}
-              className="fixed inset-y-0 right-0 w-full max-w-xs bg-white shadow-2xl flex flex-col"
-            >
+      {isMobileMenuOpen && (
+        <div className="fixed inset-0 z-50 xl:hidden" role="dialog" aria-modal="true" aria-label="Mobile menu">
+          <div
+            className="fixed inset-0 bg-[#0D1E16]/45 backdrop-blur-[2px]"
+            onClick={() => setIsMobileMenuOpen(false)}
+            aria-hidden="true"
+          />
+          <div className="animate-sl-slide-left fixed inset-y-0 right-0 w-full max-w-xs bg-white shadow-2xl flex flex-col">
             <div className="flex items-center justify-between px-5 py-4 border-b border-[#E5EAE3]">
-              <img src={BRAND_LOGO_URL} alt="ServiceLane" className="h-9 w-auto" />
+              <img src={BRAND_LOGO_URL} alt="ServiceLane" className="h-8 w-auto" />
               <button
                 type="button"
                 onClick={() => setIsMobileMenuOpen(false)}
                 aria-label="Close navigation menu"
-                className="p-2 rounded-lg text-[#526258] hover:bg-[#F7F8F4]"
+                className="p-2 rounded-full text-[#526258] hover:bg-[#F7F8F4]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -229,7 +204,7 @@ export const Header: React.FC = () => {
                 <NavLink
                   key={item.to}
                   to={item.to}
-                  end={item.to === '/' || item.to === '/services'}
+                  end={item.to === '/services'}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className={({ isActive }) =>
                     `block px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors ${
@@ -260,16 +235,13 @@ export const Header: React.FC = () => {
                 Request Project Quote
               </Link>
               <Link
-                key="track"
                 to="/track"
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="block px-3.5 py-2.5 rounded-xl text-sm font-medium text-[#17231C] hover:bg-[#F7F8F4]"
               >
                 Track Booking
               </Link>
-
               <Link
-                key="bookings"
                 to="/my-bookings"
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="block px-3.5 py-2.5 rounded-xl text-sm font-medium text-[#17231C] hover:bg-[#F7F8F4]"
@@ -298,15 +270,13 @@ export const Header: React.FC = () => {
                 Contact Support
               </Link>
             </nav>
-            </motion.div>
           </div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
 
-      {/* Compact Mobile Bottom Quick Navigation (keeps total sticky height <= 15% of 844px viewport) */}
       <nav
         aria-label="Mobile quick actions"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-[#E5EAE3] h-14 px-2 grid grid-cols-4 items-center"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E5EAE3] h-14 px-2 grid grid-cols-4 items-center"
       >
         <Link
           to="/"

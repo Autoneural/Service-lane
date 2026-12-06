@@ -7,6 +7,7 @@ interface ServiceVisualProps {
   alt?: string;
   className?: string;
   loading?: 'eager' | 'lazy';
+  fetchPriority?: 'high' | 'low' | 'auto';
 }
 
 export const ServiceVisual: React.FC<ServiceVisualProps> = ({
@@ -14,6 +15,7 @@ export const ServiceVisual: React.FC<ServiceVisualProps> = ({
   alt,
   className = '',
   loading = 'lazy',
+  fetchPriority = 'auto',
 }) => {
   const [hasError, setHasError] = useState(false);
 
@@ -35,6 +37,8 @@ export const ServiceVisual: React.FC<ServiceVisualProps> = ({
       src={photo.src}
       alt={alt || photo.alt}
       loading={loading}
+      decoding="async"
+      fetchPriority={fetchPriority}
       referrerPolicy="no-referrer"
       onError={() => setHasError(true)}
       className={`w-full h-full object-cover ${className}`}

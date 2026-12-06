@@ -1,14 +1,11 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'motion/react';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { CategoryCard } from '../components/CategoryCard';
 import { FAQSection } from '../components/FAQSection';
 import { HeroCarousel } from '../components/HeroCarousel';
 import { HomeScopePlanner } from '../components/HomeScopePlanner';
-import { EASE_OUT_EXPO, Reveal, StaggerGrid, StaggerItem } from '../components/MotionPrimitives';
 import { ServiceVisual } from '../components/SafeImage';
-import { SearchBar } from '../components/SearchBar';
 import { ServiceCard } from '../components/ServiceCard';
 import { TestimonialSection } from '../components/TestimonialSection';
 import { POPULAR_SERVICES, SERVICE_CATEGORIES } from '../data/catalog';
@@ -47,63 +44,44 @@ const CUSTOM_PROJECT_PIPELINE = [
   'Execution',
 ];
 
-export const HomePage: React.FC = () => {
-  return (
-    <div className="space-y-24 pb-24">
-      <div>
-        <HeroCarousel />
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.1, ease: EASE_OUT_EXPO }}
-          className="max-w-[1400px] mx-auto px-4 sm:px-6 -mt-6 relative z-20"
-        >
-          <div className="rounded-2xl bg-white border border-[#17231C]/10 p-3 sm:p-4 space-y-3">
-            <div className="flex flex-col md:flex-row md:items-center gap-3">
-              <div className="flex-1">
-                <SearchBar placeholder="Search AC repair, bathroom cleaning, sofa shampooing, electrician, kitchen renovation..." />
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <Link
-                  to="/custom-cleaning"
-                  className="min-h-[44px] inline-flex items-center px-4 py-2.5 rounded-xl bg-[#EAF2E9] text-[#153F2D] text-xs sm:text-sm font-semibold hover:bg-[#153F2D] hover:text-white transition-colors whitespace-nowrap"
-                >
-                  Custom Cleaning Quote
-                </Link>
-                <Link
-                  to="/services/construction-renovation"
-                  className="min-h-[44px] inline-flex items-center px-4 py-2.5 rounded-xl bg-[#F7F8F4] border border-[#17231C]/10 text-[#17231C] text-xs sm:text-sm font-semibold hover:border-[#153F2D]/40 transition-colors whitespace-nowrap"
-                >
-                  Renovation Quote
-                </Link>
-              </div>
-            </div>
+const POPULAR_FILTER_TABS = [
+  { key: 'all', label: 'All Popular', match: () => true },
+  {
+    key: 'cooling',
+    label: 'AC & Appliances',
+    match: (cat: string) => cat === 'appliance-repair',
+  },
+  {
+    key: 'cleaning',
+    label: 'Cleaning',
+    match: (cat: string) => cat === 'cleaning-pest',
+  },
+  {
+    key: 'repairs',
+    label: 'Electrical & Plumbing',
+    match: (cat: string) => cat === 'electrician' || cat === 'plumber',
+  },
+  {
+    key: 'painting',
+    label: 'Painting',
+    match: (cat: string) => cat === 'painting-walls',
+  },
+];
 
-            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#17231C]/6 text-xs">
-              <span className="text-[#526258] font-medium mr-1">Popular right now:</span>
-              {[
-                { label: 'Foam-jet AC · ₹599', to: '/service/appliance-repair-air-conditioner-foam-jet-ac-servicing' },
-                { label: '1 BHK Deep Clean · ₹2,899', to: '/service/cleaning-pest-full-home-cleaning-1-bhk-cleaning' },
-                { label: 'Sofa Shampooing · ₹599', to: '/service/cleaning-pest-sofa-seating-fabric-sofa-shampooing' },
-                { label: 'Instant Help · ₹149', to: '/service/instant-help-daily-household-sweeping' },
-                { label: 'Switch Repair · ₹99', to: '/service/electrician-switches-sockets-switch-installation-and-replacement' },
-                { label: 'Tap Repair · ₹129', to: '/service/plumber-taps-mixers-showers-tap-repair' },
-              ].map((quick) => (
-                <Link
-                  key={quick.to}
-                  to={quick.to}
-                  className="px-3 py-1 rounded-full bg-[#F7F8F4] hover:bg-[#EAF2E9] text-[#17231C] hover:text-[#153F2D] font-medium transition-colors tabular-nums"
-                >
-                  {quick.label}
-                </Link>
-              ))}
-            </div>
-          </div>
-        </motion.div>
-      </div>
+export const HomePage: React.FC = () => {
+  const [popularFilter, setPopularFilter] = useState('all');
+
+  const visiblePopularServices = useMemo(() => {
+    const activeTab = POPULAR_FILTER_TABS.find((t) => t.key === popularFilter) ?? POPULAR_FILTER_TABS[0];
+    return POPULAR_SERVICES.filter((svc) => activeTab.match(svc.categorySlug));
+  }, [popularFilter]);
+
+  return (
+    <div className="space-y-20 sm:space-y-24 pb-24">
+      <HeroCarousel />
 
       <section className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-8">
-        <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="max-w-2xl">
             <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#17231C] tracking-tight">
               What Service Do You Need Today?
@@ -119,7 +97,7 @@ export const HomePage: React.FC = () => {
             <span>Browse Full Catalogue</span>
             <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
           </Link>
-        </Reveal>
+        </div>
 
         <div className="sm:hidden flex gap-4 overflow-x-auto no-scrollbar pb-2 -mx-4 px-4 snap-x snap-mandatory">
           {SERVICE_CATEGORIES.map((category) => (
@@ -129,47 +107,64 @@ export const HomePage: React.FC = () => {
           ))}
         </div>
 
-        <StaggerGrid className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {SERVICE_CATEGORIES.map((category) => (
-            <StaggerItem key={category.slug}>
-              <CategoryCard category={category} />
-            </StaggerItem>
+            <CategoryCard key={category.slug} category={category} />
           ))}
-        </StaggerGrid>
+        </div>
       </section>
 
       <section className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-8">
-        <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
           <div className="max-w-2xl">
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#17231C] tracking-tight">
               Popular Home Services
             </h2>
             <p className="text-sm sm:text-base text-[#526258] mt-2">
-              Quick entry points into our most booked home care, maintenance, and upgrade categories.
+              Quick entry points into our most booked home care, maintenance, and upgrade scopes.
             </p>
           </div>
-          <Link
-            to="/services"
-            className="group inline-flex items-center gap-2 text-sm font-semibold text-[#153F2D] hover:text-[#245B40] whitespace-nowrap"
-          >
-            <span>View All Services</span>
-            <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
-          </Link>
-        </Reveal>
 
-        <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {POPULAR_SERVICES.map((service) => (
-            <StaggerItem key={service.id}>
-              <ServiceCard service={service} />
-            </StaggerItem>
+          <div className="flex flex-wrap items-center gap-2">
+            {POPULAR_FILTER_TABS.map((tab) => {
+              const active = popularFilter === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setPopularFilter(tab.key)}
+                  aria-pressed={active}
+                  className={`px-3.5 py-2 rounded-full text-xs font-semibold transition-all whitespace-nowrap ${
+                    active
+                      ? 'bg-[#153F2D] text-white'
+                      : 'bg-white text-[#526258] ring-1 ring-[#17231C]/10 hover:text-[#17231C] hover:ring-[#153F2D]/30'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+            <Link
+              to="/services"
+              className="group inline-flex items-center gap-1.5 pl-2 text-xs font-semibold text-[#153F2D] hover:text-[#245B40] whitespace-nowrap"
+            >
+              <span>All 341</span>
+              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+            </Link>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {visiblePopularServices.map((service) => (
+            <ServiceCard key={service.id} service={service} />
           ))}
-        </StaggerGrid>
+        </div>
       </section>
 
       <HomeScopePlanner />
 
-      <Reveal className="max-w-[1400px] mx-auto px-4 sm:px-6">
-        <div className="group rounded-3xl bg-[#153F2D] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-sm">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+        <div className="group rounded-[28px] bg-[#153F2D] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-[0_24px_60px_-24px_rgba(21,63,45,0.4)]">
           <div className="lg:col-span-6 p-8 sm:p-12 lg:p-14 flex flex-col justify-center space-y-5">
             <p className="text-xs font-semibold text-[#F5C542]">
               Custom Cleaning · Independent Houses, Bungalows, Villas & Post-Construction
@@ -196,7 +191,7 @@ export const HomePage: React.FC = () => {
             <div className="pt-2">
               <Link
                 to="/custom-cleaning"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#F5C542] text-[#17231C] font-semibold text-sm sm:text-base hover:bg-[#E5B32E] transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#F5C542] text-[#17231C] font-semibold text-sm sm:text-base hover:bg-[#E5B32E] transition-colors"
               >
                 <span>Request a Custom Quote</span>
                 <ArrowRight className="w-4 h-4" />
@@ -208,18 +203,20 @@ export const HomePage: React.FC = () => {
             <ServiceVisual
               visual="photo-villa"
               alt="Clean modern Indian villa living room with polished marble floors"
+              loading="lazy"
               className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700 ease-out"
             />
           </div>
         </div>
-      </Reveal>
+      </div>
 
-      <Reveal className="max-w-[1400px] mx-auto px-4 sm:px-6">
-        <div className="group rounded-3xl bg-white border border-[#E5EAE3] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-xs">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+        <div className="group rounded-[28px] bg-white ring-1 ring-[#17231C]/8 overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
           <div className="lg:col-span-6 min-h-[280px] lg:min-h-full order-2 lg:order-1 overflow-hidden">
             <ServiceVisual
               visual="photo-construction"
               alt="Modern residential kitchen renovation with stone swatches and blueprints"
+              loading="lazy"
               className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700 ease-out"
             />
           </div>
@@ -237,43 +234,41 @@ export const HomePage: React.FC = () => {
             <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-medium text-[#153F2D]">
               <span>New Home Construction</span>
               <span aria-hidden="true">·</span>
-              <span>Kitchen & Bathroom Renovation</span>
+              <span>Kitchen &amp; Bathroom Renovation</span>
               <span aria-hidden="true">·</span>
               <span>Structural Repairs</span>
               <span aria-hidden="true">·</span>
-              <span>Waterproofing & Interior Fit-outs</span>
+              <span>Waterproofing &amp; Interior Fit-outs</span>
             </div>
             <div className="pt-2 flex flex-wrap gap-3">
               <Link
                 to="/services/construction-renovation"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#153F2D] text-white font-semibold text-sm sm:text-base hover:bg-[#245B40] transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#153F2D] text-white font-semibold text-sm sm:text-base hover:bg-[#245B40] transition-colors"
               >
                 <span>Discuss Your Project</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 to="/services/construction-renovation#assessment-form"
-                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl border border-[#E5EAE3] text-[#17231C] font-semibold text-sm hover:bg-[#F7F8F4] transition-colors"
+                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full ring-1 ring-[#17231C]/15 text-[#17231C] font-semibold text-sm hover:bg-[#F7F8F4] transition-colors"
               >
                 <span>Request Free Assessment</span>
               </Link>
             </div>
           </div>
         </div>
-      </Reveal>
+      </div>
 
       <section id="how-it-works" className="bg-[#F0F3EC] border-y border-[#17231C]/8 py-16 sm:py-20">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 space-y-12">
-          <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="max-w-2xl">
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#17231C] tracking-tight">
-                How ServiceLane Works
-              </h2>
-              <p className="text-sm sm:text-base text-[#526258] mt-2 leading-relaxed">
-                Straightforward scheduling for everyday services, and a photo-backed quotation workflow for custom properties.
-              </p>
-            </div>
-          </Reveal>
+          <div className="max-w-2xl">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#17231C] tracking-tight">
+              How ServiceLane Works
+            </h2>
+            <p className="text-sm sm:text-base text-[#526258] mt-2 leading-relaxed">
+              Straightforward scheduling for everyday services, and a photo-backed quotation workflow for custom properties.
+            </p>
+          </div>
 
           <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
             {HOW_IT_WORKS.map((item, idx) => (
@@ -306,16 +301,16 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      <Reveal className="max-w-[1400px] mx-auto px-4 sm:px-6">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
         <TestimonialSection />
-      </Reveal>
+      </div>
 
-      <Reveal className="max-w-[1400px] mx-auto px-4 sm:px-6">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
         <FAQSection id="faqs" faqs={HOME_FAQS} />
-      </Reveal>
+      </div>
 
-      <Reveal className="max-w-[1400px] mx-auto px-4 sm:px-6">
-        <div className="rounded-3xl bg-[#153F2D] px-8 py-14 sm:px-14 sm:py-16 text-center space-y-6">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
+        <div className="rounded-[28px] bg-[#153F2D] px-8 py-14 sm:px-14 sm:py-16 text-center space-y-6 shadow-[0_24px_60px_-24px_rgba(21,63,45,0.4)]">
           <p className="text-xs font-semibold text-[#F5C542]">
             Every Home Service, One Trusted Lane.
           </p>
@@ -328,20 +323,20 @@ export const HomePage: React.FC = () => {
           <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
             <Link
               to="/services"
-              className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#F5C542] text-[#17231C] font-semibold text-sm sm:text-base hover:bg-[#E5B32E] active:scale-[0.98] transition-all"
+              className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#F5C542] text-[#17231C] font-semibold text-sm sm:text-base hover:bg-[#E5B32E] active:scale-[0.98] transition-all"
             >
               <span>Explore Services</span>
               <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
             </Link>
             <Link
               to="/request-quote"
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/15 border border-white/30 text-white font-semibold text-sm sm:text-base hover:bg-white/25 active:scale-[0.98] transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white/15 border border-white/30 text-white font-semibold text-sm sm:text-base hover:bg-white/25 active:scale-[0.98] transition-all"
             >
               <span>Request Custom Quote</span>
             </Link>
           </div>
         </div>
-      </Reveal>
+      </div>
     </div>
   );
 };

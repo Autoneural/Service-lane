@@ -80,8 +80,21 @@ app.use('/api', (_req, res) => {
 
 const distDir = path.join(ROOT_DIR, 'dist');
 if (fs.existsSync(distDir)) {
-  app.use(express.static(distDir, { maxAge: '1h', index: false }));
+  app.use(
+    express.static(distDir, {
+      maxAge: '1d',
+      index: false,
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith('index.html')) {
+          res.setHeader('Cache-Control', 'no-cache');
+        } else if (/[.-][A-Za-z0-9_-]{6,}\.(js|css|webp|jpg|png|svg|woff2?)$/i.test(filePath)) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        }
+      },
+    }),
+  );
   app.get('*', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-cache');
     res.sendFile(path.join(distDir, 'index.html'));
   });
 }

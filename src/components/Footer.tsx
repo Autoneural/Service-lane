@@ -43,8 +43,10 @@ export const Footer: React.FC = () => {
 
             <div className="pt-3 border-t border-white/10 space-y-2.5 text-xs text-[#EAF2E9]/75">
               <img
-                src="/assets/autoneural-logo.png"
+                src="/assets/autoneural-logo.webp"
                 alt="AutoNeural Solutions Private Limited"
+                loading="lazy"
+                decoding="async"
                 className="h-7 w-auto object-contain opacity-90"
               />
               <p className="text-[#EAF2E9]/85 leading-relaxed">

@@ -1,40 +1,28 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
 import { X, Trash2, Minus, Plus, ShoppingCart, ArrowRight } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { EASE_OUT_EXPO } from './MotionPrimitives';
 import { calculateCartTotals, formatINR } from '../utils/marketplace';
 
 export const CartDrawer: React.FC = () => {
   const { cart, isCartOpen, closeCart, removeFromCart, updateCartQuantity } = useApp();
   const totals = calculateCartTotals(cart);
 
+  if (!isCartOpen) return null;
+
   return (
-    <AnimatePresence>
-      {isCartOpen && (
-        <div
-          className="fixed inset-0 z-50 flex justify-end"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Booking cart"
-        >
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.22 }}
-            className="fixed inset-0 bg-black/50 backdrop-blur-[2px]"
-            onClick={closeCart}
-            aria-hidden="true"
-          />
-          <motion.aside
-            initial={{ x: '100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '100%' }}
-            transition={{ type: 'spring', stiffness: 360, damping: 34 }}
-            className="relative z-10 w-full max-w-md bg-white h-full shadow-2xl flex flex-col"
-          >
+    <div
+      className="fixed inset-0 z-50 flex justify-end"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Booking cart"
+    >
+      <div
+        className="fixed inset-0 bg-[#0D1E16]/45 backdrop-blur-[2px]"
+        onClick={closeCart}
+        aria-hidden="true"
+      />
+      <aside className="animate-sl-slide-left relative z-10 w-full max-w-md bg-white h-full shadow-2xl flex flex-col">
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5EAE3]">
           <div className="flex items-center gap-2.5">
             <ShoppingCart className="w-5 h-5 text-[#153F2D]" aria-hidden="true" />
@@ -72,21 +60,15 @@ export const CartDrawer: React.FC = () => {
               </Link>
             </div>
           ) : (
-              <motion.ul layout className="space-y-4">
-              <AnimatePresence initial={false}>
+            <ul className="space-y-4">
               {cart.map((item) => {
                 const visitsMult = item.bookingModel === 'subscription' && item.visitsCount ? item.visitsCount : 1;
                 const lineTotal =
                   typeof item.demoPrice === 'number' ? item.demoPrice * item.quantity * visitsMult : null;
 
                 return (
-                  <motion.li
+                  <li
                     key={item.cartItemId}
-                    layout
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, x: 24 }}
-                    transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
                     className="rounded-xl border border-[#E5EAE3] bg-[#F7F8F4] p-4 space-y-3"
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -144,11 +126,10 @@ export const CartDrawer: React.FC = () => {
                         {lineTotal !== null ? formatINR(lineTotal) : 'Price TBD'}
                       </span>
                     </div>
-                  </motion.li>
+                  </li>
                 );
               })}
-              </AnimatePresence>
-            </motion.ul>
+            </ul>
           )}
         </div>
 
@@ -178,9 +159,7 @@ export const CartDrawer: React.FC = () => {
             </div>
           </div>
         )}
-          </motion.aside>
-        </div>
-      )}
-    </AnimatePresence>
+      </aside>
+    </div>
   );
 };

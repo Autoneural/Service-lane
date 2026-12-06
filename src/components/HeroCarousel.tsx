@@ -1,16 +1,24 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
-import { HERO_SLIDES } from '../data/media';
-import { EASE_OUT_EXPO } from './MotionPrimitives';
+import { HERO_SLIDES, MEDIA_PHOTOS } from '../data/media';
+import { SearchBar } from './SearchBar';
 import { ServiceVisual } from './SafeImage';
+
+const QUICK_BOOK_LINKS = [
+  { label: 'Foam-jet AC · ₹599', to: '/service/appliance-repair-air-conditioner-foam-jet-ac-servicing' },
+  { label: '1 BHK Deep Clean · ₹2,899', to: '/service/cleaning-pest-full-home-cleaning-1-bhk-cleaning' },
+  { label: 'Sofa Shampooing · ₹599', to: '/service/cleaning-pest-sofa-seating-fabric-sofa-shampooing' },
+  { label: 'Instant Help · ₹149', to: '/service/instant-help-daily-household-sweeping' },
+];
 
 export const HeroCarousel: React.FC = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
   const slideCount = HERO_SLIDES.length;
+  const currentSlide = HERO_SLIDES[activeIndex];
+  const nextSlide = HERO_SLIDES[(activeIndex + 1) % slideCount];
 
   const goToNext = useCallback(() => {
     setActiveIndex((prev) => (prev + 1) % slideCount);
@@ -22,11 +30,17 @@ export const HeroCarousel: React.FC = () => {
 
   useEffect(() => {
     if (isPaused) return;
-    const timer = window.setInterval(goToNext, 4500);
+    const timer = window.setInterval(goToNext, 5000);
     return () => window.clearInterval(timer);
   }, [isPaused, goToNext]);
 
-  const currentSlide = HERO_SLIDES[activeIndex];
+  // Preload only the upcoming adjacent slide after initial paint instead of all 9 photos.
+  useEffect(() => {
+    const nextPhoto = MEDIA_PHOTOS[nextSlide.visual as keyof typeof MEDIA_PHOTOS];
+    if (!nextPhoto) return;
+    const img = new Image();
+    img.src = nextPhoto.src;
+  }, [nextSlide.visual]);
 
   return (
     <section
@@ -34,136 +48,126 @@ export const HeroCarousel: React.FC = () => {
       aria-label="Featured ServiceLane home services"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="relative w-full h-[500px] sm:h-[560px] lg:h-[600px] overflow-hidden bg-[#153F2D]"
+      className="max-w-[1400px] mx-auto px-4 sm:px-6 pt-6 sm:pt-10 lg:pt-12"
       data-testid="hero-carousel"
     >
-      {HERO_SLIDES.map((slide, idx) => {
-        const isActive = idx === activeIndex;
-        return (
-          <motion.div
-            key={slide.id}
-            aria-hidden={!isActive}
-            initial={false}
-            animate={{
-              opacity: isActive ? 1 : 0,
-              scale: isActive ? 1.035 : 1,
-            }}
-            transition={{
-              opacity: { duration: 0.75, ease: 'easeOut' },
-              scale: { duration: 5.5, ease: 'easeOut' },
-            }}
-            className={`absolute inset-0 ${isActive ? 'z-0' : 'z-0 pointer-events-none'}`}
-          >
-            <ServiceVisual
-              visual={slide.visual}
-              alt={slide.themeLabel}
-              loading={idx === 0 ? 'eager' : 'lazy'}
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#0B1E15]/88 via-[#10291D]/60 to-[#10291D]/15" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0B1E15]/65 via-transparent to-black/15" />
-          </motion.div>
-        );
-      })}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        {/* Left: Editorial Value Prop + Embedded Search + Direct Actions */}
+        <div className="lg:col-span-6 space-y-6">
+          <div key={currentSlide.id} className="animate-sl-fade-up space-y-4">
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#EAF2E9] px-3.5 py-1 text-xs font-semibold text-[#153F2D]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#245B40]" aria-hidden="true" />
+              <span>{currentSlide.themeLabel}</span>
+            </span>
 
-      <div className="relative z-10 max-w-[1400px] mx-auto h-full px-4 sm:px-6 flex flex-col justify-between py-10 sm:py-14">
-        <div className="flex-1 flex items-center">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentSlide.id}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.38, ease: EASE_OUT_EXPO }}
-              className="max-w-2xl space-y-5"
+            <h1
+              className="font-display font-bold text-[#17231C] leading-[1.03] tracking-[-0.035em]"
+              style={{ fontSize: 'clamp(2.25rem, 4.1vw, 3.65rem)' }}
             >
-              <p className="text-sm font-medium text-[#F5C542]">
-                {currentSlide.themeLabel}
-              </p>
-              <h1
-                className="font-display font-bold text-white leading-[1.04] tracking-[-0.03em]"
-                style={{ fontSize: 'clamp(2.1rem, 4.3vw, 3.75rem)' }}
-              >
-                {currentSlide.headline}
-              </h1>
-              <p className="text-base sm:text-lg text-[#EAF2E9]/92 max-w-xl leading-relaxed">
-                {currentSlide.description}
-              </p>
+              {currentSlide.headline}
+            </h1>
 
-              <div className="flex flex-wrap items-center gap-3.5 pt-2">
-                <Link
-                  to={currentSlide.primaryCtaTo}
-                  className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#F5C542] text-[#17231C] font-semibold text-sm sm:text-base hover:bg-[#E5B32E] active:scale-[0.98] transition-all whitespace-nowrap"
-                >
-                  <span>{currentSlide.primaryCtaLabel}</span>
-                  <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
-                </Link>
-                <Link
-                  to={currentSlide.secondaryCtaTo}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/14 border border-white/30 text-white font-semibold text-sm sm:text-base hover:bg-white/22 active:scale-[0.98] transition-all whitespace-nowrap"
-                >
-                  <span>{currentSlide.secondaryCtaLabel}</span>
-                </Link>
-              </div>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-
-        <div className="flex items-center justify-between gap-4 pt-6 border-t border-white/12">
-          <div className="flex items-center gap-3 sm:gap-5 overflow-x-auto no-scrollbar">
-            {HERO_SLIDES.map((slide, idx) => {
-              const isActive = idx === activeIndex;
-              return (
-                <button
-                  key={slide.id}
-                  type="button"
-                  onClick={() => setActiveIndex(idx)}
-                  aria-label={`Go to slide ${idx + 1}: ${slide.themeLabel}`}
-                  aria-current={isActive ? 'true' : undefined}
-                  className={`group flex items-center gap-2 py-1.5 transition-opacity shrink-0 ${
-                    isActive ? 'opacity-100' : 'opacity-65 hover:opacity-95'
-                  }`}
-                >
-                  <span
-                    className={`relative block h-1.5 rounded-full overflow-hidden transition-all duration-300 ${
-                      isActive ? 'w-10 bg-white/30' : 'w-4 bg-white/55 group-hover:bg-white'
-                    }`}
-                  >
-                    {isActive && (
-                      <motion.span
-                        key={`${slide.id}-${isPaused ? 'paused' : 'play'}`}
-                        initial={{ scaleX: 0 }}
-                        animate={{ scaleX: isPaused ? 0.35 : 1 }}
-                        transition={{ duration: isPaused ? 0.2 : 4.5, ease: 'linear' }}
-                        className="absolute inset-0 origin-left bg-[#F5C542] rounded-full"
-                      />
-                    )}
-                  </span>
-                  <span className="hidden lg:inline text-xs font-medium text-white whitespace-nowrap">
-                    {slide.shortLabel}
-                  </span>
-                </button>
-              );
-            })}
+            <p className="text-base sm:text-lg text-[#526258] max-w-xl leading-relaxed">
+              {currentSlide.description}
+            </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={goToPrev}
-              aria-label="Previous hero slide"
-              className="w-10 h-10 rounded-full bg-white/12 border border-white/20 text-white flex items-center justify-center hover:bg-white/22 active:scale-95 transition-all"
+          {/* Embedded Instant Search Dock */}
+          <div className="rounded-2xl bg-white p-2.5 ring-1 ring-[#17231C]/10 shadow-[0_12px_36px_-18px_rgba(21,63,45,0.22)]">
+            <SearchBar placeholder="Search AC repair, deep cleaning, electrician, sofa shampooing..." />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {QUICK_BOOK_LINKS.map((quick) => (
+              <Link
+                key={quick.to}
+                to={quick.to}
+                className="px-3 py-1.5 rounded-full bg-white ring-1 ring-[#17231C]/8 hover:ring-[#153F2D]/30 hover:bg-[#EAF2E9]/70 text-xs font-medium text-[#17231C] hover:text-[#153F2D] transition-all tabular-nums whitespace-nowrap"
+              >
+                {quick.label}
+              </Link>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <Link
+              to={currentSlide.primaryCtaTo}
+              className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#153F2D] text-white font-semibold text-sm sm:text-[15px] hover:bg-[#245B40] active:scale-[0.98] transition-all whitespace-nowrap"
             >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={goToNext}
-              aria-label="Next hero slide"
-              className="w-10 h-10 rounded-full bg-white/12 border border-white/20 text-white flex items-center justify-center hover:bg-white/22 active:scale-95 transition-all"
+              <span>{currentSlide.primaryCtaLabel}</span>
+              <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
+            </Link>
+            <Link
+              to={currentSlide.secondaryCtaTo}
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white ring-1 ring-[#17231C]/15 text-[#17231C] font-semibold text-sm sm:text-[15px] hover:ring-[#153F2D]/40 hover:bg-[#EAF2E9]/50 active:scale-[0.98] transition-all whitespace-nowrap"
             >
-              <ChevronRight className="w-4 h-4" />
-            </button>
+              <span>{currentSlide.secondaryCtaLabel}</span>
+            </Link>
+          </div>
+        </div>
+
+        {/* Right: Framed Architectural Photo Stage (only mounts active image for fast LCP) */}
+        <div className="lg:col-span-6">
+          <div className="relative rounded-[28px] overflow-hidden bg-[#153F2D] aspect-[4/3] lg:aspect-[16/12] shadow-[0_24px_60px_-20px_rgba(21,63,45,0.28)] ring-1 ring-[#17231C]/10">
+            <ServiceVisual
+              key={currentSlide.id}
+              visual={currentSlide.visual}
+              alt={currentSlide.themeLabel}
+              loading="eager"
+              fetchPriority={activeIndex === 0 ? 'high' : 'auto'}
+              className="w-full h-full object-cover animate-sl-fade-up"
+            />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#0D1E16]/75 via-[#0D1E16]/25 to-transparent" />
+
+            {/* Minimal Floating Selector Strip */}
+            <div className="absolute inset-x-3 bottom-3 sm:inset-x-4 sm:bottom-4 flex items-center justify-between gap-2 rounded-2xl bg-[#0D1E16]/72 backdrop-blur-md border border-white/15 px-3 py-2">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                {HERO_SLIDES.map((slide, idx) => {
+                  const isActive = idx === activeIndex;
+                  return (
+                    <button
+                      key={slide.id}
+                      type="button"
+                      onClick={() => setActiveIndex(idx)}
+                      aria-label={`Go to slide ${idx + 1}: ${slide.themeLabel}`}
+                      aria-current={isActive ? 'true' : undefined}
+                      className={`relative px-2.5 py-1.5 rounded-xl text-xs font-medium transition-colors shrink-0 overflow-hidden ${
+                        isActive
+                          ? 'bg-white/18 text-white font-semibold'
+                          : 'text-white/70 hover:text-white hover:bg-white/10'
+                      }`}
+                    >
+                      <span className="whitespace-nowrap">{slide.shortLabel}</span>
+                      {isActive && !isPaused && (
+                        <span
+                          key={`${slide.id}-progress`}
+                          className="animate-sl-progress absolute inset-x-1 bottom-0.5 h-[2px] rounded-full bg-[#F5C542]"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={goToPrev}
+                  aria-label="Previous hero slide"
+                  className="w-8 h-8 rounded-full bg-white/12 border border-white/15 text-white flex items-center justify-center hover:bg-white/25 transition-colors"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={goToNext}
+                  aria-label="Next hero slide"
+                  className="w-8 h-8 rounded-full bg-white/12 border border-white/15 text-white flex items-center justify-center hover:bg-white/25 transition-colors"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       </div>

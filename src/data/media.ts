@@ -1,15 +1,15 @@
 import { VisualKind } from '../types';
-import heroCleaningImg from '../assets/images/hero_deep_cleaning_1795942280057.jpg';
-import heroAcImg from '../assets/images/hero_ac_appliance_1795942280782.jpg';
-import heroElectricianImg from '../assets/images/hero_electrician_service_1795942282714.jpg';
-import heroPaintingImg from '../assets/images/hero_house_painting_1795942283904.jpg';
-import heroVillaImg from '../assets/images/hero_villa_cleaning_1795942284520.jpg';
-import heroConstructionImg from '../assets/images/hero_construction_renovation_1795942285854.jpg';
-import heroDomesticImg from '../assets/images/hero_domestic_help_1795942340000.jpg';
-import heroPlumbingImg from '../assets/images/hero_plumbing_services_1795942341000.jpg';
-import heroCarpentryImg from '../assets/images/hero_carpentry_1795942342000.jpg';
+import heroCleaningImg from '../assets/images/hero_deep_cleaning_1795942280057.webp';
+import heroAcImg from '../assets/images/hero_ac_appliance_1795942280782.webp';
+import heroElectricianImg from '../assets/images/hero_electrician_service_1795942282714.webp';
+import heroPaintingImg from '../assets/images/hero_house_painting_1795942283904.webp';
+import heroVillaImg from '../assets/images/hero_villa_cleaning_1795942284520.webp';
+import heroConstructionImg from '../assets/images/hero_construction_renovation_1795942285854.webp';
+import heroDomesticImg from '../assets/images/hero_domestic_help_1795942340000.webp';
+import heroPlumbingImg from '../assets/images/hero_plumbing_services_1795942341000.webp';
+import heroCarpentryImg from '../assets/images/hero_carpentry_1795942342000.webp';
 
-export const BRAND_LOGO_URL = '/assets/servicelane-logo.jpg';
+export const BRAND_LOGO_URL = '/assets/servicelane-logo.webp';
 
 export const MEDIA_PHOTOS: Record<
   | 'photo-cleaning'
