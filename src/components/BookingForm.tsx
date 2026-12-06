@@ -5,6 +5,11 @@ import { useApp } from '../context/AppContext';
 import { PAINT_BRANDS, TIME_SLOTS } from '../data/storefrontData';
 import { ServiceItem } from '../types';
 import { formatINR } from '../utils/marketplace';
+import {
+  FIXED_PACKAGE_OPTIONS,
+  SUBSCRIPTION_DURATION_OPTIONS,
+  resolveConfiguredUnitPrice,
+} from '../utils/pricing';
 
 interface BookingFormProps {
   service: ServiceItem;
@@ -31,7 +36,7 @@ export const BookingForm: React.FC<BookingFormProps> = ({ service }) => {
   const [issueType, setIssueType] = useState('Not working / No power');
   const [issueDescription, setIssueDescription] = useState('');
 
-  const [durationHours, setDurationHours] = useState('1 hour (45–60 mins)');
+  const [durationHours, setDurationHours] = useState<string>(SUBSCRIPTION_DURATION_OPTIONS[0].value);
   const [visitsCount, setVisitsCount] = useState(4);
   const [scheduleFrequency, setScheduleFrequency] = useState('Weekly recurring');
 
@@ -100,9 +105,15 @@ export const BookingForm: React.FC<BookingFormProps> = ({ service }) => {
     );
   }
 
+  const configuredUnitPrice = resolveConfiguredUnitPrice(
+    service.demoPrice,
+    service.bookingModel,
+    packageVariant,
+    durationHours,
+  );
   const visitsMultiplier = service.bookingModel === 'subscription' ? visitsCount : 1;
   const calculatedDemoTotal =
-    typeof service.demoPrice === 'number' ? service.demoPrice * quantity * visitsMultiplier : undefined;
+    typeof configuredUnitPrice === 'number' ? configuredUnitPrice * quantity * visitsMultiplier : undefined;
 
   const handleSubmit = (e: React.FormEvent, goDirectlyToCheckout = false) => {
     e.preventDefault();
@@ -130,8 +141,11 @@ export const BookingForm: React.FC<BookingFormProps> = ({ service }) => {
       subcategoryName: service.subcategoryName,
       bookingModel: service.bookingModel,
       quantity,
-      demoPrice: service.demoPrice,
-      priceLabel: service.priceLabel,
+      demoPrice: configuredUnitPrice,
+      priceLabel:
+        typeof configuredUnitPrice === 'number' && configuredUnitPrice !== service.demoPrice
+          ? `${formatINR(configuredUnitPrice)} (${service.bookingModel === 'fixed' ? packageVariant : durationHours})`
+          : service.priceLabel,
       preferredDate,
       preferredSlot,
       location: {
@@ -197,9 +211,15 @@ export const BookingForm: React.FC<BookingFormProps> = ({ service }) => {
               onChange={(e) => setPackageVariant(e.target.value)}
               className="w-full rounded-xl border border-[#E5EAE3] bg-white px-3 py-2.5 text-sm text-[#17231C]"
             >
-              <option value="Standard Scope">Standard Scope</option>
-              <option value="Intensive / Deep Scope">Intensive / Deep Scope</option>
-              <option value="Multi-Unit Bundle">Multi-Unit Bundle</option>
+              {FIXED_PACKAGE_OPTIONS.map((opt) => {
+                const pkgPrice = resolveConfiguredUnitPrice(service.demoPrice, 'fixed', opt.value);
+                return (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                    {typeof pkgPrice === 'number' ? ` — ${formatINR(pkgPrice)}` : ''}
+                  </option>
+                );
+              })}
             </select>
           </div>
           <div>
@@ -276,10 +296,15 @@ export const BookingForm: React.FC<BookingFormProps> = ({ service }) => {
                 onChange={(e) => setDurationHours(e.target.value)}
                 className="w-full rounded-xl border border-[#E5EAE3] bg-white px-3 py-2.5 text-sm text-[#17231C]"
               >
-                <option value="45–60 minutes">45–60 minutes</option>
-                <option value="2 hours">2 hours</option>
-                <option value="3 hours">3 hours</option>
-                <option value="4 hours">4 hours</option>
+                {SUBSCRIPTION_DURATION_OPTIONS.map((opt) => {
+                  const slotPrice = resolveConfiguredUnitPrice(service.demoPrice, 'subscription', undefined, opt.value);
+                  return (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                      {typeof slotPrice === 'number' ? ` — ${formatINR(slotPrice)} / visit` : ''}
+                    </option>
+                  );
+                })}
               </select>
             </div>
             <div>

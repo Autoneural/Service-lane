@@ -1,4 +1,9 @@
 import { ALL_SERVICES, SERVICE_CATEGORIES } from '../data/catalog';
+export {
+  FIXED_PACKAGE_OPTIONS,
+  SUBSCRIPTION_DURATION_OPTIONS,
+  resolveConfiguredUnitPrice,
+} from './pricing';
 import {
   BookingModel,
   CartItem,

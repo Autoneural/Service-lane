@@ -4,6 +4,7 @@ import { ALL_SERVICES, SERVICE_CATEGORIES } from '../data/catalog';
 import {
   calculateCartTotals,
   generateReferenceId,
+  resolveConfiguredUnitPrice,
   searchCatalog,
   validateCheckoutForm,
   validateConstructionForm,
@@ -125,6 +126,14 @@ test('calculateCartTotals computes demo prices and subscription visit multiplier
   assert.equal(totals.pricedItemsCount, 2);
   assert.equal(totals.unpricedItemsCount, 1);
   assert.equal(totals.hasSubscriptionItems, true);
+
+  assert.equal(resolveConfiguredUnitPrice(599, 'fixed', 'Standard Scope'), 599);
+  assert.equal(resolveConfiguredUnitPrice(599, 'fixed', 'Intensive / Deep Scope'), 809);
+  assert.equal(resolveConfiguredUnitPrice(599, 'fixed', 'Multi-Unit Bundle'), 1078);
+  assert.equal(resolveConfiguredUnitPrice(169, 'subscription', undefined, '45–60 minutes'), 169);
+  assert.equal(resolveConfiguredUnitPrice(169, 'subscription', undefined, '2 hours'), 296);
+  assert.equal(resolveConfiguredUnitPrice(169, 'subscription', undefined, '3 hours'), 406);
+  assert.equal(resolveConfiguredUnitPrice(169, 'subscription', undefined, '4 hours'), 507);
 });
 
 test('custom cleaning multi-step validation rejects empty required fields and accepts valid data', () => {

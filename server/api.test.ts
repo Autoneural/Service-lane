@@ -293,6 +293,27 @@ test('booking auth requirement, detailed address validation, payment verificatio
   assert.equal(meAfterBooking.status, 200);
   assert.equal(meAfterBooking.body.addresses.length, 1);
 
+  const intensivePkg = await req('/api/bookings', {
+    method: 'POST',
+    headers: ayanHeader,
+    body: JSON.stringify({
+      customer: {
+        name: 'Ayan Roy',
+        mobile: '9123456789',
+        email: 'ayan@example.com',
+        city: 'Kolkata',
+        locality: 'Salt Lake',
+        pinCode: '700064',
+        addressLine: 'Flat 4B, Block CN, Sector 5',
+      },
+      items: [{ serviceSlug: 'appliance-repair-air-conditioner-foam-jet-ac-servicing', quantity: 1, packageVariant: 'Intensive / Deep Scope' }],
+      paymentMethod: 'cash_after_service',
+    }),
+  });
+  assert.equal(intensivePkg.status, 201);
+  assert.equal(intensivePkg.body.booking.subtotalPaise, 80900);
+  assert.equal(intensivePkg.body.booking.totalPaise, 95462);
+
   const orderId = created.body.order.id as string;
   const paymentId = 'pay_stress_001';
   const sig = simulateCheckoutSignature(orderId, paymentId);

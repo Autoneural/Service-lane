@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import type { CartItem, LocationSelection, PaymentMethod } from '../../src/types';
+import { resolveConfiguredUnitPrice } from '../../src/utils/pricing';
 import { findService } from '../catalog';
 import { all, get, run } from '../db';
 import { bookingDTO, getBookingByReference, paymentDTO, type CustomerRow, type PaymentRow } from '../dto';
@@ -152,7 +153,14 @@ function buildItems(body: CreateBookingBody): CartItem[] {
 
     const quantity = Math.min(Math.max(Math.round(Number(input.quantity ?? 1)) || 1, 1), 99);
     const quoted = service.bookingModel === 'quote';
-    const price = quoted ? null : service.effectivePricePaise;
+    const baseRupees = quoted || service.effectivePricePaise === null ? undefined : toRupees(service.effectivePricePaise);
+    const unitRupees = resolveConfiguredUnitPrice(
+      baseRupees,
+      service.bookingModel,
+      input.packageVariant,
+      input.durationHours,
+    );
+    const price = unitRupees === undefined ? null : toPaise(unitRupees);
 
     const location: LocationSelection =
       body.location ?? {
