@@ -14,6 +14,8 @@ let baseUrl = '';
 let testMailOutbox: Array<{ to: string; subject: string; text: string }> = [];
 let simulateCheckoutSignature: (orderId: string, paymentId: string) => string;
 let hmacSha256Hex: (payload: string, secret: string) => string;
+let riyacustomerToken = '';
+let ayanCustomerToken = '';
 
 function extractOtp(text: string): string {
   const m = text.match(/Verification code:\s*(\d{6})/);
@@ -165,6 +167,7 @@ test('customer auth: signup OTP, password login, OTP lockout, reset password, an
   assert.equal(signup.status, 201);
   assert.ok(signup.body.token);
   const customerToken = signup.body.token as string;
+  riyacustomerToken = customerToken;
 
   const crossCheck = await req('/api/admin/dashboard', {
     headers: { authorization: `Bearer ${customerToken}` },
@@ -204,11 +207,61 @@ test('customer auth: signup OTP, password login, OTP lockout, reset password, an
   assert.equal(lockedOut.status, 400);
 });
 
-test('booking pricing tamper immunity, payment verification, concurrent webhook idempotency, and tracking', async () => {
-  const badPin = await req('/api/bookings', {
+test('booking auth requirement, detailed address validation, payment verification, webhook idempotency, and tracking', async () => {
+  const unauthBooking = await req('/api/bookings', {
     method: 'POST',
     body: JSON.stringify({
-      customer: { name: 'Ayan Roy', mobile: '9123456789', email: 'ayan@example.com', city: 'Kolkata', pinCode: '123' },
+      customer: { name: 'Ayan Roy', mobile: '9123456789', email: 'ayan@example.com', city: 'Kolkata', locality: 'Salt Lake', pinCode: '700064', addressLine: 'Flat 4B, Sector 5' },
+      items: [{ serviceSlug: 'appliance-repair-air-conditioner-foam-jet-ac-servicing', quantity: 1 }],
+    }),
+  });
+  assert.equal(unauthBooking.status, 401);
+
+  testMailOutbox.length = 0;
+  const ayanOtp = await req('/api/auth/request-otp', {
+    method: 'POST',
+    body: JSON.stringify({ email: 'ayan@example.com', purpose: 'signup' }),
+  });
+  assert.equal(ayanOtp.status, 200);
+  const ayanSignup = await req('/api/auth/signup', {
+    method: 'POST',
+    body: JSON.stringify({
+      name: 'Ayan Roy',
+      mobile: '9123456789',
+      email: 'ayan@example.com',
+      password: 'AyanStrong#2026',
+      otp: extractOtp(testMailOutbox[0].text),
+    }),
+  });
+  assert.equal(ayanSignup.status, 201);
+  ayanCustomerToken = ayanSignup.body.token as string;
+  const ayanHeader = { authorization: `Bearer ${ayanCustomerToken}` };
+
+  const shortAddress = await req('/api/bookings', {
+    method: 'POST',
+    headers: ayanHeader,
+    body: JSON.stringify({
+      customer: { name: 'Ayan Roy', mobile: '9123456789', email: 'ayan@example.com', city: 'Kolkata', locality: 'Salt Lake', pinCode: '700064', addressLine: '12 Salt' },
+      items: [{ serviceSlug: 'appliance-repair-air-conditioner-foam-jet-ac-servicing', quantity: 1 }],
+    }),
+  });
+  assert.equal(shortAddress.status, 400);
+
+  const missingLocality = await req('/api/bookings', {
+    method: 'POST',
+    headers: ayanHeader,
+    body: JSON.stringify({
+      customer: { name: 'Ayan Roy', mobile: '9123456789', email: 'ayan@example.com', city: 'Kolkata', locality: '', pinCode: '700064', addressLine: 'Flat 4B, Tower 2, Urbana' },
+      items: [{ serviceSlug: 'appliance-repair-air-conditioner-foam-jet-ac-servicing', quantity: 1 }],
+    }),
+  });
+  assert.equal(missingLocality.status, 400);
+
+  const badPin = await req('/api/bookings', {
+    method: 'POST',
+    headers: ayanHeader,
+    body: JSON.stringify({
+      customer: { name: 'Ayan Roy', mobile: '9123456789', email: 'ayan@example.com', city: 'Kolkata', locality: 'Salt Lake', pinCode: '123', addressLine: 'Flat 4B, Tower 2, Urbana' },
       items: [{ serviceSlug: 'appliance-repair-air-conditioner-foam-jet-ac-servicing', quantity: 1 }],
     }),
   });
@@ -216,8 +269,18 @@ test('booking pricing tamper immunity, payment verification, concurrent webhook 
 
   const created = await req('/api/bookings', {
     method: 'POST',
+    headers: ayanHeader,
     body: JSON.stringify({
-      customer: { name: 'Ayan Roy', mobile: '9123456789', email: 'ayan@example.com', city: 'Kolkata', locality: 'Salt Lake', pinCode: '700064', addressLine: '12 Salt Lake' },
+      customer: {
+        name: 'Ayan Roy',
+        mobile: '9123456789',
+        email: 'ayan@example.com',
+        city: 'Kolkata',
+        locality: 'Salt Lake',
+        pinCode: '700064',
+        addressLine: 'Flat 4B, Block CN, Sector 5',
+        landmark: 'Wipro More',
+      },
       items: [{ serviceSlug: 'appliance-repair-air-conditioner-foam-jet-ac-servicing', quantity: 1, preferredDate: '2026-12-20', preferredSlot: '10:00 AM – 12:00 PM' }],
       paymentMethod: 'upi',
     }),
@@ -225,6 +288,10 @@ test('booking pricing tamper immunity, payment verification, concurrent webhook 
   assert.equal(created.status, 201);
   assert.equal(created.body.requiresPayment, true);
   assert.equal(created.body.order.amountPaise, 70682);
+
+  const meAfterBooking = await req('/api/auth/me', { headers: ayanHeader });
+  assert.equal(meAfterBooking.status, 200);
+  assert.equal(meAfterBooking.body.addresses.length, 1);
 
   const orderId = created.body.order.id as string;
   const paymentId = 'pay_stress_001';
@@ -305,8 +372,9 @@ test('admin login, staff password reset, invalid date filter, and blank email pr
 
   const repeatBooking = await req('/api/bookings', {
     method: 'POST',
+    headers: { authorization: `Bearer ${riyacustomerToken}` },
     body: JSON.stringify({
-      customer: { name: 'Riya Sen', mobile: '9876543210', email: '', city: 'Kolkata', pinCode: '700064' },
+      customer: { name: 'Riya Sen', mobile: '9876543210', email: '', city: 'Kolkata', locality: 'Salt Lake', pinCode: '700064', addressLine: '14A Sector 1, Salt Lake' },
       items: [{ serviceSlug: 'appliance-repair-air-conditioner-foam-jet-ac-servicing', quantity: 1 }],
       paymentMethod: 'cash_after_service',
     }),
@@ -426,8 +494,9 @@ test('quotes, quote tracking, payment failures, refunds, CRM notesCount, and RBA
 
   const bookingForFail = await req('/api/bookings', {
     method: 'POST',
+    headers: { authorization: `Bearer ${ayanCustomerToken}` },
     body: JSON.stringify({
-      customer: { name: 'Fail Check', mobile: '9111222333', email: 'fail@example.com', city: 'Kolkata', pinCode: '700064' },
+      customer: { name: 'Ayan Roy', mobile: '9123456789', email: 'ayan@example.com', city: 'Kolkata', locality: 'Salt Lake', pinCode: '700064', addressLine: 'Flat 4B, Block CN, Sector 5' },
       items: [{ serviceSlug: 'appliance-repair-air-conditioner-foam-jet-ac-servicing', quantity: 1 }],
       paymentMethod: 'card',
     }),
@@ -438,6 +507,15 @@ test('quotes, quote tracking, payment failures, refunds, CRM notesCount, and RBA
     body: JSON.stringify({ razorpay_order_id: bookingForFail.body.order.id, reason: 'Bank declined' }),
   });
   assert.equal(failedResp.status, 200);
+
+  const retryPayment = await req(`/api/bookings/${bookingForFail.body.booking.referenceNumber}/retry-payment`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${ayanCustomerToken}` },
+    body: JSON.stringify({ paymentMethod: 'upi' }),
+  });
+  assert.equal(retryPayment.status, 200);
+  assert.equal(retryPayment.body.requiresPayment, true);
+  assert.notEqual(retryPayment.body.order.id, bookingForFail.body.order.id);
 
   const ownerLogin = await req('/api/admin/auth/login', {
     method: 'POST',

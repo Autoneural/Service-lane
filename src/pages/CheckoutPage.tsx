@@ -1,48 +1,149 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, CreditCard, Smartphone, Wallet, Info, ArrowRight, Loader2, XCircle } from 'lucide-react';
+import {
+  CheckCircle2,
+  CreditCard,
+  Smartphone,
+  Wallet,
+  Info,
+  ArrowRight,
+  Loader2,
+  XCircle,
+  Lock,
+  MapPin,
+  RefreshCw,
+} from 'lucide-react';
 import { BookingSummary } from '../components/BookingSummary';
 import { useApp } from '../context/AppContext';
 import { BookingRecord, PaymentMethod } from '../types';
-import { storefront } from '../services/api';
+import { customerApi, storefront } from '../services/api';
 import { openRazorpayCheckout } from '../services/razorpay';
-import { calculateCartTotals, formatINR, validateCheckoutForm } from '../utils/marketplace';
+import { calculateCartTotals, formatINR, formatPaiseINR, validateCheckoutForm } from '../utils/marketplace';
 
 export const CheckoutPage: React.FC = () => {
-  const { cart, location, user, submitBooking, addToast, config } = useApp();
+  const { cart, location, user, savedAddresses, submitBooking, applyCustomerSession, addToast, config } = useApp();
+
+  const defaultAddr = savedAddresses.find((a) => a.isDefault) ?? savedAddresses[0];
 
   const [customerName, setCustomerName] = useState(user?.name ?? '');
   const [mobile, setMobile] = useState(user?.mobile ?? '');
   const [email, setEmail] = useState(user?.email ?? '');
-  const [address, setAddress] = useState(
-    location.addressLine ? `${location.addressLine}, ${location.locality}` : location.locality,
-  );
-  const [city, setCity] = useState(location.city);
-  const [pinCode, setPinCode] = useState(location.pinCode);
+  const [address, setAddress] = useState(defaultAddr?.addressLine ?? location.addressLine ?? '');
+  const [locality, setLocality] = useState(defaultAddr?.locality ?? location.locality ?? '');
+  const [landmark, setLandmark] = useState(location.landmark ?? '');
+  const [city, setCity] = useState(defaultAddr?.city ?? location.city ?? 'Kolkata');
+  const [pinCode, setPinCode] = useState(defaultAddr?.pinCode ?? location.pinCode ?? '');
+  const [saveAddress, setSaveAddress] = useState(true);
+  const [addressLabel, setAddressLabel] = useState<'Home' | 'Work' | 'Other'>('Home');
   const [bookingNotes, setBookingNotes] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash_after_service');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('upi');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
+  const [retryingPayment, setRetryingPayment] = useState(false);
   const [formError, setFormError] = useState('');
   const [confirmedBooking, setConfirmedBooking] = useState<BookingRecord | null>(null);
   const [paymentReference, setPaymentReference] = useState<string | null>(null);
   const [paymentFailure, setPaymentFailure] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!user) return;
+    setCustomerName((prev) => prev || user.name);
+    setMobile((prev) => prev || user.mobile);
+    setEmail((prev) => prev || user.email);
+  }, [user]);
+
+  useEffect(() => {
+    if (savedAddresses.length === 0) return;
+    const preferred = savedAddresses.find((a) => a.isDefault) ?? savedAddresses[0];
+    setAddress((prev) => prev || preferred.addressLine || '');
+    setLocality((prev) => prev || preferred.locality || '');
+    setCity((prev) => prev || preferred.city || 'Kolkata');
+    setPinCode((prev) => prev || preferred.pinCode || '');
+  }, [savedAddresses]);
+
   const totals = calculateCartTotals(cart);
   const taxPercent = config?.taxPercent ?? 0;
-  const taxAmount = Math.round((totals.demoSubtotal * taxPercent) / 100);
-  const payableTotal = totals.demoSubtotal + taxAmount;
-  const payableNow = paymentMethod !== 'cash_after_service' && payableTotal > 0 && totals.unpricedItemsCount === 0;
+  const subtotalPaise = Math.round(totals.demoSubtotal * 100);
+  const taxPaise = Math.round((subtotalPaise * taxPercent) / 100);
+  const payableTotalPaise = subtotalPaise + taxPaise;
+  const payableNow = paymentMethod !== 'cash_after_service' && payableTotalPaise > 0 && totals.unpricedItemsCount === 0;
+
+  const refreshCustomerSession = () => {
+    customerApi.me().then((bundle) => applyCustomerSession(bundle)).catch(() => undefined);
+  };
+
+  const runRazorpayModal = async (params: {
+    booking: BookingRecord;
+    order: { id: string; amountPaise: number; currency: string };
+    keyId: string;
+    paymentMode: 'live' | 'simulated';
+    serviceCount: number;
+    contact: { name: string; email: string; mobile: string };
+  }): Promise<{ paidRef: string | null; failureMessage: string | null }> => {
+    const description = `${params.booking.referenceNumber} — ${params.serviceCount} service${params.serviceCount > 1 ? 's' : ''}`;
+
+    if (params.paymentMode === 'live' && params.keyId) {
+      const outcome = await openRazorpayCheckout({
+        keyId: params.keyId,
+        orderId: params.order.id,
+        amountPaise: params.order.amountPaise,
+        currency: params.order.currency,
+        description,
+        prefill: {
+          name: params.contact.name,
+          email: params.contact.email,
+          contact: params.contact.mobile,
+        },
+      });
+
+      if (outcome.ok) {
+        await storefront.verifyPayment({
+          bookingId: params.booking.id,
+          ...outcome.response,
+        });
+        return { paidRef: params.booking.referenceNumber, failureMessage: null };
+      }
+
+      if (outcome.reason === 'unavailable') {
+        return {
+          paidRef: null,
+          failureMessage:
+            'Razorpay checkout could not load. Please check your network or disable any ad-blocker, then retry payment below or switch to Cash After Service.',
+        };
+      }
+
+      return {
+        paidRef: null,
+        failureMessage:
+          outcome.description ??
+          'Payment was not completed yet. Complete your payment below to confirm the booking, or switch to Cash After Service.',
+      };
+    }
+
+    if (import.meta.env.DEV) {
+      await new Promise((resolve) => window.setTimeout(resolve, 900));
+      await storefront.verifyPayment({
+        bookingId: params.booking.id,
+        razorpay_order_id: params.order.id,
+        razorpay_payment_id: `pay_test_${Date.now().toString(36)}`,
+        razorpay_signature: 'test-mode-signature',
+      });
+      return { paidRef: params.booking.referenceNumber, failureMessage: null };
+    }
+
+    throw new Error('Online payment gateway is temporarily unavailable. Please choose Cash After Service or try again shortly.');
+  };
 
   const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (submitting) return;
+    if (submitting || !user) return;
 
     const validation = validateCheckoutForm({
       customerName,
       mobile,
       email,
       address,
+      locality,
       city,
       pinCode,
     });
@@ -62,10 +163,13 @@ export const CheckoutPage: React.FC = () => {
           mobile: mobile.trim(),
           email: email.trim(),
           city: city.trim(),
-          locality: location.locality,
+          locality: locality.trim(),
           pinCode: pinCode.trim(),
           addressLine: address.trim(),
+          landmark: landmark.trim() || undefined,
         },
+        saveAddress,
+        addressLabel,
         items: cart.map((item) => ({
           serviceSlug: item.serviceSlug,
           quantity: item.quantity,
@@ -82,74 +186,107 @@ export const CheckoutPage: React.FC = () => {
         })),
         paymentMethod,
         notes: bookingNotes.trim() || undefined,
-        location: { ...location, addressLine: address.trim(), pinCode: pinCode.trim(), city: city.trim() },
+        location: {
+          ...location,
+          locality: locality.trim(),
+          addressLine: address.trim(),
+          landmark: landmark.trim() || undefined,
+          pinCode: pinCode.trim(),
+          city: city.trim(),
+          label: addressLabel,
+        },
       });
 
-      let paidReference: string | null = null;
-
       if (result.requiresPayment && result.order) {
-        const description = `${result.booking.referenceNumber} — ${cart.length} service${cart.length > 1 ? 's' : ''}`;
+        const { paidRef, failureMessage } = await runRazorpayModal({
+          booking: result.booking,
+          order: result.order,
+          keyId: result.keyId ?? '',
+          paymentMode: result.paymentMode,
+          serviceCount: cart.length,
+          contact: { name: customerName.trim(), email: email.trim(), mobile: mobile.trim() },
+        });
 
-        if (result.paymentMode === 'live' && result.keyId) {
-          const outcome = await openRazorpayCheckout({
-            keyId: result.keyId,
-            orderId: result.order.id,
-            amountPaise: result.order.amountPaise,
-            currency: result.order.currency,
-            description,
-            prefill: {
-              name: customerName.trim(),
-              email: email.trim(),
-              contact: mobile.trim(),
-            },
+        if (paidRef) {
+          const confirmed: BookingRecord = { ...result.booking, status: 'Confirmed', paymentStatus: 'paid' };
+          submitBooking(confirmed, {
+            title: 'Payment received & booking confirmed',
+            description: `Reference: ${confirmed.referenceNumber}`,
+            variant: 'success',
           });
-
-          if (outcome.ok) {
-            await storefront.verifyPayment({
-              bookingId: result.booking.id,
-              ...outcome.response,
-            });
-            paidReference = result.booking.referenceNumber;
-          } else {
-            const reason = outcome.description ?? 'Payment not completed';
-            await storefront
-              .reportPaymentFailure({ razorpay_order_id: result.order.id, reason })
-              .catch(() => undefined);
-            setPaymentFailure(reason);
-            const cancelled: BookingRecord = { ...result.booking, status: 'Cancelled', paymentStatus: 'failed' };
-            submitBooking(cancelled, {
-              title: 'Booking cancelled',
-              description: `Payment not completed · Reference: ${cancelled.referenceNumber}`,
-              variant: 'error',
-            });
-            setConfirmedBooking(cancelled);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            setSubmitting(false);
-            return;
-          }
-        } else if (import.meta.env.DEV) {
-          await new Promise((resolve) => window.setTimeout(resolve, 900));
-          await storefront.verifyPayment({
-            bookingId: result.booking.id,
-            razorpay_order_id: result.order.id,
-            razorpay_payment_id: `pay_test_${Date.now().toString(36)}`,
-            razorpay_signature: 'test-mode-signature',
-          });
-          paidReference = result.booking.referenceNumber;
+          setPaymentReference(paidRef);
+          setPaymentFailure(null);
+          setConfirmedBooking(confirmed);
         } else {
-          throw new Error('Online payment gateway is temporarily unavailable. Please choose Cash After Service or try again shortly.');
+          const pending: BookingRecord = { ...result.booking, paymentStatus: 'pending' };
+          submitBooking(pending, {
+            title: 'Booking saved — awaiting payment',
+            description: `Reference: ${pending.referenceNumber}`,
+            variant: 'info',
+          });
+          setPaymentReference(null);
+          setPaymentFailure(failureMessage ?? 'Payment not completed yet.');
+          setConfirmedBooking(pending);
         }
+      } else {
+        submitBooking(result.booking);
+        setPaymentReference(null);
+        setPaymentFailure(null);
+        setConfirmedBooking(result.booking);
       }
 
-      submitBooking(result.booking);
-      setPaymentReference(paidReference);
-      setConfirmedBooking(result.booking);
+      refreshCustomerSession();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
       setFormError(error instanceof Error ? error.message : 'Could not place your booking. Please try again.');
       addToast('Booking failed', error instanceof Error ? error.message : undefined, 'error');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleRetryPayment = async (methodOverride?: 'upi' | 'card' | 'cash_after_service') => {
+    if (!confirmedBooking || retryingPayment) return;
+    setRetryingPayment(true);
+    try {
+      const result = await storefront.retryBookingPayment(confirmedBooking.referenceNumber, methodOverride);
+      if (!result.requiresPayment || !result.order) {
+        setConfirmedBooking(result.booking);
+        setPaymentFailure(null);
+        setPaymentReference(null);
+        refreshCustomerSession();
+        addToast('Payment method updated', 'Confirmed for Cash After Service.', 'success');
+        return;
+      }
+
+      const { paidRef, failureMessage } = await runRazorpayModal({
+        booking: result.booking,
+        order: result.order,
+        keyId: result.keyId ?? '',
+        paymentMode: result.paymentMode,
+        serviceCount: result.booking.items.length || 1,
+        contact: {
+          name: result.booking.customerName,
+          email: result.booking.email ?? email,
+          mobile: result.booking.mobile,
+        },
+      });
+
+      if (paidRef) {
+        const confirmed: BookingRecord = { ...result.booking, status: 'Confirmed', paymentStatus: 'paid' };
+        setConfirmedBooking(confirmed);
+        setPaymentReference(paidRef);
+        setPaymentFailure(null);
+        refreshCustomerSession();
+        addToast('Payment received', `Booking ${confirmed.referenceNumber} confirmed!`, 'success');
+      } else {
+        setConfirmedBooking({ ...result.booking, paymentStatus: 'pending' });
+        setPaymentFailure(failureMessage ?? 'Payment not completed yet.');
+      }
+    } catch (err) {
+      addToast('Payment retry failed', err instanceof Error ? err.message : undefined, 'error');
+    } finally {
+      setRetryingPayment(false);
     }
   };
 
@@ -174,7 +311,7 @@ export const CheckoutPage: React.FC = () => {
               </p>
               <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#17231C] mt-1">
                 {paymentFailure
-                  ? 'Payment Not Completed — Booking Cancelled'
+                  ? 'Payment Pending — Complete to Confirm'
                   : paymentReference
                     ? 'Payment Received, Booking Confirmed'
                     : confirmedBooking.hasUnpricedItems
@@ -183,7 +320,7 @@ export const CheckoutPage: React.FC = () => {
               </h1>
               <p className="text-sm text-[#526258] mt-2 leading-relaxed">
                 {paymentFailure
-                  ? `${paymentFailure}. Since the payment was not completed, this booking has been cancelled and no slot has been reserved. Place the booking again whenever you are ready to pay.`
+                  ? `${paymentFailure} Your booking (${confirmedBooking.referenceNumber}) has been saved. Complete your online payment below or switch to Cash After Service.`
                   : paymentReference
                     ? 'Your payment has been captured and your booking is confirmed. Our team will reach out shortly to confirm the technician slot.'
                     : confirmedBooking.hasUnpricedItems
@@ -233,6 +370,33 @@ export const CheckoutPage: React.FC = () => {
           <BookingSummary items={confirmedBooking.items} />
 
           <div className="flex flex-wrap gap-3">
+            {paymentFailure && (
+              <>
+                <button
+                  type="button"
+                  disabled={retryingPayment}
+                  onClick={() => handleRetryPayment()}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#F5C542] text-[#17231C] text-sm font-bold hover:bg-[#E5B32E] disabled:opacity-60"
+                >
+                  {retryingPayment ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <RefreshCw className="w-4 h-4" />
+                  )}
+                  <span>
+                    Retry Razorpay Payment ({confirmedBooking.totalPaise ? formatPaiseINR(confirmedBooking.totalPaise) : ''})
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  disabled={retryingPayment}
+                  onClick={() => handleRetryPayment('cash_after_service')}
+                  className="px-5 py-3 rounded-xl border border-[#153F2D]/30 text-sm font-semibold text-[#153F2D] hover:bg-[#EAF2E9] disabled:opacity-60"
+                >
+                  Switch to Cash After Service
+                </button>
+              </>
+            )}
             <Link
               to="/my-bookings"
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#153F2D] text-white text-sm font-semibold hover:bg-[#245B40]"
@@ -268,6 +432,55 @@ export const CheckoutPage: React.FC = () => {
     );
   }
 
+  if (!user) {
+    return (
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
+        <div>
+          <p className="text-xs font-semibold text-[#245B40]">Account Required</p>
+          <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#17231C] mt-1">
+            Sign in to Complete Your Booking
+          </h1>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-7 rounded-2xl bg-white border border-[#E5EAE3] p-6 sm:p-8 space-y-6">
+            <div className="w-12 h-12 rounded-2xl bg-[#EAF2E9] text-[#153F2D] flex items-center justify-center">
+              <Lock className="w-6 h-6" />
+            </div>
+            <div className="space-y-2">
+              <h2 className="font-display text-xl font-bold text-[#17231C]">
+                Please log in or create an account before ordering
+              </h2>
+              <p className="text-sm text-[#526258] leading-relaxed">
+                A verified ServiceLane customer account keeps your cart items safe, stores your detailed service address,
+                delivers booking status updates by email, and unlocks instant tracking and payment retries in My Bookings.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Link
+                to="/login?redirect=/checkout"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#153F2D] text-white text-sm font-semibold hover:bg-[#245B40]"
+              >
+                <span>Sign In to Continue</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to="/signup?redirect=/checkout"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#F5C542] text-[#17231C] text-sm font-bold hover:bg-[#E5B32E]"
+              >
+                <span>Create Free Account</span>
+              </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 lg:sticky lg:top-24">
+            <BookingSummary items={cart} />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
       <div>
@@ -280,7 +493,48 @@ export const CheckoutPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <form onSubmit={handleConfirm} noValidate className="lg:col-span-7 space-y-6">
           <div className="rounded-2xl bg-white border border-[#E5EAE3] p-6 space-y-5">
-            <h2 className="font-display text-lg font-bold text-[#17231C]">Customer & Address Details</h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-lg font-bold text-[#17231C]">Customer & Detailed Service Address</h2>
+              <span className="text-xs text-[#245B40] font-medium">Signed in as {user.email || user.name}</span>
+            </div>
+
+            {savedAddresses.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-[#526258]">Saved Addresses</p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {savedAddresses.map((saved) => {
+                    const selected =
+                      address.trim() === saved.addressLine.trim() && pinCode.trim() === saved.pinCode.trim();
+                    return (
+                      <button
+                        key={saved.id}
+                        type="button"
+                        onClick={() => {
+                          setAddress(saved.addressLine);
+                          setLocality(saved.locality);
+                          setCity(saved.city || 'Kolkata');
+                          setPinCode(saved.pinCode);
+                          setErrors((p) => ({ ...p, address: '', locality: '', city: '', pinCode: '' }));
+                        }}
+                        className={`text-left rounded-xl border p-3 text-xs transition-colors ${
+                          selected
+                            ? 'border-[#153F2D] bg-[#EAF2E9]/70'
+                            : 'border-[#E5EAE3] hover:border-[#245B40]/50'
+                        }`}
+                      >
+                        <p className="font-bold text-[#17231C] inline-flex items-center gap-1">
+                          <MapPin className="w-3.5 h-3.5 text-[#153F2D]" />
+                          <span>{saved.label}</span>
+                        </p>
+                        <p className="text-[#526258] line-clamp-2 mt-1">
+                          {saved.addressLine}, {saved.locality}, {saved.city} ({saved.pinCode})
+                        </p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
@@ -339,7 +593,7 @@ export const CheckoutPage: React.FC = () => {
 
               <div className="sm:col-span-2">
                 <label htmlFor="co-address" className="block text-xs font-semibold text-[#17231C] mb-1.5">
-                  Complete Service Address *
+                  Flat / House No., Building & Street Address *
                 </label>
                 <textarea
                   id="co-address"
@@ -349,10 +603,42 @@ export const CheckoutPage: React.FC = () => {
                     setAddress(e.target.value);
                     setErrors((p) => ({ ...p, address: '' }));
                   }}
-                  placeholder="Flat/House number, building, street, locality"
+                  placeholder="Flat 402, Tower B, Urbana Residency, Street Name"
                   className="w-full rounded-xl border border-[#E5EAE3] px-3.5 py-2.5 text-sm text-[#17231C]"
                 />
                 {errors.address && <p className="text-xs text-red-700 mt-1">{errors.address}</p>}
+              </div>
+
+              <div>
+                <label htmlFor="co-locality" className="block text-xs font-semibold text-[#17231C] mb-1.5">
+                  Locality / Sector / Area *
+                </label>
+                <input
+                  id="co-locality"
+                  type="text"
+                  value={locality}
+                  onChange={(e) => {
+                    setLocality(e.target.value);
+                    setErrors((p) => ({ ...p, locality: '' }));
+                  }}
+                  placeholder="e.g. Salt Lake Sector V, Indiranagar"
+                  className="w-full rounded-xl border border-[#E5EAE3] px-3.5 py-2.5 text-sm text-[#17231C]"
+                />
+                {errors.locality && <p className="text-xs text-red-700 mt-1">{errors.locality}</p>}
+              </div>
+
+              <div>
+                <label htmlFor="co-landmark" className="block text-xs font-semibold text-[#17231C] mb-1.5">
+                  Nearby Landmark (Optional)
+                </label>
+                <input
+                  id="co-landmark"
+                  type="text"
+                  value={landmark}
+                  onChange={(e) => setLandmark(e.target.value)}
+                  placeholder="Opposite gate, temple, metro station"
+                  className="w-full rounded-xl border border-[#E5EAE3] px-3.5 py-2.5 text-sm text-[#17231C]"
+                />
               </div>
 
               <div>
@@ -388,6 +674,36 @@ export const CheckoutPage: React.FC = () => {
                   className="w-full rounded-xl border border-[#E5EAE3] px-3.5 py-2.5 text-sm text-[#17231C] tabular-nums"
                 />
                 {errors.pinCode && <p className="text-xs text-red-700 mt-1">{errors.pinCode}</p>}
+              </div>
+
+              <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-1">
+                <label className="inline-flex items-center gap-2 text-xs text-[#17231C] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={saveAddress}
+                    onChange={(e) => setSaveAddress(e.target.checked)}
+                    className="rounded border-[#E5EAE3] text-[#153F2D]"
+                  />
+                  <span>Save this detailed address to my account</span>
+                </label>
+                {saveAddress && (
+                  <div className="inline-flex items-center gap-1.5">
+                    {(['Home', 'Work', 'Other'] as const).map((lbl) => (
+                      <button
+                        key={lbl}
+                        type="button"
+                        onClick={() => setAddressLabel(lbl)}
+                        className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors ${
+                          addressLabel === lbl
+                            ? 'bg-[#153F2D] text-white'
+                            : 'bg-[#F7F8F4] text-[#526258] hover:bg-[#EAF2E9]'
+                        }`}
+                      >
+                        {lbl}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="sm:col-span-2">
@@ -447,7 +763,7 @@ export const CheckoutPage: React.FC = () => {
               <Info className="w-4 h-4 text-[#153F2D] shrink-0 mt-0.5" aria-hidden="true" />
               <span>
                 {payableNow
-                  ? `You will be redirected to Razorpay to pay ${formatINR(payableTotal)} (including GST).`
+                  ? `You will be redirected to Razorpay to pay ${formatPaiseINR(payableTotalPaise)} (including GST).`
                   : 'No payment is collected now — our team will confirm the scope and price before work begins.'}
               </span>
             </div>
@@ -468,7 +784,7 @@ export const CheckoutPage: React.FC = () => {
             {submitting
               ? 'Placing your booking…'
               : payableNow
-                ? `Pay ${formatINR(payableTotal)} & Confirm Booking`
+                ? `Pay ${formatPaiseINR(payableTotalPaise)} & Confirm Booking`
                 : 'Confirm Booking'}
           </button>
         </form>

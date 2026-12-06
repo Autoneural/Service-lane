@@ -2,7 +2,7 @@ import React from 'react';
 import { Calendar, Clock, MapPin } from 'lucide-react';
 import { CartItem } from '../types';
 import { useApp } from '../context/AppContext';
-import { calculateCartTotals, formatINR } from '../utils/marketplace';
+import { calculateCartTotals, formatINR, formatPaiseINR } from '../utils/marketplace';
 
 interface BookingSummaryProps {
   items: CartItem[];
@@ -13,8 +13,9 @@ export const BookingSummary: React.FC<BookingSummaryProps> = ({ items, compact =
   const { config } = useApp();
   const totals = calculateCartTotals(items);
   const taxPercent = config?.taxPercent ?? 0;
-  const taxAmount = Math.round((totals.demoSubtotal * taxPercent) / 100);
-  const grandTotal = totals.demoSubtotal + taxAmount;
+  const subtotalPaise = Math.round(totals.demoSubtotal * 100);
+  const taxPaise = Math.round((subtotalPaise * taxPercent) / 100);
+  const grandTotalPaise = subtotalPaise + taxPaise;
 
   return (
     <div className="rounded-2xl border border-[#E5EAE3] bg-white p-5 sm:p-6 space-y-5">
@@ -78,15 +79,15 @@ export const BookingSummary: React.FC<BookingSummaryProps> = ({ items, compact =
             {totals.demoSubtotal > 0 ? formatINR(totals.demoSubtotal) : 'To be confirmed'}
           </span>
         </div>
-        {totals.demoSubtotal > 0 && taxAmount > 0 && (
+        {totals.demoSubtotal > 0 && taxPaise > 0 && (
           <>
             <div className="flex items-center justify-between text-[#526258]">
               <span>GST ({taxPercent}%)</span>
-              <span className="font-semibold text-[#17231C] tabular-nums">{formatINR(taxAmount)}</span>
+              <span className="font-semibold text-[#17231C] tabular-nums">{formatPaiseINR(taxPaise)}</span>
             </div>
             <div className="flex items-center justify-between pt-2 border-t border-[#E5EAE3] text-[#17231C]">
               <span className="font-semibold">Total</span>
-              <span className="font-bold tabular-nums">{formatINR(grandTotal)}</span>
+              <span className="font-bold tabular-nums">{formatPaiseINR(grandTotalPaise)}</span>
             </div>
           </>
         )}

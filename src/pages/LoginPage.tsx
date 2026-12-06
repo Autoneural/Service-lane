@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, KeyRound, Loader2, Mail, PackageSearch } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { BRAND_LOGO_URL } from '../data/media';
@@ -13,6 +13,9 @@ interface LoginPageProps {
 export const LoginPage: React.FC<LoginPageProps> = ({ mode = 'login' }) => {
   const { user, applyCustomerSession, addToast } = useApp();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const rawRedirect = searchParams.get('redirect') ?? '';
+  const redirectTo = rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') ? rawRedirect : '/account';
 
   const [view, setView] = useState<'login' | 'signup' | 'forgot'>(mode);
   const [loginMethod, setLoginMethod] = useState<'password' | 'otp'>('password');
@@ -46,9 +49,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ mode = 'login' }) => {
 
   useEffect(() => {
     if (user) {
-      navigate('/account', { replace: true });
+      navigate(redirectTo, { replace: true });
     }
-  }, [user, navigate]);
+  }, [user, navigate, redirectTo]);
 
   const switchView = (next: 'login' | 'signup' | 'forgot') => {
     setView(next);
@@ -94,7 +97,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ mode = 'login' }) => {
       try {
         const bundle = await customerApi.loginWithPassword(identifier.trim(), password);
         applyCustomerSession(bundle);
-        navigate('/account', { replace: true });
+        navigate(redirectTo, { replace: true });
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Sign in failed.');
       } finally {
@@ -115,7 +118,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ mode = 'login' }) => {
     try {
       const bundle = await customerApi.loginWithOtp(email.trim(), otp.trim());
       applyCustomerSession(bundle);
-      navigate('/account', { replace: true });
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Verification failed.');
     } finally {
@@ -162,7 +165,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ mode = 'login' }) => {
         title: `Welcome, ${bundle.customer.name}`,
         description: 'Your ServiceLane account has been verified and created.',
       });
-      navigate('/account', { replace: true });
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not create your account.');
     } finally {

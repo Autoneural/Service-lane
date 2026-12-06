@@ -125,7 +125,10 @@ export interface CreateBookingPayload {
     locality?: string;
     pinCode?: string;
     addressLine?: string;
+    landmark?: string;
   };
+  saveAddress?: boolean;
+  addressLabel?: string;
   items: Array<{
     serviceSlug: string;
     quantity: number;
@@ -169,7 +172,25 @@ function displayStatus<T extends { status: string; statusLabel?: string }>(booki
 export const storefront = {
   config: () => api.get<StorefrontConfig>('/config'),
   createBooking: async (payload: CreateBookingPayload): Promise<CreateBookingResult> => {
-    const result = await api.post<CreateBookingResult>('/bookings', payload);
+    const result = await request<CreateBookingResult>('/bookings', {
+      method: 'POST',
+      body: payload,
+      customer: true,
+    });
+    return { ...result, booking: displayStatus(result.booking) };
+  },
+  retryBookingPayment: async (
+    reference: string,
+    paymentMethod?: 'upi' | 'card' | 'cash_after_service',
+  ): Promise<CreateBookingResult> => {
+    const result = await request<CreateBookingResult>(
+      `/bookings/${encodeURIComponent(reference)}/retry-payment`,
+      {
+        method: 'POST',
+        body: paymentMethod ? { paymentMethod } : undefined,
+        customer: true,
+      },
+    );
     return { ...result, booking: displayStatus(result.booking) };
   },
   verifyPayment: async (payload: {

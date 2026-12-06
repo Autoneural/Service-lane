@@ -87,7 +87,7 @@ function signCustomerToken(customer: CustomerRow): string {
   return jwt.sign(payload, JWT_SECRET, { expiresIn: CUSTOMER_JWT_TTL });
 }
 
-async function requireCustomer(req: Request): Promise<CustomerRow> {
+export async function requireCustomer(req: Request): Promise<CustomerRow> {
   const header = req.headers.authorization;
   if (!header || !header.startsWith('Bearer ')) throw unauthorized('Please sign in to continue');
   const token = header.slice('Bearer '.length).trim();

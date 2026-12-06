@@ -218,10 +218,11 @@ test('construction form, checkout form, media upload, and reference ID validatio
     mobile: '1234',
     email: 'nope',
     address: '12',
+    locality: '',
     city: '',
     pinCode: '123',
   });
-  assert.equal(Object.keys(badCheckout).length, 6);
+  assert.equal(Object.keys(badCheckout).length, 7);
 
   assert.equal(validateMediaUpload({ name: 'room.jpg', type: 'image/jpeg', size: 1024 * 500 }).valid, true);
   assert.equal(validateMediaUpload({ name: 'clip.mp4', type: 'video/mp4', size: 1024 * 1024 }).valid, true);

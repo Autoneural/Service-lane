@@ -190,6 +190,16 @@ export function formatINR(amount: number): string {
   }).format(amount);
 }
 
+export function formatPaiseINR(paise: number): string {
+  const hasFraction = Math.abs(Math.round(paise) % 100) !== 0;
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    minimumFractionDigits: hasFraction ? 2 : 0,
+    maximumFractionDigits: hasFraction ? 2 : 0,
+  }).format(Math.round(paise) / 100);
+}
+
 export function generateReferenceId(prefix: 'BK' | 'CC' | 'CR'): string {
   const now = new Date();
   const y = String(now.getFullYear()).slice(-2);
@@ -322,6 +332,7 @@ export interface CheckoutFormInput {
   mobile: string;
   email: string;
   address: string;
+  locality: string;
   city: string;
   pinCode: string;
 }
@@ -337,8 +348,11 @@ export function validateCheckoutForm(data: CheckoutFormInput): Record<string, st
   if (!isValidEmail(data.email)) {
     errors.email = 'Enter a valid email address.';
   }
-  if (!data.address.trim() || data.address.trim().length < 6) {
-    errors.address = 'Enter your complete service address.';
+  if (!data.address.trim() || data.address.trim().length < 10) {
+    errors.address = 'Enter your house/flat no., building, and street address (min 10 characters).';
+  }
+  if (!data.locality.trim() || data.locality.trim().length < 2) {
+    errors.locality = 'Enter your locality or neighbourhood.';
   }
   if (!data.city.trim()) {
     errors.city = 'City is required.';

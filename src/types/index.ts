@@ -67,6 +67,7 @@ export interface LocationSelection {
   locality: string;
   pinCode: string;
   addressLine?: string;
+  landmark?: string;
   label?: string;
 }
 

@@ -32,7 +32,10 @@ function loadScript(): Promise<boolean> {
     script.src = 'https://checkout.razorpay.com/v1/checkout.js';
     script.async = true;
     script.onload = () => resolve(true);
-    script.onerror = () => resolve(false);
+    script.onerror = () => {
+      scriptPromise = null;
+      resolve(false);
+    };
     document.body.appendChild(script);
   });
   return scriptPromise;
@@ -73,6 +76,7 @@ export async function openRazorpayCheckout(request: CheckoutRequest): Promise<Ch
       description: request.description,
       order_id: request.orderId,
       prefill: request.prefill,
+      retry: { enabled: true, max_count: 3 },
       theme: { color: request.themeColor ?? '#153F2D' },
       handler: (response: CheckoutSuccess) => finish({ ok: true, response }),
       modal: {

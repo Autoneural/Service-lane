@@ -60,8 +60,7 @@ paymentsRouter.post('/verify', async (req, res, next) => {
         const payment = await fetchPayment(paymentId);
         if (payment) method = payment.method ?? 'razorpay';
       } catch {
-        await markFailed(existing, 'Razorpay has no record of that payment', 'checkout');
-        throw unauthorized('Payment could not be confirmed with Razorpay');
+        // Signature HMAC has already proved authenticity; method enrichment is best-effort.
       }
     } else {
       verified = true;

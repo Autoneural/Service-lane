@@ -3,13 +3,27 @@ import type { CartItem, LocationSelection, PaymentMethod } from '../../src/types
 import { findService } from '../catalog';
 import { all, get, run } from '../db';
 import { bookingDTO, getBookingByReference, paymentDTO, type CustomerRow, type PaymentRow } from '../dto';
-import { createPayment } from '../paymentService';
+import { createPayment, findPaymentByOrder } from '../paymentService';
 import { onlinePaymentsEnabled, taxPercent } from '../settings';
 import { createOrder, paymentMode } from '../razorpay';
 import { RAZORPAY_KEY_ID } from '../env';
-import { badRequest, created, formatINR, newId, notFound, ok, toPaise, toRupees, uniqueReference, nowIso } from '../util';
+import {
+  badRequest,
+  conflict,
+  created,
+  formatINR,
+  newId,
+  notFound,
+  nowIso,
+  ok,
+  toPaise,
+  toRupees,
+  unauthorized,
+  uniqueReference,
+} from '../util';
 import { logActivity } from '../activity';
 import { syncBookingToSheet } from '../googleSheets';
+import { requireCustomer } from './customerAuth';
 
 export const bookingsRouter = Router();
 
@@ -37,7 +51,10 @@ interface CreateBookingBody {
     locality?: string;
     pinCode?: string;
     addressLine?: string;
+    landmark?: string;
   };
+  saveAddress?: boolean;
+  addressLabel?: string;
   items: CartInput[];
   paymentMethod?: PaymentMethod;
   notes?: string;
@@ -65,43 +82,62 @@ function nonEmpty(value: unknown): string | null {
   return s ? s : null;
 }
 
-async function upsertCustomer(input: CreateBookingBody['customer']): Promise<CustomerRow> {
-  const mobile = normaliseMobile(input.mobile);
+async function updateAuthenticatedCustomerAddress(
+  authCustomer: CustomerRow,
+  input: CreateBookingBody['customer'],
+  detailedAddressLine: string,
+  locality: string,
+  pinCode: string,
+  saveAddress: boolean,
+  addressLabel: string,
+): Promise<CustomerRow> {
+  const mobileInput = normaliseMobile(input.mobile);
+  const mobile = mobileInput.length === 10 ? mobileInput : authCustomer.mobile;
   if (mobile.length !== 10) throw badRequest('A valid 10-digit mobile number is required');
 
-  const existing = await get<CustomerRow>('SELECT * FROM customers WHERE mobile = ?', [mobile]);
-  const now = nowIso();
-  const email = nonEmpty(input.email);
-  const city = nonEmpty(input.city);
-  const locality = nonEmpty(input.locality);
-  const pinCode = nonEmpty(input.pinCode);
-  const addressLine = nonEmpty(input.addressLine);
-
-  if (existing) {
-    await run(
-      `UPDATE customers SET name = ?, email = COALESCE(?, email), city = COALESCE(?, city), locality = COALESCE(?, locality),
-       pin_code = COALESCE(?, pin_code), address_line = COALESCE(?, address_line), updated_at = ? WHERE id = ?`,
-      [
-        input.name.trim(),
-        email,
-        city,
-        locality,
-        pinCode,
-        addressLine,
-        now,
-        existing.id,
-      ],
-    );
-    return (await get<CustomerRow>('SELECT * FROM customers WHERE id = ?', [existing.id])) as CustomerRow;
+  if (mobile !== authCustomer.mobile) {
+    const mobileOwner = await get<{ id: string }>('SELECT id FROM customers WHERE mobile = ? AND id != ? LIMIT 1', [
+      mobile,
+      authCustomer.id,
+    ]);
+    if (mobileOwner) throw conflict('This mobile number belongs to another ServiceLane account');
   }
 
-  const id = newId('cus');
+  const email = nonEmpty(input.email) ?? authCustomer.email ?? null;
+  if (email && email.toLowerCase() !== (authCustomer.email ?? '').toLowerCase()) {
+    const emailOwner = await get<{ id: string }>(
+      "SELECT id FROM customers WHERE LOWER(COALESCE(email, '')) = ? AND id != ? LIMIT 1",
+      [email.toLowerCase(), authCustomer.id],
+    );
+    if (emailOwner) throw conflict('This email address belongs to another ServiceLane account');
+  }
+
+  const now = nowIso();
+  const city = nonEmpty(input.city);
   await run(
-    `INSERT INTO customers (id, name, email, mobile, city, locality, pin_code, address_line, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [id, input.name.trim(), email, mobile, city, locality, pinCode, addressLine, now, now],
+    `UPDATE customers
+     SET name = ?, mobile = ?, email = COALESCE(?, email), city = COALESCE(?, city), locality = COALESCE(?, locality),
+         pin_code = COALESCE(?, pin_code), address_line = COALESCE(?, address_line), updated_at = ?
+     WHERE id = ?`,
+    [input.name.trim(), mobile, email, city, locality, pinCode, detailedAddressLine, now, authCustomer.id],
   );
-  return (await get<CustomerRow>('SELECT * FROM customers WHERE id = ?', [id])) as CustomerRow;
+
+  if (saveAddress) {
+    const duplicate = await get<{ id: string }>(
+      `SELECT id FROM addresses
+       WHERE customer_id = ? AND pin_code = ? AND LOWER(COALESCE(address_line, '')) = LOWER(?) LIMIT 1`,
+      [authCustomer.id, pinCode, detailedAddressLine],
+    );
+    if (!duplicate) {
+      await run(
+        `INSERT INTO addresses (id, customer_id, label, city, locality, pin_code, address_line, is_default, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?)`,
+        [newId('addr'), authCustomer.id, addressLabel || 'Home', city, locality, pinCode, detailedAddressLine, now],
+      );
+    }
+  }
+
+  return (await get<CustomerRow>('SELECT * FROM customers WHERE id = ?', [authCustomer.id])) as CustomerRow;
 }
 
 /** Rebuild cart lines from the server-side catalogue so prices cannot be tampered with. */
@@ -170,18 +206,35 @@ function computeTotals(items: CartItem[]) {
 
 /**
  * Create a booking.
+ * - Requires an authenticated customer account and a detailed service address.
  * - Quote/unpriced lines -> pending_review, routed to the admin CRM queue.
  * - Fully priced + online payment -> a Razorpay order is created and returned.
  * - Cash after service -> request_submitted with no payment step.
  */
 bookingsRouter.post('/', async (req, res, next) => {
   try {
+    const authCustomer = await requireCustomer(req);
     const body = req.body as CreateBookingBody;
     if (!body.customer?.name || String(body.customer.name).trim().length < 2) {
       throw badRequest('Customer name is required');
     }
     if (String(body.customer.name).trim().length > 120) throw badRequest('Customer name is too long');
-    if (!body.customer?.city) throw badRequest('City is required');
+
+    const city = String(body.customer?.city ?? body.location?.city ?? '').trim();
+    if (city.length < 2) throw badRequest('City is required');
+
+    const locality = String(body.customer?.locality ?? body.location?.locality ?? '').trim();
+    if (locality.length < 2) throw badRequest('Locality or neighbourhood is required for your service address');
+
+    const rawAddressLine = String(body.customer?.addressLine ?? body.location?.addressLine ?? '').trim();
+    if (rawAddressLine.length < 10) {
+      throw badRequest('Enter a detailed service address (house/flat no., building, and street — at least 10 characters)');
+    }
+    const landmark = String(body.customer?.landmark ?? body.location?.landmark ?? '').trim();
+    const detailedAddressLine =
+      landmark && !rawAddressLine.toLowerCase().includes(landmark.toLowerCase())
+        ? `${rawAddressLine}, Near ${landmark}`
+        : rawAddressLine;
 
     const pinCode = String(body.location?.pinCode ?? body.customer.pinCode ?? '').trim();
     if (!/^\d{6}$/.test(pinCode)) throw badRequest('A valid 6-digit PIN code is required');
@@ -193,7 +246,15 @@ bookingsRouter.post('/', async (req, res, next) => {
       throw badRequest('Booking notes must be under 2000 characters');
     }
 
-    const customer = await upsertCustomer(body.customer);
+    const customer = await updateAuthenticatedCustomerAddress(
+      authCustomer,
+      body.customer,
+      detailedAddressLine,
+      locality,
+      pinCode,
+      body.saveAddress !== false,
+      String(body.addressLabel ?? body.location?.label ?? 'Home').trim(),
+    );
     const items = buildItems(body);
     const { subtotal, tax, discount, total, hasUnpriced } = computeTotals(items);
 
@@ -223,11 +284,12 @@ bookingsRouter.post('/', async (req, res, next) => {
         total,
         hasUnpriced ? 1 : 0,
         JSON.stringify({
-          city: body.location?.city ?? body.customer.city,
-          locality: body.location?.locality ?? body.customer.locality ?? '',
-          pinCode: body.location?.pinCode ?? body.customer.pinCode ?? '',
-          addressLine: body.location?.addressLine ?? body.customer.addressLine ?? '',
-          label: body.location?.label ?? 'Booking location',
+          city,
+          locality,
+          pinCode,
+          addressLine: detailedAddressLine,
+          landmark: landmark || undefined,
+          label: body.addressLabel?.trim() || body.location?.label || 'Service address',
         } satisfies LocationSelection),
         body.notes?.trim() ?? null,
         now,
@@ -282,6 +344,98 @@ bookingsRouter.get('/track', async (req, res, next) => {
 
     const payments = await all<PaymentRow>('SELECT * FROM payments WHERE booking_id = ? ORDER BY created_at DESC', [booking.id]);
     ok(res, { booking: bookingDTO(booking), payments: payments.map(paymentDTO) });
+  } catch (error) {
+    next(error);
+  }
+});
+
+/** Retry or switch payment method for an existing customer booking. */
+bookingsRouter.post('/:reference/retry-payment', async (req, res, next) => {
+  try {
+    const authCustomer = await requireCustomer(req);
+    const ref = String(req.params.reference).trim().toUpperCase();
+    const booking = await getBookingByReference(ref);
+    if (!booking || booking.customer_id !== authCustomer.id) {
+      throw notFound('Booking not found for your account');
+    }
+    if (booking.payment_status === 'paid' || booking.payment_status === 'partially_refunded' || booking.payment_status === 'refunded') {
+      throw badRequest('This booking is already paid');
+    }
+    if (booking.status === 'completed') throw badRequest('A completed booking cannot be modified');
+    if (booking.has_unpriced_items === 1 || booking.total <= 0) {
+      throw badRequest('This booking is awaiting custom quotation');
+    }
+
+    const paymentMethod = parsePaymentMethod(req.body?.paymentMethod ?? booking.payment_method);
+    const now = nowIso();
+
+    if (paymentMethod === 'cash_after_service') {
+      await run(
+        `UPDATE bookings
+         SET payment_method = 'cash_after_service',
+             payment_status = CASE WHEN payment_status IN ('paid', 'partially_refunded', 'refunded') THEN payment_status ELSE 'unpaid' END,
+             status = CASE WHEN status = 'cancelled' THEN 'request_submitted' ELSE status END,
+             cancelled_at = CASE WHEN status = 'cancelled' THEN NULL ELSE cancelled_at END,
+             updated_at = ?
+         WHERE id = ?`,
+        [now, booking.id],
+      );
+      await logActivity({
+        entityType: 'booking',
+        entityId: booking.id,
+        action: 'payment_method_updated',
+        meta: { reference: ref, paymentMethod: 'cash_after_service' },
+      });
+      await syncBookingToSheet(booking.id);
+      const refreshed = bookingDTO((await getBookingByReference(ref)) as Parameters<typeof bookingDTO>[0]);
+      ok(res, {
+        booking: refreshed,
+        order: null,
+        keyId: null,
+        paymentMode: paymentMode(),
+        requiresPayment: false,
+      });
+      return;
+    }
+
+    if (!onlinePaymentsEnabled()) {
+      throw badRequest('Online payments are currently disabled');
+    }
+
+    const existingPayment = booking.razorpay_order_id ? await findPaymentByOrder(booking.razorpay_order_id) : undefined;
+    let orderId = booking.razorpay_order_id;
+    let simulated = paymentMode() === 'simulated';
+
+    if (!existingPayment || existingPayment.status !== 'created' || !orderId) {
+      const createdOrder = await createOrder({
+        amountPaise: booking.total,
+        receipt: booking.reference_number,
+        notes: { bookingId: booking.id, reference: booking.reference_number, retry: 'true' },
+      });
+      orderId = createdOrder.id;
+      simulated = createdOrder.simulated;
+      await createPayment({ bookingId: booking.id, orderId, amountPaise: booking.total, simulated });
+    }
+
+    await run(
+      `UPDATE bookings
+       SET payment_method = ?, payment_status = 'pending', razorpay_order_id = ?,
+           status = CASE WHEN status = 'cancelled' THEN 'request_submitted' ELSE status END,
+           cancelled_at = CASE WHEN status = 'cancelled' THEN NULL ELSE cancelled_at END,
+           updated_at = ?
+       WHERE id = ?`,
+      [paymentMethod, orderId, now, booking.id],
+    );
+
+    await syncBookingToSheet(booking.id);
+    const refreshed = bookingDTO((await getBookingByReference(ref)) as Parameters<typeof bookingDTO>[0]);
+    ok(res, {
+      booking: refreshed,
+      order: { id: orderId, amountPaise: booking.total, currency: 'INR', receipt: booking.reference_number, simulated },
+      keyId: paymentMode() === 'live' ? RAZORPAY_KEY_ID : null,
+      paymentMode: paymentMode(),
+      requiresPayment: true,
+    });
   } catch (error) {
     next(error);
   }

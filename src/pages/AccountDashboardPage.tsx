@@ -16,9 +16,10 @@ import {
 import { ServiceCard } from '../components/ServiceCard';
 import { useApp } from '../context/AppContext';
 import { storefront, customerApi, formatDate } from '../services/api';
+import { openRazorpayCheckout } from '../services/razorpay';
 import { ALL_SERVICES } from '../data/catalog';
-import { BookingStatus } from '../types';
-import { formatINR, isValidPinCode } from '../utils/marketplace';
+import { BookingRecord, BookingStatus } from '../types';
+import { formatINR, formatPaiseINR, isValidPinCode } from '../utils/marketplace';
 
 type DashboardTab =
   | 'profile'
@@ -52,6 +53,7 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
 
   const {
     user,
+    applyCustomerSession,
     updateUserProfile,
     logoutCustomer,
     savedAddresses,
@@ -88,6 +90,50 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
   const [curPw, setCurPw] = useState('');
   const [newPw, setNewPw] = useState('');
   const [pwSaving, setPwSaving] = useState(false);
+  const [payingBookingId, setPayingBookingId] = useState<string | null>(null);
+
+  const handleCompleteBookingPayment = async (bk: BookingRecord) => {
+    if (payingBookingId) return;
+    setPayingBookingId(bk.id);
+    try {
+      const result = await storefront.retryBookingPayment(bk.referenceNumber);
+      if (result.requiresPayment && result.order) {
+        if (result.paymentMode === 'live' && result.keyId) {
+          const outcome = await openRazorpayCheckout({
+            keyId: result.keyId,
+            orderId: result.order.id,
+            amountPaise: result.order.amountPaise,
+            currency: result.order.currency,
+            description: `${bk.referenceNumber} — ${bk.items.length} service${bk.items.length > 1 ? 's' : ''}`,
+            prefill: {
+              name: user?.name ?? bk.customerName,
+              email: user?.email ?? bk.email,
+              contact: user?.mobile ?? bk.mobile,
+            },
+          });
+          if (!outcome.ok) {
+            addToast('Payment not completed', outcome.description ?? 'Please try again when ready.', 'info');
+            return;
+          }
+          await storefront.verifyPayment({ bookingId: bk.id, ...outcome.response });
+        } else if (import.meta.env.DEV) {
+          await storefront.verifyPayment({
+            bookingId: bk.id,
+            razorpay_order_id: result.order.id,
+            razorpay_payment_id: `pay_test_${Date.now().toString(36)}`,
+            razorpay_signature: 'test-mode-signature',
+          });
+        }
+      }
+      const bundle = await customerApi.me();
+      applyCustomerSession(bundle);
+      addToast('Payment received', `Booking ${bk.referenceNumber} is now confirmed.`, 'success');
+    } catch (err) {
+      addToast('Payment failed', err instanceof Error ? err.message : undefined, 'error');
+    } finally {
+      setPayingBookingId(null);
+    }
+  };
 
   const setTab = (next: DashboardTab) => {
     setSearchParams({ tab: next }, { replace: true });
@@ -270,9 +316,29 @@ export const AccountDashboardPage: React.FC<AccountDashboardPageProps> = ({
 
                       <div className="pt-3 border-t border-[#E5EAE3] flex flex-wrap items-center justify-between gap-3">
                         <span className="text-sm font-bold text-[#17231C] tabular-nums">
-                          Estimated Total: {bk.demoSubtotal > 0 ? formatINR(bk.demoSubtotal) : 'To be confirmed'}
+                          Total:{' '}
+                          {bk.totalPaise
+                            ? formatPaiseINR(bk.totalPaise)
+                            : bk.demoSubtotal > 0
+                              ? formatINR(bk.demoSubtotal)
+                              : 'To be confirmed'}
                         </span>
                         <div className="flex flex-wrap items-center gap-2">
+                          {bk.paymentMethod !== 'cash_after_service' &&
+                            (bk.paymentStatus === 'pending' || bk.paymentStatus === 'failed' || bk.paymentStatus === 'unpaid') &&
+                            !bk.hasUnpricedItems &&
+                            bk.status !== 'Completed' && (
+                              <button
+                                type="button"
+                                disabled={payingBookingId === bk.id}
+                                onClick={() => handleCompleteBookingPayment(bk)}
+                                className="px-3.5 py-1.5 rounded-lg bg-[#F5C542] text-xs font-bold text-[#17231C] hover:bg-[#E5B32E] disabled:opacity-60"
+                              >
+                                {payingBookingId === bk.id
+                                  ? 'Opening payment…'
+                                  : `Complete Payment (${bk.totalPaise ? formatPaiseINR(bk.totalPaise) : ''})`}
+                              </button>
+                            )}
                           {bk.status !== 'Cancelled' && bk.status !== 'Completed' && (
                             <button
                               type="button"
